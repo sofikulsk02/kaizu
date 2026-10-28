@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Api,
   GoalDetail,
@@ -10,26 +10,20 @@ import {
   MilestoneStatus,
   TaskStatus,
   TaskPriority,
-  CoachAnalysis,
 } from "../lib/api";
 import {
   ArrowLeft,
   Pencil,
   Clock,
   Target,
-  AlertTriangle,
   Sparkles,
-  Lightbulb,
   Zap,
   Map,
   Check,
   Plus,
-  Bot,
   Trash2,
   Calendar,
   X,
-  ChevronDown,
-  ChevronUp,
   Layers,
   History,
 } from "lucide-react";
@@ -49,9 +43,6 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   // Simplified 2-tab architecture
   const [activeTabSection, setActiveTabSection] = useState<"roadmap" | "activity">("roadmap");
 
-  // Coach Analysis State & Collapsible Toggle
-  const [coachAnalysis, setCoachAnalysis] = useState<CoachAnalysis | null>(null);
-  const [showCoachDetails, setShowCoachDetails] = useState(false);
   const [generatingBreakdown, setGeneratingBreakdown] = useState(false);
 
   // Modal / Form States
@@ -112,19 +103,6 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   const [editStatus, setEditStatus] = useState<GoalStatus>(goalDetail.status);
   const [loadingEdit, setLoadingEdit] = useState(false);
 
-  // Load Intelligent Goal Coach Analysis
-  useEffect(() => {
-    let isMounted = true;
-    Api.getCoachAnalysis(goalDetail.id)
-      .then((data) => {
-        if (isMounted) setCoachAnalysis(data);
-      })
-      .catch((err) => console.error("Coach analysis error:", err));
-
-    return () => {
-      isMounted = false;
-    };
-  }, [goalDetail.id, goalDetail.updatedAt]);
 
   const handleGenerateBreakdown = async () => {
     setGeneratingBreakdown(true);
@@ -440,127 +418,37 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           )}
         </div>
 
-        {/* Integrated Progress & Metric Row */}
-        <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2.5">
-          <div className="flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center space-x-2 min-w-0">
-              <span className="font-bold text-[var(--text-heading)] shrink-0">Overall Progress</span>
-              <span className="text-[11px] text-[var(--text-muted)] truncate">
-                ({metrics.completedTasksCount} of {metrics.totalTasksCount} tasks)
-              </span>
+        {/* Progress & Summary Row */}
+        <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-2 bg-[var(--surface-secondary)] rounded-full overflow-hidden border border-[var(--border-subtle)]">
+              <div
+                className="h-full bg-[var(--forest-green)] transition-all duration-500 rounded-full"
+                style={{ width: `${metrics.taskProgressPercentage ?? 0}%` }}
+              />
             </div>
-            <div className="flex items-center space-x-2 shrink-0">
-              <div className="w-24 sm:w-36 h-2 bg-[var(--surface-secondary)] rounded-full overflow-hidden border border-[var(--border-subtle)]">
-                <div
-                  className="h-full bg-[var(--forest-green)] transition-all duration-500 rounded-full"
-                  style={{ width: `${metrics.taskProgressPercentage ?? 0}%` }}
-                />
-              </div>
-              <span className="text-xs font-bold text-[var(--forest-green)] min-w-[28px] text-right">
-                {metrics.taskProgressPercentage !== null ? `${metrics.taskProgressPercentage}%` : "0%"}
-              </span>
-            </div>
+            <span className="text-xs font-bold text-[var(--forest-green)] shrink-0">
+              {metrics.taskProgressPercentage !== null ? `${metrics.taskProgressPercentage}%` : "0%"} done
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
-            <div className="bg-[var(--surface-secondary)] p-2 rounded-lg border border-[var(--border-subtle)]">
-              <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Milestones</div>
-              <div className="text-sm sm:text-base font-black text-[var(--text-heading)] mt-0.5">
-                {metrics.completedMilestonesCount} / {metrics.totalMilestonesCount}
-              </div>
-            </div>
-            <div className="bg-[var(--surface-secondary)] p-2 rounded-lg border border-[var(--border-subtle)]">
-              <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Tasks Done</div>
-              <div className="text-sm sm:text-base font-black text-[var(--forest-green)] mt-0.5">
-                {metrics.completedTasksCount} / {metrics.totalTasksCount}
-              </div>
-            </div>
-            <div className="bg-[var(--surface-secondary)] p-2 rounded-lg border border-[var(--border-subtle)]">
-              <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Time Logged</div>
-              <div className="text-sm sm:text-base font-black text-[var(--crimson)] mt-0.5">
-                {metrics.totalDurationMinutes > 0
-                  ? `${Math.floor(metrics.totalDurationMinutes / 60)}h ${metrics.totalDurationMinutes % 60}m`
-                  : "0m"}
-              </div>
-            </div>
-            <div className="bg-[var(--surface-secondary)] p-2 rounded-lg border border-[var(--border-subtle)]">
-              <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Active Days</div>
-              <div className="text-sm sm:text-base font-black text-[var(--text-heading)] mt-0.5">
-                {metrics.activeDaysCount} {metrics.activeDaysCount === 1 ? "day" : "days"}
-              </div>
-            </div>
+          <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] flex-wrap gap-2">
+            <span>
+              <strong className="text-[var(--text-heading)]">{metrics.completedTasksCount}</strong> of{" "}
+              <strong className="text-[var(--text-heading)]">{metrics.totalTasksCount}</strong> tasks completed
+            </span>
+            <span>
+              <strong className="text-[var(--text-heading)]">{metrics.completedMilestonesCount}</strong> of{" "}
+              <strong className="text-[var(--text-heading)]">{metrics.totalMilestonesCount}</strong> milestones
+            </span>
+            {metrics.totalDurationMinutes > 0 && (
+              <span className="font-semibold text-[var(--crimson)]">
+                {Math.floor(metrics.totalDurationMinutes / 60)}h {metrics.totalDurationMinutes % 60}m logged
+              </span>
+            )}
           </div>
         </div>
       </div>
-
-      {/* Compact AI Coach Insight (Non-intrusive & Collapsible) */}
-      {coachAnalysis && (
-        <div className="paper-card p-2.5 sm:p-3 bg-[var(--surface-secondary)] border border-[var(--forest-green)]/25 rounded-xl text-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center space-x-2 min-w-0">
-              <Bot className="h-4 w-4 text-[var(--forest-green)] shrink-0" />
-              <span className="font-bold text-[var(--text-heading)] text-xs truncate">Goal Coach</span>
-              {coachAnalysis.isStalled && (
-                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                  Stalled
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center space-x-1.5 shrink-0">
-              <button
-                onClick={handleGenerateBreakdown}
-                disabled={generatingBreakdown}
-                className="paper-btn-secondary px-2.5 py-1 text-[11px] font-bold flex items-center space-x-1 cursor-pointer"
-                title="Auto-Breakdown into Milestones"
-              >
-                <Sparkles className="h-3 w-3 text-amber-500" />
-                <span className="hidden sm:inline">
-                  {generatingBreakdown ? "Generating..." : "Auto-Breakdown Plan"}
-                </span>
-                <span className="sm:hidden">Auto-Plan</span>
-              </button>
-
-              <button
-                onClick={() => setShowCoachDetails(!showCoachDetails)}
-                className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
-                title={showCoachDetails ? "Collapse coach note" : "Expand coach note"}
-              >
-                {showCoachDetails ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="text-[11px] text-[var(--text-secondary)] leading-relaxed flex items-start gap-1.5">
-            <Lightbulb className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
-            <span>{coachAnalysis.advice}</span>
-          </div>
-
-          {showCoachDetails && (
-            <div className="pt-2 border-t border-[var(--border-subtle)] space-y-1.5 text-[11px]">
-              {coachAnalysis.stalledReason && (
-                <div className="text-amber-400">
-                  <span className="font-bold">Reason: </span>
-                  {coachAnalysis.stalledReason}
-                </div>
-              )}
-              {coachAnalysis.recurringBlockers.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-bold text-[var(--text-muted)]">Blockers:</span>
-                  {coachAnalysis.recurringBlockers.map((b, i) => (
-                    <span
-                      key={i}
-                      className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px]"
-                    >
-                      {b}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Simplified 2-Tab Navigation */}
       <div className="flex space-x-2 border-b border-[var(--border-default)] text-xs font-bold">
@@ -609,6 +497,19 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
             <div className="flex items-center space-x-2 shrink-0">
               <button
+                onClick={handleGenerateBreakdown}
+                disabled={generatingBreakdown}
+                className="paper-btn-secondary px-2.5 py-1.5 text-xs font-bold flex items-center space-x-1 cursor-pointer active:scale-95 disabled:opacity-50"
+                title="Auto-Breakdown Plan with AI"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                <span className="hidden sm:inline">
+                  {generatingBreakdown ? "Planning..." : "Auto-Plan"}
+                </span>
+                <span className="sm:hidden">Auto-Plan</span>
+              </button>
+
+              <button
                 onClick={() => {
                   setTargetMilestoneId(undefined);
                   setShowAddTask(true);
@@ -629,40 +530,25 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
             </div>
           </div>
 
-          {/* Today's Focus Task Card (Integrated at top of Roadmap) */}
+          {/* Today's Focus Task (Compact) */}
           {todaysFocusTask && (
-            <div className="paper-card bg-[var(--surface-primary)] p-3 sm:p-3.5 rounded-xl border border-[var(--forest-green)]/40 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center space-x-2">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black bg-[var(--surface-secondary)] text-[var(--forest-green)] border border-[var(--border-default)]">
-                    <Zap className="h-3 w-3" />
-                    <span>NEXT FOCUS</span>
-                  </span>
-                  <span className="text-[10px] font-semibold text-[var(--text-muted)]">
-                    {todaysFocusTask.priority} PRIORITY
-                  </span>
-                  {todaysFocusTask.estimateMinutes && (
-                    <span className="text-[10px] text-[var(--text-muted)]">
-                      ~{todaysFocusTask.estimateMinutes}m
-                    </span>
-                  )}
-                </div>
-                <div className="text-sm font-black text-[var(--text-heading)] truncate">
+            <div className="p-2.5 rounded-lg bg-[var(--surface-secondary)] border border-[var(--forest-green)]/30 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center space-x-2 min-w-0">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-[var(--surface-primary)] text-[var(--forest-green)] border border-[var(--border-default)] shrink-0">
+                  <Zap className="h-2.5 w-2.5" />
+                  <span>NEXT</span>
+                </span>
+                <span className="font-bold text-[var(--text-heading)] truncate">
                   {todaysFocusTask.title}
-                </div>
-                {todaysFocusTask.description && (
-                  <p className="text-xs text-[var(--text-muted)] line-clamp-1">
-                    {todaysFocusTask.description}
-                  </p>
-                )}
+                </span>
               </div>
 
-              <div className="flex items-center space-x-2 shrink-0">
+              <div className="flex items-center space-x-1.5 shrink-0">
                 <button
                   onClick={() => handleToggleTaskStatus(todaysFocusTask)}
-                  className="paper-btn-primary px-3 py-1.5 text-xs font-bold flex items-center space-x-1 cursor-pointer active:scale-95"
+                  className="paper-btn-primary px-2.5 py-1 text-xs font-bold flex items-center space-x-1 cursor-pointer active:scale-95"
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-3 w-3" />
                   <span>Done</span>
                 </button>
                 <button
@@ -671,10 +557,10 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                     setActSummary(`Worked on: ${todaysFocusTask.title}`);
                     setShowLogAction(true);
                   }}
-                  className="paper-btn-secondary px-3 py-1.5 text-xs font-bold flex items-center space-x-1 cursor-pointer active:scale-95"
+                  className="paper-btn-secondary px-2.5 py-1 text-xs font-bold flex items-center space-x-1 cursor-pointer active:scale-95"
                 >
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>Log Work</span>
+                  <Clock className="h-3 w-3" />
+                  <span>Log</span>
                 </button>
               </div>
             </div>

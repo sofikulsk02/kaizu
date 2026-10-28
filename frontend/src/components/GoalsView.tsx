@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { Goal, Api } from "../lib/api";
-import { Target, Plus, ArrowRight, Trash2, GripVertical } from "lucide-react";
+import { Target, Plus, ArrowRight, Trash2, GripVertical, Search } from "lucide-react";
 
 interface GoalsViewProps {
   goals: Goal[];
@@ -21,6 +21,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   loadingGoalId,
   onReorderGoals,
 }) => {
+  const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [localLoadingId, setLocalLoadingId] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   const isDraggingRef = useRef<boolean>(false);
 
   const activeLoadingId = loadingGoalId || localLoadingId;
-  const isFilterActive = statusFilter !== "ALL";
+  const isFilterActive = statusFilter !== "ALL" || !!searchTerm.trim();
 
   const handleCardClick = (goal: Goal) => {
     if (isDraggingRef.current) {
@@ -157,16 +158,24 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   };
 
   const filteredGoals = goals.filter((g) => {
-    if (statusFilter === "ALL") return true;
-    return g.status === statusFilter;
+    if (statusFilter !== "ALL" && g.status !== statusFilter) return false;
+    if (searchTerm.trim()) {
+      const q = searchTerm.toLowerCase();
+      const matchTitle = g.title.toLowerCase().includes(q);
+      const matchDesc = g.description ? g.description.toLowerCase().includes(q) : false;
+      const matchCat = g.category ? g.category.toLowerCase().includes(q) : false;
+      return matchTitle || matchDesc || matchCat;
+    }
+    return true;
   });
 
   return (
     <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <div>
+      {/* Top Header: Clean, matching Subjects */}
+      <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-black text-[var(--text-heading)] sm:text-2xl">Goals Workspace</h1>
+            <h1 className="text-xl font-black text-[var(--text-heading)] sm:text-2xl truncate">Goals</h1>
             {!isFilterActive && goals.length > 1 && (
               <span className="text-[10px] font-semibold text-[var(--text-muted)] bg-[var(--surface-secondary)] px-2 py-0.5 rounded-full border border-[var(--border-subtle)] hidden sm:inline-flex items-center gap-1">
                 <GripVertical className="h-2.5 w-2.5" />
@@ -174,27 +183,36 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
               </span>
             )}
           </div>
-          <p className="text-xs text-[var(--text-muted)]">
-            Connect desired outcomes to milestones, tasks, and daily actions. Drag to reorder.
-          </p>
         </div>
 
         <button
           onClick={onOpenCreateGoal}
-          className="paper-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold shadow-xs self-start sm:self-center cursor-pointer active:scale-95 transition-all"
+          className="paper-btn-primary inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs font-bold shrink-0 cursor-pointer active:scale-95 transition-all shadow-xs"
         >
           <Plus className="h-4 w-4" />
           <span>Create Goal</span>
         </button>
       </div>
 
-      {/* Status Filter Tabs */}
+      {/* Paper Search Bar */}
+      <div className="relative">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)] pointer-events-none" />
+        <input
+          type="text"
+          placeholder="Search goals by title, category, or description..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="paper-input w-full pl-10 pr-4 py-2 text-sm placeholder-[var(--text-muted)]"
+        />
+      </div>
+
+      {/* Compact Status Filter Pills */}
       <div className="paper-card p-1 flex space-x-1 overflow-x-auto border border-[var(--border-default)]">
         {["ALL", "ACTIVE", "COMPLETED", "PAUSED", "STOPPED"].map((status) => (
           <button
             key={status}
             onClick={() => setStatusFilter(status)}
-            className={`px-3 py-1 text-xs font-bold transition rounded cursor-pointer ${
+            className={`px-3 py-1 text-xs font-bold transition rounded cursor-pointer shrink-0 ${
               statusFilter === status
                 ? "bg-[var(--forest-green)] text-white shadow-xs"
                 : "text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-hover)]"
@@ -215,17 +233,21 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           </div>
           <div className="text-base font-bold text-[var(--text-heading)]">No goals found.</div>
           <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
-            {statusFilter !== "ALL"
+            {searchTerm
+              ? `No goals match "${searchTerm}". Try another search term.`
+              : statusFilter !== "ALL"
               ? `No goals with status '${statusFilter}'.`
               : "Goals turn long-term outcomes into manageable plans (e.g. 'Get selected for GSoC 2027', 'Master System Design')."}
           </p>
-          <button
-            onClick={onOpenCreateGoal}
-            className="paper-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Create Goal</span>
-          </button>
+          {!searchTerm && statusFilter === "ALL" && (
+            <button
+              onClick={onOpenCreateGoal}
+              className="paper-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Create Goal</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
