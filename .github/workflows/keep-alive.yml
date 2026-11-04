@@ -1,0 +1,25 @@
+name: Keep Service Alive
+
+on:
+  schedule:
+    # Runs every 10 minutes to prevent Render web service & Neon DB from spinning down
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API Endpoint
+        run: |
+          RAW_URL="${{ secrets.RENDER_APP_URL }}"
+          # Clean trailing slash if present
+          CLEAN_URL="${RAW_URL%/}"
+          # If user included /api/health or /health, avoid duplicating it
+          if [[ "$CLEAN_URL" =~ /api/health$ ]] || [[ "$CLEAN_URL" =~ /health$ ]]; then
+            TARGET_URL="$CLEAN_URL"
+          else
+            TARGET_URL="$CLEAN_URL/api/health"
+          fi
+          echo "Sending keep-alive ping to: $TARGET_URL"
+          curl -s -i "$TARGET_URL"
