@@ -312,7 +312,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* 3. Michi's Daily Focus - Clean, Single Actionable Guidance (No AI diagnostic text dumps) */}
+      {/* 3. Daily Focus - Clean, Single Actionable Guidance */}
       <div className="paper-card p-3 sm:p-3.5 border border-[var(--forest-green)]/25 bg-[var(--surface-primary)] rounded-xl card-lift">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center space-x-2">
@@ -320,18 +320,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               道
             </span>
             <h2 className="text-xs sm:text-sm font-black text-[var(--text-heading)]">
-              Michi&apos;s Daily Focus
+              Daily Focus
             </h2>
           </div>
-
-          <button
-            onClick={() => handleOpenMichi()}
-            className="text-[11px] font-bold text-[var(--forest-green)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-            title="Open Michi chat"
-          >
-            <MessageSquare className="h-3 w-3" />
-            <span>Chat with Michi ↗</span>
-          </button>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)]">

@@ -30,7 +30,7 @@ import { CreateSubjectModal } from "../components/CreateSubjectModal";
 import { CreateGoalModal } from "../components/CreateGoalModal";
 import { QuickCaptureModal } from "../components/QuickCaptureModal";
 import { LoginScreen } from "../components/LoginScreen";
-import { MichiAssistant } from "../components/assistant";
+// import { MichiAssistant } from "../components/assistant";
 import { KaizuLoader } from "../components/KaizuLoader";
 
 const VALID_TABS = ["dashboard", "subjects", "goals", "projects", "thoughts", "activity", "settings"];
@@ -906,8 +906,8 @@ export default function Page() {
         onSuccess={fetchData}
       />
 
-      {/* Michi AI Continuous Improvement Companion */}
-      <MichiAssistant
+      {/* Michi AI Continuous Improvement Companion (temporarily hidden from UI) */}
+      {/* <MichiAssistant
         pageContext={
           activeTab === "subjects" && selectedSubject
             ? {
@@ -930,7 +930,7 @@ export default function Page() {
                 type: activeTab as any,
               }
         }
-      />
+      /> */}
     </div>
   );
 }
