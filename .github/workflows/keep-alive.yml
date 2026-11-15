@@ -2,24 +2,35 @@ name: Keep Service Alive
 
 on:
   schedule:
-    # Runs every 10 minutes to prevent Render web service & Neon DB from spinning down
-    - cron: '*/10 * * * *'
-  workflow_dispatch: # Allows manual trigger from GitHub Actions
+    # Runs every 5 minutes (Neon DB free tier sleeps after 5 mins; Render sleeps after 15 mins)
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions UI
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    # Grants access to the Environment Secret stored in the "Production" environment
+    environment: Production
     steps:
       - name: Ping API Endpoint
         run: |
           RAW_URL="${{ secrets.RENDER_APP_URL }}"
-          # Clean trailing slash if present
+          if [ -z "$RAW_URL" ]; then
+            echo "::error::RENDER_APP_URL secret is empty! Please verify secrets.RENDER_APP_URL in GitHub."
+            exit 1
+          fi
           CLEAN_URL="${RAW_URL%/}"
-          # If user included /api/health or /health, avoid duplicating it
           if [[ "$CLEAN_URL" =~ /api/health$ ]] || [[ "$CLEAN_URL" =~ /health$ ]]; then
             TARGET_URL="$CLEAN_URL"
           else
             TARGET_URL="$CLEAN_URL/api/health"
           fi
           echo "Sending keep-alive ping to: $TARGET_URL"
-          curl -s -i "$TARGET_URL"
+          RESPONSE_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 45 "$TARGET_URL")
+          echo "HTTP Response Code: $RESPONSE_CODE"
+          if [ "$RESPONSE_CODE" -ge 200 ] && [ "$RESPONSE_CODE" -lt 400 ]; then
+            echo "Keep-alive ping successful! Server and DB are awake."
+          else
+            echo "::error::Keep-alive ping failed with HTTP $RESPONSE_CODE"
+            exit 1
+          fi
