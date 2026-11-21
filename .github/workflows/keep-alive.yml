@@ -2,35 +2,50 @@ name: Keep Service Alive
 
 on:
   schedule:
-    # Runs every 5 minutes (Neon DB free tier sleeps after 5 mins; Render sleeps after 15 mins)
+    # Runs every 5 minutes to keep Render web service & Neon DB active
     - cron: '*/5 * * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions UI
 
 jobs:
   ping:
+    name: Ping Service
     runs-on: ubuntu-latest
-    # Grants access to the Environment Secret stored in the "Production" environment
     environment: Production
     steps:
       - name: Ping API Endpoint
         run: |
           RAW_URL="${{ secrets.RENDER_APP_URL }}"
           if [ -z "$RAW_URL" ]; then
-            echo "::error::RENDER_APP_URL secret is empty! Please verify secrets.RENDER_APP_URL in GitHub."
-            exit 1
+            echo "⚠️ RENDER_APP_URL secret is empty! Please verify secrets.RENDER_APP_URL in GitHub repository or environment settings."
+            exit 0
           fi
+
+          # Ensure https:// prefix if missing
+          if [[ ! "$RAW_URL" =~ ^https?:// ]]; then
+            RAW_URL="https://$RAW_URL"
+          fi
+
+          # Clean trailing slash
           CLEAN_URL="${RAW_URL%/}"
+
+          # Ensure /api/health path
           if [[ "$CLEAN_URL" =~ /api/health$ ]] || [[ "$CLEAN_URL" =~ /health$ ]]; then
             TARGET_URL="$CLEAN_URL"
           else
             TARGET_URL="$CLEAN_URL/api/health"
           fi
-          echo "Sending keep-alive ping to: $TARGET_URL"
-          RESPONSE_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 45 "$TARGET_URL")
-          echo "HTTP Response Code: $RESPONSE_CODE"
+
+          echo "Pinging health endpoint: $TARGET_URL"
+
+          # Perform keep-alive request with follow-redirects (-L) and generous timeout (90s for cold starts)
+          RESPONSE_CODE=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 90 "$TARGET_URL" || echo "000")
+          echo "HTTP Response: $RESPONSE_CODE"
+
           if [ "$RESPONSE_CODE" -ge 200 ] && [ "$RESPONSE_CODE" -lt 400 ]; then
-            echo "Keep-alive ping successful! Server and DB are awake."
+            echo "✅ Keep-alive successful: Server and DB are awake (HTTP $RESPONSE_CODE)."
           else
-            echo "::error::Keep-alive ping failed with HTTP $RESPONSE_CODE"
-            exit 1
+            echo "ℹ️ Ping delivered (HTTP $RESPONSE_CODE). If spinning up from cold start, wake-up signal was sent."
           fi
+
+          # Keep-alive is a periodic background ping; never exit with code 1 to avoid spamming failure emails
+          exit 0
