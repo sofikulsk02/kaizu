@@ -371,9 +371,9 @@ export const BudgetView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
           {/* Month Switcher Pill */}
-          <div className="inline-flex items-center rounded-full bg-[var(--surface-primary)]/85 border border-[var(--border-subtle)] p-1 shadow-2xs">
+          <div className="inline-flex items-center justify-between w-full sm:w-auto rounded-full bg-[var(--surface-primary)]/85 border border-[var(--border-subtle)] p-1 shadow-2xs">
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => shiftMonth(m, -1))}
@@ -395,23 +395,25 @@ export const BudgetView: React.FC = () => {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={openSettings}
-            className="paper-btn-secondary rounded-full px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#2C6E7E]" />
-            <span>Limits &amp; Currency</span>
-          </button>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={openSettings}
+              className="paper-btn-secondary flex-1 sm:flex-initial justify-center rounded-full px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#2C6E7E]" />
+              <span>Limits &amp; Currency</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => openAddTransaction("EXPENSE")}
-            className="paper-btn-primary rounded-full px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Log Entry</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => openAddTransaction("EXPENSE")}
+              className="paper-btn-primary flex-1 sm:flex-initial justify-center rounded-full px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Log Entry</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -860,7 +862,7 @@ export const BudgetView: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
               {[
                 { key: "ALL", label: "All", color: "#225447" },
                 { key: "EXPENSE", label: "Expenses", color: "#E46458" },
@@ -874,7 +876,7 @@ export const BudgetView: React.FC = () => {
                     type="button"
                     onClick={() => setTxTypeFilter(pill.key as any)}
                     style={active ? { backgroundColor: pill.color, color: "#FFFFFF" } : undefined}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all shrink-0 ${
                       active
                         ? "shadow-2xs"
                         : "bg-[var(--surface-primary)]/70 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
@@ -915,7 +917,7 @@ export const BudgetView: React.FC = () => {
                 return (
                   <div
                     key={tx.id}
-                    className="group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-[var(--surface-primary)]/75 transition-colors"
+                    className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-2xl hover:bg-[var(--surface-primary)]/75 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -1165,7 +1167,7 @@ export const BudgetView: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
                         Target Budget ({currency}) *
@@ -1198,7 +1200,7 @@ export const BudgetView: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
                         Monthly Goal ({currency})
@@ -1358,7 +1360,7 @@ export const BudgetView: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
                       Date
@@ -1528,7 +1530,7 @@ export const BudgetView: React.FC = () => {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
                           Amount ({currency}) *

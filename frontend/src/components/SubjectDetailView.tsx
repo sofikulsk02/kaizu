@@ -938,7 +938,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                         src={chAccent.tree}
                         alt=""
                         aria-hidden="true"
-                        className="pointer-events-none select-none absolute right-24 bottom-0 h-16 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom,black_40%,transparent_95%)]"
+                        className="pointer-events-none select-none hidden sm:block absolute right-24 bottom-0 h-16 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom,black_40%,transparent_95%)]"
                       />
                     )}
                     {/* Chapter Header Card */}
@@ -953,18 +953,18 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                       role="button"
                       tabIndex={0}
                       aria-expanded={isExpanded}
-                      className={`relative z-10 flex items-center justify-between gap-2 cursor-pointer select-none rounded-lg group transition-colors focus:outline-none ${
+                      className={`relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none rounded-lg group transition-colors focus:outline-none ${
                         isExpanded ? "pb-2.5 border-b border-[var(--border-subtle)]/55" : ""
                       }`}
                     >
-                      <div className="flex items-center space-x-3 min-w-0 flex-1">
+                      <div className="flex items-start sm:items-center space-x-3 min-w-0 flex-1">
                         {/* Chapter Number Badge */}
                         <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${chAccent.badge} text-white font-black text-xs shrink-0 shadow-xs`}>
                           {String(cIndex + 1).padStart(2, "0")}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center space-x-2 flex-wrap">
-                            <h3 className="font-extrabold text-[var(--text-heading)] text-sm sm:text-base truncate">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-extrabold text-[var(--text-heading)] text-sm sm:text-base leading-snug">
                               {chapter.title}
                             </h3>
                             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${chAccent.pill}`}>
@@ -986,7 +986,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
                       {/* Chapter Action Buttons */}
                       <div
-                        className="flex items-center space-x-1.5 shrink-0"
+                        className="flex items-center justify-end space-x-1.5 shrink-0 pl-11 sm:pl-0"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
@@ -1023,7 +1023,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                                 className="px-2.5 py-2.5 rounded-xl hover:bg-[var(--surface-primary)]/70 transition-all cursor-pointer flex items-center justify-between gap-3 group"
                               >
                                 <div className="flex items-center space-x-2.5 min-w-0 flex-1">
-                                  <span className="font-bold text-xs sm:text-sm text-[var(--text-heading)] group-hover:text-[var(--forest-green)] transition-colors truncate">
+                                  <span className="font-bold text-xs sm:text-sm text-[var(--text-heading)] group-hover:text-[var(--forest-green)] transition-colors line-clamp-2 sm:truncate">
                                     {topic.title}
                                   </span>
                                   {topic.notes && (

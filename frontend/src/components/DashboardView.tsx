@@ -137,9 +137,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-4 pb-16 sm:pb-8">
       {/* 1. Seamless Blended Hero Banner with Clean Sage Pines on the Right */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--surface-primary)]/85 via-[var(--surface-primary)]/50 to-transparent px-5 py-5 sm:px-7 sm:py-6 flex items-center justify-between gap-6">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--surface-primary)]/85 via-[var(--surface-primary)]/50 to-transparent p-4 sm:px-7 sm:py-6 flex items-center justify-between gap-4 sm:gap-6">
         <div className="relative z-10 max-w-2xl space-y-2.5">
-          <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.1] font-black tracking-tight text-[var(--text-heading)]">
+          <h1 className="text-2xl sm:text-4xl lg:text-[2.65rem] leading-[1.12] font-black tracking-tight text-[var(--text-heading)]">
             Become better than yesterday.
           </h1>
 
@@ -147,37 +147,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             Every day is another opportunity to learn, build and improve.
           </p>
 
-          <div className="pt-1 flex items-center flex-wrap gap-2.5">
+          <div className="pt-1 flex items-center flex-wrap gap-2">
             {recentSubject ? (
               <button
                 onClick={() => !loadingSubjectId && onSelectSubject(recentSubject)}
-                className="paper-btn-primary px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="paper-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <span>
+                <span className="max-w-[160px] sm:max-w-none truncate">
                   {loadingSubjectId === recentSubject.id
                     ? "Opening..."
                     : `Resume ${recentSubject.name}`}
                 </span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </button>
             ) : (
               <button
                 onClick={onOpenCreateSubject}
-                className="paper-btn-primary px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="paper-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5 shrink-0" />
                 <span>New Subject</span>
               </button>
             )}
 
             <button
               onClick={() => onSelectTab("daily-tasks")}
-              className="paper-btn-secondary px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer bg-[var(--surface-primary)]/85 border-transparent whitespace-nowrap"
+              className="paper-btn-secondary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer bg-[var(--surface-primary)]/85 border-transparent whitespace-nowrap"
             >
               Today&apos;s Tasks
             </button>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-primary)]/85 px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--text-secondary)] whitespace-nowrap shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-primary)]/85 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--text-secondary)] whitespace-nowrap shadow-2xs">
               <Calendar className="h-3.5 w-3.5 text-[var(--crimson)] shrink-0" />
               <span>{currentYear}:</span>
               <strong className="text-[var(--text-heading)] font-extrabold">
@@ -415,12 +415,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </form>
           ) : (
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--pale-sage)]/70 text-[var(--forest-green)] shrink-0">
                   <CozyCalmSvg className="h-4 w-4" />
                 </span>
-                <div className="text-xs text-[var(--text-secondary)] truncate">
+                <div className="text-xs text-[var(--text-secondary)] leading-relaxed sm:truncate">
                   <strong className="font-bold text-[var(--text-heading)] mr-1.5">
                     Daily Reflection:
                   </strong>
@@ -430,7 +430,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <button
                 onClick={() => setIsWritingReflection(true)}
-                className="paper-btn-secondary px-3.5 py-1 text-xs font-bold text-[var(--forest-green)] shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+                className="paper-btn-secondary px-3.5 py-1.5 text-xs font-bold text-[var(--forest-green)] self-end sm:self-auto shrink-0 cursor-pointer inline-flex items-center gap-1.5"
               >
                 <PenLine className="h-3 w-3" />
                 <span>Reflect</span>

@@ -342,7 +342,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   className="pointer-events-none select-none absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
                 />
 
-                <div className="relative z-10 space-y-2">
+                <div className="relative z-10 space-y-2 pr-12">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
                       {goal.category && (
@@ -384,14 +384,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 </div>
 
                 {/* Progress Summary Footer */}
-                <div className="relative z-10 pt-2.5 border-t border-[var(--border-subtle)]/55 flex items-center justify-between text-xs">
+                <div className="relative z-10 pt-2.5 flex items-center justify-between text-xs">
                   {isLoading ? (
                     <div className="inline-flex items-center gap-1.5 text-[var(--crimson)] font-bold text-xs animate-pulse">
                       <div className="h-3 w-3 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
                       <span>Opening workspace...</span>
                     </div>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-secondary)] border border-[var(--border-default)] shadow-2xs group-hover:border-[var(--forest-green)] group-hover:text-[var(--forest-green)] group-hover:bg-[var(--surface-hover)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-primary)]/85 shadow-2xs group-hover:bg-[var(--surface-primary)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
                       <span>View</span>
                       <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                     </span>

@@ -810,7 +810,7 @@ export default function Page() {
         />
 
         {/* Content Area */}
-        <main className={`flex-1 px-2 pt-3.5 pb-3 sm:px-3 sm:pt-4 sm:pb-4 lg:p-3.5 max-w-7xl mx-auto w-full min-w-0 transition-all duration-300 ${isSidebarOpen ? "md:ml-60" : "ml-0"}`}>
+        <main className={`flex-1 px-3.5 pt-4 pb-8 sm:px-5 sm:pt-5 lg:px-6 max-w-7xl mx-auto w-full min-w-0 transition-all duration-300 ${isSidebarOpen ? "md:ml-60" : "ml-0"}`}>
           {error && (
             <div className="mb-6 rounded-2xl border border-red-400/30 bg-red-500/15 p-4 text-sm text-red-200 flex items-center justify-between">
               <span>{error}</span>

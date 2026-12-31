@@ -413,11 +413,11 @@ export const DailyTasksView: React.FC = () => {
           background:
             "linear-gradient(125deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 0%, color-mix(in srgb, var(--surface-primary) 60%, #2C6E7E 8%) 55%, transparent 100%)",
         }}
-        className="relative overflow-hidden rounded-3xl px-5 py-5 sm:px-7 sm:py-6 flex items-center justify-between gap-6"
+        className="relative overflow-hidden rounded-3xl p-4 sm:px-7 sm:py-6 flex items-center justify-between gap-6"
       >
         <div className="relative z-10 max-w-2xl space-y-2.5">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[var(--text-heading)]">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--text-heading)]">
               Daily Tasks
             </h1>
             <span className="inline-flex items-center rounded-full bg-[#E46458]/15 px-3 py-1 text-xs font-bold text-[#C24136]">
@@ -545,14 +545,14 @@ export const DailyTasksView: React.FC = () => {
             background:
               "linear-gradient(135deg, color-mix(in srgb, var(--surface-primary) 92%, #225447 8%) 0%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 100%)",
           }}
-          className="relative z-10 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="relative z-10 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-center space-x-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#225447] text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#225447] text-white shadow-xs shrink-0">
               <CozyNotebookSvg className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-base font-extrabold text-[var(--text-heading)]">
+            <div className="min-w-0">
+              <div className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] truncate">
                 {formatReadableDate(selectedDate, todayStr)}
               </div>
               <div className="text-xs text-[var(--text-muted)]">
@@ -563,13 +563,13 @@ export const DailyTasksView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center p-1 rounded-full bg-[var(--surface-secondary)]/80 text-xs font-bold self-start sm:self-auto">
+          <div className="flex items-center p-1 rounded-full bg-[var(--surface-secondary)]/80 text-xs font-bold w-full sm:w-auto">
             {(["all", "pending", "completed"] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className={`px-3.5 py-1 rounded-full transition capitalize cursor-pointer ${
+                className={`flex-1 sm:flex-initial px-3.5 py-1 rounded-full transition capitalize cursor-pointer text-center ${
                   statusFilter === tab
                     ? "bg-[var(--surface-primary)] text-[var(--text-heading)] shadow-2xs font-extrabold"
                     : "text-[var(--text-muted)] hover:text-[var(--text-heading)]"
@@ -584,7 +584,7 @@ export const DailyTasksView: React.FC = () => {
         {/* Inline Quick-Add Row */}
         <form
           onSubmit={handleAddTask}
-          className="relative z-10 px-5 py-3 border-t border-[var(--border-subtle)]/55 bg-[var(--surface-primary)]/35 space-y-2.5"
+          className="relative z-10 px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)]/55 bg-[var(--surface-primary)]/35 space-y-2.5"
         >
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <input
@@ -694,7 +694,7 @@ export const DailyTasksView: React.FC = () => {
                           }
                         : undefined
                     }
-                    className={`group relative px-5 py-3.5 transition-all ${
+                    className={`group relative px-4 sm:px-5 py-3.5 transition-all ${
                       isDragged
                         ? "opacity-45 bg-[var(--pale-sage)]/30"
                         : isDragOver
@@ -814,9 +814,9 @@ export const DailyTasksView: React.FC = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex items-center space-x-1 shrink-0 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center space-x-0.5 sm:space-x-1 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                           {!isDragDisabled && (
-                            <>
+                            <div className="hidden sm:flex items-center space-x-0.5">
                               <button
                                 type="button"
                                 onClick={() => moveTaskByIndex(idx, -1)}
@@ -835,7 +835,7 @@ export const DailyTasksView: React.FC = () => {
                               >
                                 <ArrowDown className="h-3.5 w-3.5" />
                               </button>
-                            </>
+                            </div>
                           )}
                           <button
                             type="button"

@@ -130,6 +130,11 @@ body[data-theme="quiet-dark-pine"] {
 }
 
 /* Body & Soft Misty Sky Gradient */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   background-color: var(--bg-main);
   background-image: linear-gradient(180deg, var(--bg-gradient-top) 0%, var(--bg-gradient-bottom) 100%);
@@ -488,6 +493,15 @@ html[data-theme="quiet-dark-pine"] .clay-surface-interactive {
 
 button, a, input, select, textarea {
   touch-action: manipulation;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @supports (padding-top: env(safe-area-inset-top)) {

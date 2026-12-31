@@ -312,7 +312,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   className="pointer-events-none select-none absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
                 />
 
-                <div className="relative z-10 space-y-2.5">
+                <div className="relative z-10 space-y-2.5 pr-12">
                   <div className="flex items-start justify-between gap-1.5">
                     <div className="flex items-center space-x-2.5">
                       <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${theme.avatarBg} text-white font-extrabold text-base shadow-xs shrink-0`}>

@@ -393,9 +393,9 @@ export const ThoughtsView: React.FC = () => {
         )}
       </div>
 
-      {/* 3. Search Bar - Hidden on mobile view */}
+      {/* 3. Search Bar */}
       {((thoughts && thoughts.length > 0) || searchQuery) && (
-        <div className="hidden sm:block relative max-w-md">
+        <div className="relative max-w-md w-full">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--text-muted)]">
             <Search className="w-4 h-4" />
           </div>

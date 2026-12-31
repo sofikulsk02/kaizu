@@ -172,7 +172,7 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ userId }) => {
   }, [weeks]);
 
   return (
-    <div className="paper-card relative overflow-hidden p-5 space-y-3">
+    <div className="paper-card relative overflow-hidden p-4 sm:p-5 space-y-3">
       {/* Top Header & Inline Streak Stats */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div>
@@ -181,7 +181,7 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ userId }) => {
           </h2>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-3 rounded-full bg-[var(--surface-primary)]/75 px-3.5 py-1.5 text-xs font-bold self-start md:self-auto">
+        <div className="inline-flex flex-wrap items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-full bg-[var(--surface-primary)]/75 px-3 py-1.5 text-[11px] sm:text-xs font-bold self-start md:self-auto">
           <span className="inline-flex items-center gap-1 text-[var(--crimson)]">
             <Flame className="h-3.5 w-3.5" />
             <span>{stats.currentStreak}d streak</span>
@@ -199,9 +199,9 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ userId }) => {
         </div>
       </div>
 
-      {/* Grid + Right Reeds Row (reeds grounded cleanly on the full-width bottom divider) */}
-      <div className="relative pt-0.5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="min-w-0 shrink-0 max-w-full">
+      {/* Grid + Right Reeds Row */}
+      <div className="relative pt-0.5 flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-6">
+        <div className="min-w-0 flex-1 w-full max-w-full">
           {/* Tooltip Header / Dynamic Indicator */}
         <div className="min-h-[26px] flex items-center justify-between text-xs mb-1.5 gap-2">
           <div className="font-bold text-[var(--text-heading)] transition-all flex-1 min-w-0">

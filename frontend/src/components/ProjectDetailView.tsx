@@ -130,8 +130,8 @@ function ProjectTaskRow({
   const isDone = task.status === "COMPLETED";
 
   return (
-    <div className="group flex items-center justify-between gap-3 px-3 py-2.5 rounded-2xl hover:bg-[var(--surface-primary)]/75 transition-colors text-xs">
-      <div className="flex items-center gap-3 min-w-0">
+    <div className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2.5 rounded-2xl hover:bg-[var(--surface-primary)]/75 transition-colors text-xs">
+      <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <button
           type="button"
           onClick={() => onToggle(task)}
@@ -141,14 +141,14 @@ function ProjectTaskRow({
               ? { backgroundColor: accentColor, borderColor: accentColor }
               : { borderColor: `color-mix(in srgb, ${accentColor} 55%, var(--border-strong))` }
           }
-          className="h-[18px] w-[18px] rounded-md border-[1.75px] flex items-center justify-center shrink-0 transition-all cursor-pointer bg-[var(--surface-primary)]/85"
+          className="mt-0.5 sm:mt-0 h-[18px] w-[18px] rounded-md border-[1.75px] flex items-center justify-center shrink-0 transition-all cursor-pointer bg-[var(--surface-primary)]/85"
         >
           {isDone && <Check className="h-3 w-3 text-white stroke-[3]" />}
         </button>
 
         <span
           onClick={() => onToggle(task)}
-          className={`font-semibold truncate cursor-pointer select-none transition-colors ${
+          className={`font-semibold line-clamp-2 sm:truncate cursor-pointer select-none transition-colors leading-snug ${
             isDone ? "line-through text-[var(--text-muted)]" : "text-[var(--text-heading)]"
           }`}
         >
@@ -874,17 +874,17 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
                       background: `linear-gradient(145deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 88%, ${accent} 12%) 100%)`,
                     }}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-start sm:items-center gap-3 min-w-0">
                         <div
                           className="flex h-8 w-8 items-center justify-center rounded-2xl text-white font-extrabold text-xs shrink-0"
                           style={{ backgroundColor: accent }}
                         >
                           {String(idx + 1).padStart(2, "0")}
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-extrabold text-[var(--text-heading)] text-sm sm:text-base truncate">
+                            <h3 className="font-extrabold text-[var(--text-heading)] text-sm sm:text-base leading-snug">
                               {milestone.title}
                             </h3>
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${mStatus.badgeClass}`}>
@@ -892,14 +892,14 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
                             </span>
                           </div>
                           {milestone.description && (
-                            <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">
+                            <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-2 sm:truncate">
                               {milestone.description}
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center justify-end gap-1.5 shrink-0 pl-11 sm:pl-0">
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--surface-primary)]/80 text-[var(--text-secondary)]">
                           {completedMTasks}/{milestoneTasks.length} done
                         </span>
