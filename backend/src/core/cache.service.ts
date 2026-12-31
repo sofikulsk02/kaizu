@@ -206,6 +206,10 @@ export class CacheService {
     delLocalPattern(`kaizu:user:${userId}:security*`);
   }
 
+  public static async invalidateUserBudget(userId: string): Promise<void> {
+    await this.delPattern(`kaizu:user:${userId}:budget*`);
+  }
+
   public static async invalidateUserAll(userId: string): Promise<void> {
     await this.delPattern(`kaizu:user:${userId}:*`);
   }

@@ -65,6 +65,9 @@ model User {
   thoughts               Thought[]
   dailyTasks             DailyTask[]
   securityCredentials    SecurityCredential[]
+  budgetProfile          BudgetProfile?
+  budgetGoals            BudgetGoal[]
+  budgetTransactions     BudgetTransaction[]
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
@@ -527,6 +530,72 @@ model SecurityCredential {
 
   @@index([userId])
   @@index([userId, isPinned, updatedAt])
+}
+
+// ==========================================
+// Budget: Savings Buckets & Monthly Spending
+// ==========================================
+
+enum BudgetEntryType {
+  EXPENSE
+  SAVING
+  INCOME
+}
+
+model BudgetProfile {
+  id            String @id @default(uuid()) @db.Uuid()
+  userId        String @unique @db.Uuid()
+  currency      String @default("₹") @db.VarChar(8)
+  monthlyBudget Float  @default(0)
+  monthlyIncome Float  @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+}
+
+model BudgetGoal {
+  id            String    @id @default(uuid()) @db.Uuid()
+  userId        String    @db.Uuid()
+  title         String    @db.VarChar(255)
+  category      String    @default("General") @db.VarChar(100)
+  targetAmount  Float
+  savedAmount   Float     @default(0)
+  monthlyTarget Float?
+  targetDate    DateTime?
+  notes         String?   @db.Text
+  isCompleted   Boolean   @default(false)
+  sortOrder     Int       @default(0)
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions BudgetTransaction[]
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([userId, sortOrder])
+}
+
+model BudgetTransaction {
+  id           String          @id @default(uuid()) @db.Uuid()
+  userId       String          @db.Uuid()
+  budgetGoalId String?         @db.Uuid()
+  type         BudgetEntryType @default(EXPENSE)
+  title        String          @db.VarChar(255)
+  category     String          @default("General") @db.VarChar(100)
+  amount       Float
+  entryDate    String          @db.VarChar(10)
+  notes        String?         @db.Text
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budgetGoal BudgetGoal? @relation(fields: [budgetGoalId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([userId, entryDate])
+  @@index([budgetGoalId])
 }
 
 

@@ -11,6 +11,7 @@ import assistantRoutes from "../modules/assistant";
 import thoughtRoutes from "../modules/thoughts";
 import dailyTaskRoutes from "../modules/dailyTasks";
 import securityRoutes from "../modules/security";
+import budgetRoutes from "../modules/budget";
 
 const router = Router();
 
@@ -48,6 +49,7 @@ router.use("/api/assistant", assistantRoutes);
 router.use("/api/thoughts", thoughtRoutes);
 router.use("/api/daily-tasks", dailyTaskRoutes);
 router.use("/api/security", securityRoutes);
+router.use("/api/budget", budgetRoutes);
 
 export default router;
 

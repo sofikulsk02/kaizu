@@ -28,6 +28,7 @@ import { SettingsView } from "../components/SettingsView";
 import { ThoughtsView } from "../components/ThoughtsView";
 import { DailyTasksView } from "../components/DailyTasksView";
 import { SecurityView } from "../components/SecurityView";
+import { BudgetView } from "../components/BudgetView";
 import { CreateSubjectModal } from "../components/CreateSubjectModal";
 import { CreateGoalModal } from "../components/CreateGoalModal";
 import { QuickCaptureModal } from "../components/QuickCaptureModal";
@@ -35,7 +36,7 @@ import { LoginScreen } from "../components/LoginScreen";
 // import { MichiAssistant } from "../components/assistant";
 import { KaizuLoader } from "../components/KaizuLoader";
 
-const VALID_TABS = ["dashboard", "daily-tasks", "subjects", "goals", "projects", "thoughts", "security", "activity", "settings"];
+const VALID_TABS = ["dashboard", "daily-tasks", "subjects", "goals", "projects", "thoughts", "security", "budget", "activity", "settings"];
 
 function buildUrl(
   tab: string,
@@ -786,7 +787,7 @@ export default function Page() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col font-sans antialiased">
+    <div className="relative flex min-h-screen flex-col font-sans antialiased">
       {/* Top Navigation */}
       <Navbar
         activeUser={activeUser}
@@ -903,6 +904,10 @@ export default function Page() {
 
           {activeTab === "security" && (
             <SecurityView />
+          )}
+
+          {activeTab === "budget" && (
+            <BudgetView />
           )}
 
           {activeTab === "activity" && (

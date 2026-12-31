@@ -2,16 +2,17 @@
 
 import React from "react";
 import {
-  LayoutDashboard,
-  BookOpen,
-  Target,
-  FolderKanban,
-  Feather,
-  Activity,
-  Settings,
-  ListTodo,
-  ShieldCheck,
-} from "lucide-react";
+  NavDashboardSvg,
+  NavDailyTasksSvg,
+  NavSubjectsSvg,
+  NavGoalsSvg,
+  NavProjectsSvg,
+  NavThoughtsSvg,
+  NavSecuritySvg,
+  NavBudgetSvg,
+  NavActivitySvg,
+  NavSettingsSvg,
+} from "./QuietIcons";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -27,20 +28,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
 }) => {
   const navItems = [
-    { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
-    { id: "daily-tasks", label: "Daily Tasks", Icon: ListTodo },
-    { id: "subjects", label: "Subjects", Icon: BookOpen },
-    { id: "goals", label: "Goals", Icon: Target },
-    { id: "projects", label: "Projects", Icon: FolderKanban },
-    { id: "thoughts", label: "Thoughts", Icon: Feather },
-    { id: "security", label: "Security", Icon: ShieldCheck },
-    { id: "activity", label: "Activity", Icon: Activity },
-    { id: "settings", label: "Settings", Icon: Settings },
+    { id: "dashboard", label: "Dashboard", Icon: NavDashboardSvg },
+    { id: "daily-tasks", label: "Daily Tasks", Icon: NavDailyTasksSvg },
+    { id: "subjects", label: "Subjects", Icon: NavSubjectsSvg },
+    { id: "goals", label: "Goals", Icon: NavGoalsSvg },
+    { id: "projects", label: "Projects", Icon: NavProjectsSvg },
+    { id: "thoughts", label: "Thoughts", Icon: NavThoughtsSvg },
+    { id: "security", label: "Security", Icon: NavSecuritySvg },
+    { id: "budget", label: "Budget", Icon: NavBudgetSvg },
+    { id: "activity", label: "Activity", Icon: NavActivitySvg },
+    { id: "settings", label: "Settings", Icon: NavSettingsSvg },
   ];
 
   const handleNavClick = (tabId: string) => {
     onSelectTab(tabId);
-    // Auto-close sidebar on mobile after selecting a tab
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       onToggleSidebar();
     }
@@ -51,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile Backdrop Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/40 backdrop-blur-[2px] md:hidden transition-opacity"
+          className="fixed inset-0 z-20 bg-black/30 backdrop-blur-[2px] md:hidden transition-opacity"
           onClick={onToggleSidebar}
           aria-hidden="true"
         />
@@ -59,14 +60,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Panel */}
       <aside
-        className={`fixed left-0 top-14 sm:top-16 bottom-0 z-20 overflow-y-auto transition-all duration-300 ease-in-out border-r border-[var(--border-default)] bg-[var(--sidebar-bg)] ${
+        className={`fixed left-0 top-14 sm:top-16 bottom-0 z-20 overflow-y-auto transition-all duration-300 ease-in-out border-r border-[var(--border-default)] bg-[var(--sidebar-bg)]/95 backdrop-blur-sm ${
           isOpen
             ? "w-60 p-4 sm:p-5 opacity-100 translate-x-0"
             : "w-60 p-4 sm:p-5 -translate-x-full md:w-0 md:p-0 md:translate-x-0 md:opacity-0 md:overflow-hidden md:pointer-events-none md:border-r-0"
         }`}
       >
-        <div className="flex items-center justify-between mb-4 px-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--sidebar-text)] opacity-70">
+        <div className="flex items-center justify-between mb-3 px-2">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--sidebar-text)] opacity-75">
             Workspace
           </span>
         </div>
@@ -80,24 +81,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`group flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-all duration-150 whitespace-nowrap cursor-pointer select-none active:scale-[0.98] ${
+                className={`group flex items-center justify-between rounded-xl px-2.5 py-2 text-sm transition-all duration-150 whitespace-nowrap cursor-pointer select-none active:scale-[0.98] ${
                   isActive
-                    ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] font-bold shadow-xs"
-                    : "text-[var(--sidebar-text)] hover:bg-[var(--sidebar-active-bg)]/35 hover:text-[var(--sidebar-active-text)] font-medium"
+                    ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] font-bold shadow-2xs"
+                    : "text-[var(--sidebar-text)] hover:bg-[var(--sidebar-active-bg)]/45 hover:text-[var(--sidebar-active-text)] font-medium"
                 }`}
               >
                 <div className="flex items-center space-x-2.5 min-w-0">
                   <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors shrink-0 ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors shrink-0 ${
                       isActive
-                        ? "bg-[var(--crimson)]/15 text-[var(--crimson)]"
-                        : "text-[var(--sidebar-text)] opacity-80 group-hover:opacity-100 group-hover:text-[var(--sidebar-active-text)] group-hover:bg-[var(--sidebar-active-bg)]/50"
+                        ? "bg-[var(--surface-primary)] text-[var(--crimson)] shadow-2xs"
+                        : "text-[var(--sidebar-text)] opacity-80 group-hover:opacity-100 group-hover:text-[var(--sidebar-active-text)]"
                     }`}
                   >
-                    <ItemIcon
-                      className="h-4 w-4"
-                      strokeWidth={isActive ? 2.2 : 1.9}
-                    />
+                    <ItemIcon className="h-4 w-4" />
                   </span>
                   <span className="truncate">{item.label}</span>
                 </div>

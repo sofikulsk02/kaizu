@@ -1,727 +1,144 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="quiet-dark-pine"], [data-theme="quiet-dark-pine"] *));
 
 /* ==========================================================================
-   KAIZU — Japanese-Inspired Paper Minimalism Design System
+   KAIZU — Quiet Place Minimal Nature Design System
    ========================================================================== */
 
 :root,
-html[data-theme="paper-washi"],
-body[data-theme="paper-washi"] {
-  --bg-main: #F4EFE3;
-  --surface-primary: #FAF7F0;
-  --surface-hover: #F3ECE0;
-  --surface-secondary: #EDE6D8;
-  --surface-inset: #E7DFD0;
-  --surface-dialog: #FFFCF6;
-  
-  --text-primary: #26382D;
-  --text-heading: #173524;
-  --text-secondary: #59675C;
-  --text-muted: #7B8176;
-  --text-disabled: #9A9A8D;
-  
-  --forest-green: #244633;
-  --deep-forest: #173524;
-  --crimson: #B83245;
-  --crimson-hover: #A52B3C;
-  --sage: #819B7E;
-  --pale-sage: #E1E9DC;
-  
-  --border-default: #DED6C7;
-  --border-strong: #CFC5B4;
-  --border-subtle: #E7E0D4;
-  
-  --sidebar-bg: #FAF7F0;
-  --sidebar-text: #59675C;
-  --sidebar-active-bg: #E1E9DC;
-  --sidebar-active-text: #173524;
-  --sidebar-badge-bg: #E1E9DC;
-  --sidebar-badge-text: #173524;
-  
-  /* Retain aliases for standard component bindings */
-  --fg-main: #26382D;
-  --surface-bg: #FAF7F0;
-  --surface-nested: #EDE6D8;
-  --badge-bg: #E1E9DC;
-  --input-bg: #FAF7F0;
-  --btn-primary-bg: #B83245;
+html[data-theme="quiet-mist"],
+body[data-theme="quiet-mist"] {
+  --bg-main: #DCEBE5;
+  --bg-gradient-top: #D6E7E0;
+  --bg-gradient-bottom: #EBF4F0;
+
+  --surface-primary: #F6FAF8;
+  --surface-hover: #ECF5F1;
+  --surface-secondary: #E5F0EC;
+  --surface-inset: #D9E8E2;
+  --surface-dialog: #FAFDFC;
+
+  --text-primary: #16322B;
+  --text-heading: #0E241F;
+  --text-secondary: #284941;
+  --text-muted: #3E6158;
+  --text-disabled: #6C8B83;
+
+  --forest-green: #225447;
+  --deep-forest: #0E241F;
+  --crimson: #E46458;
+  --crimson-hover: #D45347;
+  --sage: #69998A;
+  --pale-sage: #D4E8E0;
+
+  --border-default: #BDD4CB;
+  --border-strong: #A3C2B6;
+  --border-subtle: #D4E5DE;
+
+  --sidebar-bg: #EEF6F3;
+  --sidebar-text: #294941;
+  --sidebar-active-bg: #D4E8E0;
+  --sidebar-active-text: #0E241F;
+  --sidebar-badge-bg: #D4E8E0;
+  --sidebar-badge-text: #0E241F;
+
+  /* Compatibility aliases */
+  --fg-main: #16322B;
+  --surface-bg: #F6FAF8;
+  --surface-nested: #E5F0EC;
+  --badge-bg: #D4E8E0;
+  --input-bg: #F6FAF8;
+  --btn-primary-bg: #E46458;
   --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #EDE6D8;
-  --btn-secondary-text: #173524;
-  --accent-color: #B83245;
-  --muted-text: #7B8176;
+  --btn-secondary-bg: #E5F0EC;
+  --btn-secondary-text: #0E241F;
+  --accent-color: #E46458;
+  --muted-text: #3E6158;
+
+  --color-primary: #E46458;
+  --color-page: #DCEBE5;
+  --color-card: #F6FAF8;
+  --color-surface-elevated: #FAFDFC;
+  --color-accent: #225447;
+  --color-text: #16322B;
+  --color-text-muted: #3E6158;
+  --color-border: #BDD4CB;
+  --color-success: #225447;
+  --color-warning: #C98A42;
+  --color-danger: #D9534F;
 }
 
-/* Theme 1: Orange / Sky Blue / Black */
-html[data-theme="theme-orange-black"],
-body[data-theme="theme-orange-black"] {
-  --bg-main: #0F1115;
-  --surface-primary: #1A1F26;
-  --surface-hover: #252E3A;
-  --surface-secondary: #14181F;
-  --surface-inset: #0C0E12;
-  --surface-dialog: #202730;
-  
-  --text-primary: #E5E7EB;
-  --text-heading: #FFFFFF;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-disabled: #64748B;
-  
-  --forest-green: #7DD3FC;
-  --deep-forest: #38BDF8;
-  --crimson: #FF8A3D;
-  --crimson-hover: #F97316;
-  --sage: #7DD3FC;
-  --pale-sage: #2A231F;
-  
-  --border-default: #2A323D;
-  --border-strong: #3B4654;
-  --border-subtle: #1F2630;
-  
-  --sidebar-bg: #14181F;
-  --sidebar-text: #94A3B8;
-  --sidebar-active-bg: #252E3A;
-  --sidebar-active-text: #FF8A3D;
-  --sidebar-badge-bg: #252E3A;
-  --sidebar-badge-text: #F1F5F9;
-  
-  --fg-main: #E5E7EB;
-  --surface-bg: #1A1F26;
-  --surface-nested: #14181F;
-  --badge-bg: #2A231F;
-  --input-bg: #14181F;
-  --btn-primary-bg: #FF8A3D;
-  --btn-primary-text: #0F1115;
-  --btn-secondary-bg: #2A323D;
-  --btn-secondary-text: #E5E7EB;
-  --accent-color: #FF8A3D;
-  --muted-text: #94A3B8;
-}
+html[data-theme="quiet-dark-pine"],
+body[data-theme="quiet-dark-pine"] {
+  --bg-main: #111C1A;
+  --bg-gradient-top: #0E1816;
+  --bg-gradient-bottom: #162421;
 
-/* Theme 2: Olive Green / Black / Burgundy */
-html[data-theme="theme-olive-burgundy"],
-body[data-theme="theme-olive-burgundy"] {
-  --bg-main: #F8F6EE;
-  --surface-primary: #FFFFFF;
-  --surface-hover: #F3ECE2;
-  --surface-secondary: #F2EFE5;
-  --surface-inset: #EBE7DA;
-  --surface-dialog: #FFFFFF;
-  
-  --text-primary: #1F2937;
-  --text-heading: #1F2937;
-  --text-secondary: #4B5563;
-  --text-muted: #687280;
-  --text-disabled: #9CA3AF;
-  
-  --forest-green: #556B2F;
-  --deep-forest: #3B4A20;
-  --crimson: #722F37;
-  --crimson-hover: #5C252C;
-  --sage: #556B2F;
-  --pale-sage: #EBF0E6;
-  
-  --border-default: #E5E0D4;
-  --border-strong: #D5CEBF;
-  --border-subtle: #EFEBE0;
-  
-  --sidebar-bg: #3B4A25;
-  --sidebar-text: #D1DEC0;
-  --sidebar-active-bg: #4D6031;
-  --sidebar-active-text: #FFFFFF;
-  --sidebar-badge-bg: #273418;
-  --sidebar-badge-text: #FFFFFF;
-  
-  --fg-main: #1F2937;
-  --surface-bg: #FFFFFF;
-  --surface-nested: #F2EFE5;
-  --badge-bg: #EBF0E6;
-  --input-bg: #FFFFFF;
-  --btn-primary-bg: #722F37;
+  --surface-primary: #182623;
+  --surface-hover: #20322E;
+  --surface-secondary: #14211F;
+  --surface-inset: #0E1816;
+  --surface-dialog: #1B2B27;
+
+  --text-primary: #E2F1EC;
+  --text-heading: #F2FAF7;
+  --text-secondary: #B9D3CC;
+  --text-muted: #94B6AD;
+  --text-disabled: #5C7C74;
+
+  --forest-green: #74BFA9;
+  --deep-forest: #B5DFD2;
+  --crimson: #E46E62;
+  --crimson-hover: #D45C50;
+  --sage: #558F7E;
+  --pale-sage: #213732;
+
+  --border-default: #29423C;
+  --border-strong: #395951;
+  --border-subtle: #1F332F;
+
+  --sidebar-bg: #13201D;
+  --sidebar-text: #AFCBC3;
+  --sidebar-active-bg: #213732;
+  --sidebar-active-text: #F2FAF7;
+  --sidebar-badge-bg: #213732;
+  --sidebar-badge-text: #F2FAF7;
+
+  --fg-main: #E2F1EC;
+  --surface-bg: #182623;
+  --surface-nested: #14211F;
+  --badge-bg: #213732;
+  --input-bg: #14211F;
+  --btn-primary-bg: #E46E62;
   --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #F2EFE5;
-  --btn-secondary-text: #1F2937;
-  --accent-color: #722F37;
-  --muted-text: #687280;
-}
+  --btn-secondary-bg: #213732;
+  --btn-secondary-text: #F2FAF7;
+  --accent-color: #E46E62;
+  --muted-text: #94B6AD;
 
-/* Sage Botanical */
-html[data-theme="paper-sage"],
-body[data-theme="paper-sage"] {
-  --bg-main: #EFECE6;
-  --surface-primary: #F7F5F0;
-  --surface-hover: #EBF0E8;
-  --surface-secondary: #E1E7DE;
-  --surface-inset: #D6DEC8;
-  --surface-dialog: #FFFFFF;
-  
-  --text-primary: #1C2E24;
-  --text-heading: #122419;
-  --text-secondary: #495C50;
-  --text-muted: #6E7F74;
-  --text-disabled: #98A59C;
-  
-  --forest-green: #1F422E;
-  --deep-forest: #122419;
-  --crimson: #2D5A40;
-  --crimson-hover: #234732;
-  --sage: #6B8E67;
-  --pale-sage: #D5E3D2;
-  
-  --border-default: #D2DCD0;
-  --border-strong: #BDCBB9;
-  --border-subtle: #E4ECE2;
-  
-  --sidebar-bg: #F7F5F0;
-  --sidebar-text: #495C50;
-  --sidebar-active-bg: #D5E3D2;
-  --sidebar-active-text: #122419;
-  --sidebar-badge-bg: #D5E3D2;
-  --sidebar-badge-text: #122419;
-  
-  --fg-main: #1C2E24;
-  --surface-bg: #F7F5F0;
-  --surface-nested: #E1E7DE;
-  --badge-bg: #D5E3D2;
-  --input-bg: #F7F5F0;
-  --btn-primary-bg: #2D5A40;
-  --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #E1E7DE;
-  --btn-secondary-text: #122419;
-  --accent-color: #2D5A40;
-  --muted-text: #6E7F74;
-}
-
-/* Ink Charcoal */
-html[data-theme="paper-charcoal"],
-body[data-theme="paper-charcoal"] {
-  --bg-main: #1B211E;
-  --surface-primary: #242C28;
-  --surface-hover: #2C3531;
-  --surface-secondary: #181E1C;
-  --surface-inset: #131816;
-  --surface-dialog: #2A332F;
-  
-  --text-primary: #E8EDE9;
-  --text-heading: #F4F7F4;
-  --text-secondary: #A0ABA3;
-  --text-muted: #78857C;
-  --text-disabled: #525C55;
-  
-  --forest-green: #3D6B50;
-  --deep-forest: #A2C7B0;
-  --crimson: #C94A5C;
-  --crimson-hover: #B33D4E;
-  --sage: #7DA479;
-  --pale-sage: #27362C;
-  
-  --border-default: #313B36;
-  --border-strong: #424F49;
-  --border-subtle: #27302C;
-  
-  --sidebar-bg: #181E1C;
-  --sidebar-text: #78857C;
-  --sidebar-active-bg: #27362C;
-  --sidebar-active-text: #C94A5C;
-  --sidebar-badge-bg: #27362C;
-  --sidebar-badge-text: #E8EDE9;
-  
-  --fg-main: #E8EDE9;
-  --surface-bg: #242C28;
-  --surface-nested: #181E1C;
-  --badge-bg: #27362C;
-  --input-bg: #181E1C;
-  --btn-primary-bg: #C94A5C;
-  --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #313B36;
-  --btn-secondary-text: #E8EDE9;
-  --accent-color: #C94A5C;
-  --muted-text: #A0ABA3;
-}
-
-/* ==========================================================================
-   THEME 1: Matcha & Rice Paper (Top Pick)
-   Natural · Japanese · Calm
-   Primary: #527653 | Page: #F5F3E9 | Cards: #FFFEF8 | Accent: #C7795A | Text: #26372B | Border: #DDDCCF
-   ========================================================================== */
-html[data-theme="theme-matcha-ricepaper"],
-body[data-theme="theme-matcha-ricepaper"] {
-  --bg-main: #F5F3E9;
-  --surface-primary: #FFFEF8;
-  --surface-hover: #F8F6EC;
-  --surface-secondary: #EFECE0;
-  --surface-inset: #E6E2D4;
-  --surface-dialog: #FFFFFF;
-  
-  --text-primary: #26372B;
-  --text-heading: #1C2B20;
-  --text-secondary: #536558;
-  --text-muted: #77857A;
-  --text-disabled: #A3ACA4;
-  
-  --forest-green: #527653;
-  --deep-forest: #3E5C40;
-  --crimson: #C7795A;
-  --crimson-hover: #B26648;
-  --sage: #84A385;
-  --pale-sage: #E5ECE2;
-  
-  --border-default: #DDDCCF;
-  --border-strong: #CDCAB8;
-  --border-subtle: #EBE9DC;
-  
-  --sidebar-bg: #F5F3E9;
-  --sidebar-text: #536558;
-  --sidebar-active-bg: #E5ECE2;
-  --sidebar-active-text: #527653;
-  --sidebar-badge-bg: #E5ECE2;
-  --sidebar-badge-text: #527653;
-  
-  --fg-main: #26372B;
-  --surface-bg: #FFFEF8;
-  --surface-nested: #EFECE0;
-  --badge-bg: #E5ECE2;
-  --input-bg: #FFFEF8;
-  --btn-primary-bg: #527653;
-  --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #EFECE0;
-  --btn-secondary-text: #26372B;
-  --accent-color: #C7795A;
-  --muted-text: #77857A;
-
-  /* Semantic Design Tokens */
-  --color-primary: #527653;
-  --color-page: #F5F3E9;
-  --color-card: #FFFEF8;
-  --color-surface-elevated: #FFFFFF;
-  --color-accent: #C7795A;
-  --color-text: #26372B;
-  --color-text-muted: #77857A;
-  --color-border: #DDDCCF;
-  --color-success: #527653;
-  --color-warning: #C7795A;
-  --color-danger: #B83245;
-}
-
-/* ==========================================================================
-   THEME 2: Midnight Indigo
-   Professional · Focused · Technical
-   Primary: #818CF8 | Page: #101522 | Cards: #191F30 | Accent: #67D5E8 | Text: #E8ECF5 | Border: #30384B
-   ========================================================================== */
-html[data-theme="theme-midnight-indigo"],
-body[data-theme="theme-midnight-indigo"] {
-  --bg-main: #101522;
-  --surface-primary: #191F30;
-  --surface-hover: #222B42;
-  --surface-secondary: #141A29;
-  --surface-inset: #0D111C;
-  --surface-dialog: #20273D;
-  
-  --text-primary: #E8ECF5;
-  --text-heading: #FFFFFF;
-  --text-secondary: #A8B3CF;
-  --text-muted: #7884A0;
-  --text-disabled: #505A70;
-  
-  --forest-green: #818CF8;
-  --deep-forest: #6366F1;
-  --crimson: #67D5E8;
-  --crimson-hover: #4EC1D6;
-  --sage: #818CF8;
-  --pale-sage: #1E2845;
-  
-  --border-default: #30384B;
-  --border-strong: #424C65;
-  --border-subtle: #222A3E;
-  
-  --sidebar-bg: #141A29;
-  --sidebar-text: #7884A0;
-  --sidebar-active-bg: #232B42;
-  --sidebar-active-text: #818CF8;
-  --sidebar-badge-bg: #232B42;
-  --sidebar-badge-text: #E8ECF5;
-  
-  --fg-main: #E8ECF5;
-  --surface-bg: #191F30;
-  --surface-nested: #141A29;
-  --badge-bg: #1E2845;
-  --input-bg: #141A29;
-  --btn-primary-bg: #818CF8;
-  --btn-primary-text: #0F1424;
-  --btn-secondary-bg: #232B42;
-  --btn-secondary-text: #E8ECF5;
-  --accent-color: #67D5E8;
-  --muted-text: #7884A0;
-
-  /* Semantic Design Tokens */
-  --color-primary: #818CF8;
-  --color-page: #101522;
-  --color-card: #191F30;
-  --color-surface-elevated: #20273D;
-  --color-accent: #67D5E8;
-  --color-text: #E8ECF5;
-  --color-text-muted: #7884A0;
-  --color-border: #30384B;
-  --color-success: #34D399;
-  --color-warning: #FBBF24;
-  --color-danger: #F87171;
-}
-
-/* ==========================================================================
-   THEME 3: Forest & Linen
-   Grounded · Mature · Organic
-   Primary: #2F6549 | Page: #F0F1E8 | Cards: #FAFBF5 | Accent: #B58B52 | Text: #202F27 | Border: #D6DED2
-   ========================================================================== */
-html[data-theme="theme-forest-linen"],
-body[data-theme="theme-forest-linen"] {
-  --bg-main: #F0F1E8;
-  --surface-primary: #FAFBF5;
-  --surface-hover: #EDF1E7;
-  --surface-secondary: #E5EADF;
-  --surface-inset: #DBE1D4;
-  --surface-dialog: #FFFFFF;
-  
-  --text-primary: #202F27;
-  --text-heading: #14221A;
-  --text-secondary: #4D5F54;
-  --text-muted: #738379;
-  --text-disabled: #9CA9A1;
-  
-  --forest-green: #2F6549;
-  --deep-forest: #204A34;
-  --crimson: #B58B52;
-  --crimson-hover: #A07740;
-  --sage: #5E8E76;
-  --pale-sage: #DCE8DC;
-  
-  --border-default: #D6DED2;
-  --border-strong: #C1CCBD;
-  --border-subtle: #E2E9DF;
-  
-  --sidebar-bg: #FAFBF5;
-  --sidebar-text: #4D5F54;
-  --sidebar-active-bg: #DCE8DC;
-  --sidebar-active-text: #2F6549;
-  --sidebar-badge-bg: #DCE8DC;
-  --sidebar-badge-text: #2F6549;
-  
-  --fg-main: #202F27;
-  --surface-bg: #FAFBF5;
-  --surface-nested: #E5EADF;
-  --badge-bg: #DCE8DC;
-  --input-bg: #FAFBF5;
-  --btn-primary-bg: #2F6549;
-  --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #E5EADF;
-  --btn-secondary-text: #202F27;
-  --accent-color: #B58B52;
-  --muted-text: #738379;
-
-  /* Semantic Design Tokens */
-  --color-primary: #2F6549;
-  --color-page: #F0F1E8;
-  --color-card: #FAFBF5;
-  --color-surface-elevated: #FFFFFF;
-  --color-accent: #B58B52;
-  --color-text: #202F27;
-  --color-text-muted: #738379;
-  --color-border: #D6DED2;
-  --color-success: #2F6549;
-  --color-warning: #B58B52;
-  --color-danger: #B83245;
-}
-
-/* ==========================================================================
-   THEME 4: Wisteria & Ink
-   Creative · Gentle · Modern
-   Primary: #7865B5 | Page: #F5F1F8 | Cards: #FFFCFF | Accent: #C8758D | Text: #30283C | Border: #E1D8E9
-   ========================================================================== */
-html[data-theme="theme-wisteria-ink"],
-body[data-theme="theme-wisteria-ink"] {
-  --bg-main: #F5F1F8;
-  --surface-primary: #FFFCFF;
-  --surface-hover: #F4EEF7;
-  --surface-secondary: #ECE4F2;
-  --surface-inset: #E2D9E9;
-  --surface-dialog: #FFFFFF;
-  
-  --text-primary: #30283C;
-  --text-heading: #221A2E;
-  --text-secondary: #5D536B;
-  --text-muted: #80768F;
-  --text-disabled: #ABA1BA;
-  
-  --forest-green: #7865B5;
-  --deep-forest: #5F4D9C;
-  --crimson: #C8758D;
-  --crimson-hover: #B56179;
-  --sage: #9D8DCF;
-  --pale-sage: #EDE8F6;
-  
-  --border-default: #E1D8E9;
-  --border-strong: #CFC2DA;
-  --border-subtle: #EFE9F5;
-  
-  --sidebar-bg: #F5F1F8;
-  --sidebar-text: #5D536B;
-  --sidebar-active-bg: #EDE8F6;
-  --sidebar-active-text: #7865B5;
-  --sidebar-badge-bg: #EDE8F6;
-  --sidebar-badge-text: #7865B5;
-  
-  --fg-main: #30283C;
-  --surface-bg: #FFFCFF;
-  --surface-nested: #ECE4F2;
-  --badge-bg: #EDE8F6;
-  --input-bg: #FFFCFF;
-  --btn-primary-bg: #7865B5;
-  --btn-primary-text: #FFFFFF;
-  --btn-secondary-bg: #ECE4F2;
-  --btn-secondary-text: #30283C;
-  --accent-color: #C8758D;
-  --muted-text: #80768F;
-
-  /* Semantic Design Tokens */
-  --color-primary: #7865B5;
-  --color-page: #F5F1F8;
-  --color-card: #FFFCFF;
-  --color-surface-elevated: #FFFFFF;
-  --color-accent: #C8758D;
-  --color-text: #30283C;
-  --color-text-muted: #80768F;
-  --color-border: #E1D8E9;
-  --color-success: #438A64;
-  --color-warning: #C8758D;
-  --color-danger: #C0392B;
-}
-
-/* ==========================================================================
-   THEME 5: Charcoal & Copper
-   Warm Dark · Elegant · Low Glare
-   Primary: #D99A6C | Page: #191817 | Cards: #242220 | Accent: #C66B55 | Text: #F0EAE1 | Border: #3A3632
-   ========================================================================== */
-html[data-theme="theme-charcoal-copper"],
-body[data-theme="theme-charcoal-copper"] {
-  --bg-main: #191817;
-  --surface-primary: #242220;
-  --surface-hover: #2E2B28;
-  --surface-secondary: #1E1C1B;
-  --surface-inset: #141312;
-  --surface-dialog: #2D2A27;
-  
-  --text-primary: #F0EAE1;
-  --text-heading: #FAF6F0;
-  --text-secondary: #B8B0A5;
-  --text-muted: #8A8277;
-  --text-disabled: #5E574E;
-  
-  --forest-green: #D99A6C;
-  --deep-forest: #C58556;
-  --crimson: #C66B55;
-  --crimson-hover: #B35842;
-  --sage: #D99A6C;
-  --pale-sage: #322B24;
-  
-  --border-default: #3A3632;
-  --border-strong: #4E4843;
-  --border-subtle: #2A2724;
-  
-  --sidebar-bg: #1E1C1B;
-  --sidebar-text: #8A8277;
-  --sidebar-active-bg: #2E2B28;
-  --sidebar-active-text: #D99A6C;
-  --sidebar-badge-bg: #2E2B28;
-  --sidebar-badge-text: #F0EAE1;
-  
-  --fg-main: #F0EAE1;
-  --surface-bg: #242220;
-  --surface-nested: #1E1C1B;
-  --badge-bg: #322B24;
-  --input-bg: #1E1C1B;
-  --btn-primary-bg: #D99A6C;
-  --btn-primary-text: #191817;
-  --btn-secondary-bg: #2E2B28;
-  --btn-secondary-text: #F0EAE1;
-  --accent-color: #C66B55;
-  --muted-text: #8A8277;
-
-  /* Semantic Design Tokens */
-  --color-primary: #D99A6C;
-  --color-page: #191817;
-  --color-card: #242220;
-  --color-surface-elevated: #2D2A27;
-  --color-accent: #C66B55;
-  --color-text: #F0EAE1;
-  --color-text-muted: #8A8277;
-  --color-border: #3A3632;
-  --color-success: #4EAA79;
+  --color-primary: #E46E62;
+  --color-page: #111C1A;
+  --color-card: #182623;
+  --color-surface-elevated: #20322E;
+  --color-accent: #6FB5A0;
+  --color-text: #D8EAE4;
+  --color-text-muted: #74938B;
+  --color-border: #273E39;
+  --color-success: #6FB5A0;
   --color-warning: #E0A96D;
-  --color-danger: #E06B52;
+  --color-danger: #E46E62;
 }
 
-/* ==========================================================================
-   THEME 6: Sumi Monochrome
-   Minimal · Distraction-free · Timeless
-   Primary: #D8D8D8 | Page: #111214 | Cards: #1C1D20 | Accent: #A8C5AE | Text: #F0F0F0 | Border: #35363A
-   ========================================================================== */
-html[data-theme="theme-sumi-monochrome"],
-body[data-theme="theme-sumi-monochrome"] {
-  --bg-main: #111214;
-  --surface-primary: #1C1D20;
-  --surface-hover: #26272C;
-  --surface-secondary: #161719;
-  --surface-inset: #0C0C0E;
-  --surface-dialog: #24252A;
-  
-  --text-primary: #F0F0F0;
-  --text-heading: #FFFFFF;
-  --text-secondary: #B2B4BA;
-  --text-muted: #7E8088;
-  --text-disabled: #52545C;
-  
-  --forest-green: #D8D8D8;
-  --deep-forest: #BDBDBD;
-  --crimson: #A8C5AE;
-  --crimson-hover: #95B59C;
-  --sage: #A8C5AE;
-  --pale-sage: #222A24;
-  
-  --border-default: #35363A;
-  --border-strong: #484A50;
-  --border-subtle: #242528;
-  
-  --sidebar-bg: #161719;
-  --sidebar-text: #7E8088;
-  --sidebar-active-bg: #26272C;
-  --sidebar-active-text: #F0F0F0;
-  --sidebar-badge-bg: #222A24;
-  --sidebar-badge-text: #A8C5AE;
-  
-  --fg-main: #F0F0F0;
-  --surface-bg: #1C1D20;
-  --surface-nested: #161719;
-  --badge-bg: #222A24;
-  --input-bg: #161719;
-  --btn-primary-bg: #D8D8D8;
-  --btn-primary-text: #111214;
-  --btn-secondary-bg: #26272C;
-  --btn-secondary-text: #F0F0F0;
-  --accent-color: #A8C5AE;
-  --muted-text: #7E8088;
-
-  /* Semantic Design Tokens */
-  --color-primary: #D8D8D8;
-  --color-page: #111214;
-  --color-card: #1C1D20;
-  --color-surface-elevated: #24252A;
-  --color-accent: #A8C5AE;
-  --color-text: #F0F0F0;
-  --color-text-muted: #7E8088;
-  --color-border: #35363A;
-  --color-success: #A8C5AE;
-  --color-warning: #D9B173;
-  --color-danger: #E06B52;
-}
-
-/* ==========================================================================
-   THEME 7: Yozakura (Night Sakura · 夜桜)
-   Moonlit · Sakura Bloom · Serene
-   Primary: #F472B6 | Page: #13111A | Cards: #1D1927 | Accent: #FBBF24 | Text: #F3E8FF | Border: #322B42
-   ========================================================================== */
-html[data-theme="theme-yozakura"],
-body[data-theme="theme-yozakura"] {
-  --bg-main: #13111A;
-  --surface-primary: #1D1927;
-  --surface-hover: #262133;
-  --surface-secondary: #171420;
-  --surface-inset: #0F0D14;
-  --surface-dialog: #231E2F;
-  
-  --text-primary: #F3E8FF;
-  --text-heading: #FFFFFF;
-  --text-secondary: #BDB3CE;
-  --text-muted: #847B95;
-  --text-disabled: #585066;
-  
-  --forest-green: #F472B6;
-  --deep-forest: #EC4899;
-  --crimson: #FB7185;
-  --crimson-hover: #E11D48;
-  --sage: #F472B6;
-  --pale-sage: #2C223B;
-  
-  --border-default: #322B42;
-  --border-strong: #463C5C;
-  --border-subtle: #241E30;
-  
-  --sidebar-bg: #171420;
-  --sidebar-text: #847B95;
-  --sidebar-active-bg: #262133;
-  --sidebar-active-text: #F472B6;
-  --sidebar-badge-bg: #2C223B;
-  --sidebar-badge-text: #F3E8FF;
-  
-  --fg-main: #F3E8FF;
-  --surface-bg: #1D1927;
-  --surface-nested: #171420;
-  --badge-bg: #2C223B;
-  --input-bg: #171420;
-  --btn-primary-bg: #F472B6;
-  --btn-primary-text: #13111A;
-  --btn-secondary-bg: #262133;
-  --btn-secondary-text: #F3E8FF;
-  --accent-color: #FBBF24;
-  --muted-text: #847B95;
-
-  /* Semantic Design Tokens */
-  --color-primary: #F472B6;
-  --color-page: #13111A;
-  --color-card: #1D1927;
-  --color-surface-elevated: #231E2F;
-  --color-accent: #FBBF24;
-  --color-text: #F3E8FF;
-  --color-text-muted: #847B95;
-  --color-border: #322B42;
-  --color-success: #34D399;
-  --color-warning: #FBBF24;
-  --color-danger: #FB7185;
-}
-
-/* Texture Dampener for Low-Glare Dark Themes */
-html[data-theme="theme-midnight-indigo"] body::before,
-html[data-theme="theme-charcoal-copper"] body::before,
-html[data-theme="theme-sumi-monochrome"] body::before,
-html[data-theme="theme-orange-black"] body::before,
-html[data-theme="theme-yozakura"] body::before,
-html[data-theme="paper-charcoal"] body::before {
-  opacity: 0.18;
-  mix-blend-mode: screen;
-}
-
-/* Body & Washi Texture Setup */
+/* Body & Soft Misty Sky Gradient */
 body {
   background-color: var(--bg-main);
+  background-image: linear-gradient(180deg, var(--bg-gradient-top) 0%, var(--bg-gradient-bottom) 100%);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
   position: relative;
   min-height: 100vh;
-}
-
-/* Washi Paper Visible Background Overlay */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("/washi-bg.jpg");
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  opacity: 0.40;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 0;
 }
 
 #root, main, nav {
@@ -729,54 +146,74 @@ body::before {
   z-index: 1;
 }
 
-/* Headings Styling */
+/* Headings */
 h1, h2, h3, h4, .font-heading {
   color: var(--text-heading);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 /* ==========================================================================
-   Paper Minimalism Utility System
+   Minimal Card & Button Utility System
    ========================================================================== */
 
-/* Paper Card Surfaces */
 .paper-card, .clay-surface {
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-default);
-  border-radius: 0.75rem; /* 12px understated radius */
-  box-shadow: 0 1px 3px rgba(36, 70, 51, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--surface-primary) 76%, transparent) 0%,
+    color-mix(in srgb, var(--surface-primary) 54%, transparent) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, #ffffff 55%, transparent);
+  border-radius: 1.375rem;
+  box-shadow: 0 8px 28px -8px rgba(20, 43, 38, 0.06), 0 1px 2px rgba(20, 43, 38, 0.02);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+html[data-theme="quiet-dark-pine"] .paper-card,
+html[data-theme="quiet-dark-pine"] .clay-surface {
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
 .paper-card-interactive, .clay-surface-interactive {
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-default);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(36, 70, 51, 0.04);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--surface-primary) 78%, transparent) 0%,
+    color-mix(in srgb, var(--surface-primary) 58%, transparent) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, #ffffff 55%, transparent);
+  border-radius: 1.375rem;
+  box-shadow: 0 6px 24px -8px rgba(20, 43, 38, 0.055);
   transition: all 0.2s ease;
 }
 
-.paper-card-interactive:hover, .clay-surface-interactive:hover {
-  background-color: var(--surface-hover);
-  border-color: var(--border-strong);
-  box-shadow: 0 4px 12px rgba(36, 70, 51, 0.06);
+html[data-theme="quiet-dark-pine"] .paper-card-interactive,
+html[data-theme="quiet-dark-pine"] .clay-surface-interactive {
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
-/* Paper Secondary Inset Surface */
+.paper-card-interactive:hover, .clay-surface-interactive:hover {
+  background: color-mix(in srgb, var(--surface-primary) 86%, transparent);
+  border-color: color-mix(in srgb, var(--forest-green) 22%, transparent);
+  box-shadow: 0 10px 30px -8px rgba(20, 43, 38, 0.09);
+}
+
 .paper-inset {
   background-color: var(--surface-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
 }
 
-/* Primary Crimson Paper Button */
+/* Primary Coral CTA Button (matches reference pill CTA) */
 .paper-btn-primary, .clay-btn-primary {
   background-color: var(--crimson);
   color: #FFFFFF !important;
-  border-radius: 0.5rem;
+  border-radius: 9999px;
   font-weight: 700;
   border: 1px solid transparent;
-  box-shadow: 0 1px 3px rgba(184, 50, 69, 0.25);
+  box-shadow: 0 2px 8px rgba(228, 100, 88, 0.25);
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   user-select: none;
@@ -787,7 +224,7 @@ h1, h2, h3, h4, .font-heading {
 
 .paper-btn-primary:hover, .clay-btn-primary:hover {
   background-color: var(--crimson-hover);
-  box-shadow: 0 4px 12px rgba(184, 50, 69, 0.35);
+  box-shadow: 0 4px 12px rgba(228, 100, 88, 0.32);
   transform: translateY(-1px);
 }
 
@@ -795,14 +232,14 @@ h1, h2, h3, h4, .font-heading {
   transform: scale(0.97) translateY(0);
 }
 
-/* Secondary Paper Button */
+/* Secondary Mist Button */
 .paper-btn-secondary, .clay-btn-secondary {
   background-color: var(--surface-primary);
   color: var(--text-heading) !important;
   border: 1px solid var(--border-default);
-  border-radius: 0.5rem;
+  border-radius: 9999px;
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(20, 43, 38, 0.03);
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   user-select: none;
@@ -814,8 +251,7 @@ h1, h2, h3, h4, .font-heading {
 .paper-btn-secondary:hover, .clay-btn-secondary:hover {
   background-color: var(--surface-hover);
   border-color: var(--border-strong);
-  color: var(--deep-forest) !important;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 3px 8px rgba(20, 43, 38, 0.06);
   transform: translateY(-1px);
 }
 
@@ -827,23 +263,21 @@ h1, h2, h3, h4, .font-heading {
 .btn-study {
   background-color: var(--pale-sage);
   color: var(--forest-green) !important;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--border-default);
   font-weight: 700;
-  border-radius: 0.5rem;
+  border-radius: 9999px;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   user-select: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 2px rgba(36, 70, 51, 0.08);
 }
 
 .btn-study:hover {
   background-color: var(--forest-green);
   color: #FFFFFF !important;
   border-color: var(--forest-green);
-  box-shadow: 0 4px 10px rgba(36, 70, 51, 0.25);
   transform: translateY(-1px);
 }
 
@@ -851,26 +285,24 @@ h1, h2, h3, h4, .font-heading {
   transform: scale(0.96) translateY(0);
 }
 
-/* Tactical Edit Button */
+/* Edit Button */
 .btn-edit {
   background-color: var(--surface-primary);
   color: var(--text-heading) !important;
   border: 1px solid var(--border-default);
   font-weight: 600;
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   user-select: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .btn-edit:hover {
   background-color: var(--surface-hover);
   border-color: var(--border-strong);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
 
@@ -878,7 +310,7 @@ h1, h2, h3, h4, .font-heading {
   transform: scale(0.96) translateY(0);
 }
 
-/* Tactical Pill Button (e.g. + Add Topic) */
+/* Pill Action Button */
 .btn-pill-action {
   background-color: var(--surface-primary);
   border: 1px solid var(--border-default);
@@ -897,17 +329,16 @@ h1, h2, h3, h4, .font-heading {
   background-color: var(--pale-sage);
   border-color: var(--sage);
   transform: translateY(-1px);
-  box-shadow: 0 3px 6px rgba(36, 70, 51, 0.12);
 }
 
 .btn-pill-action:active {
   transform: scale(0.96) translateY(0);
 }
 
-/* Subtle Icon Button with Hover Glow */
+/* Subtle Icon Button */
 .btn-icon-subtle {
   color: var(--text-muted);
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   padding: 0.375rem;
   transition: all 0.15s ease;
   cursor: pointer;
@@ -917,30 +348,28 @@ h1, h2, h3, h4, .font-heading {
 }
 
 .btn-icon-subtle:hover {
-  color: #C0392B;
-  background-color: rgba(192, 57, 43, 0.1);
-  transform: scale(1.08);
+  color: var(--crimson);
+  background-color: rgba(228, 100, 88, 0.12);
 }
 
 .btn-icon-subtle:active {
   transform: scale(0.94);
 }
 
-/* Card Hover Lift Micro-animation */
 .card-lift {
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease;
 }
 
 .card-lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(36, 70, 51, 0.08);
+  box-shadow: 0 6px 18px rgba(20, 43, 38, 0.07);
 }
 
 /* Danger Button */
 .paper-btn-danger, .clay-btn-danger {
-  background-color: #C0392B;
+  background-color: #D9534F;
   color: #FFFFFF !important;
-  border-radius: 0.5rem;
+  border-radius: 9999px;
   font-weight: 700;
   transition: all 0.15s ease;
   cursor: pointer;
@@ -951,8 +380,7 @@ h1, h2, h3, h4, .font-heading {
 }
 
 .paper-btn-danger:hover, .clay-btn-danger:hover {
-  background-color: #A93226;
-  box-shadow: 0 3px 8px rgba(192, 57, 43, 0.3);
+  background-color: #C4413D;
   transform: translateY(-1px);
 }
 
@@ -964,7 +392,7 @@ h1, h2, h3, h4, .font-heading {
 .paper-input, .clay-input {
   background-color: var(--surface-primary);
   border: 1px solid var(--border-default);
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
   color: var(--text-primary);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -972,7 +400,7 @@ h1, h2, h3, h4, .font-heading {
 .paper-input:focus, .clay-input:focus {
   outline: none;
   border-color: var(--forest-green);
-  box-shadow: 0 0 0 3px rgba(36, 70, 51, 0.1);
+  box-shadow: 0 0 0 3px rgba(42, 92, 79, 0.12);
 }
 
 /* Badges */
@@ -980,7 +408,7 @@ h1, h2, h3, h4, .font-heading {
   border-radius: 9999px;
   background-color: var(--pale-sage);
   color: var(--forest-green);
-  border: 1px solid rgba(129, 155, 126, 0.3);
+  border: 1px solid var(--border-default);
   font-weight: 700;
 }
 
@@ -989,7 +417,7 @@ h1, h2, h3, h4, .font-heading {
   background-color: var(--surface-dialog);
   border: 1px solid var(--border-strong);
   border-radius: 1rem;
-  box-shadow: 0 12px 32px rgba(36, 70, 51, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 12px 32px rgba(20, 43, 38, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 /* ==========================================================================
@@ -999,7 +427,7 @@ h1, h2, h3, h4, .font-heading {
 .activity-cell {
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: 3px;
   transition: outline 0.1s ease, transform 0.1s ease;
   cursor: pointer;
 }
@@ -1007,31 +435,26 @@ h1, h2, h3, h4, .font-heading {
 .activity-cell:hover {
   outline: 2px solid var(--forest-green);
   outline-offset: 1px;
-  transform: scale(1.3);
+  transform: scale(1.25);
 }
 
-/* Level 0 — No activity (empty cell) */
 .activity-level-0 {
   background-color: var(--surface-inset);
   border: 1px solid var(--border-subtle);
 }
 
-/* Level 1 — Low activity */
 .activity-level-1 {
   background-color: var(--pale-sage);
 }
 
-/* Level 2 — Medium activity */
 .activity-level-2 {
   background-color: var(--sage);
 }
 
-/* Level 3 — High activity */
 .activity-level-3 {
   background-color: var(--forest-green);
 }
 
-/* Level 4 — Maximum activity */
 .activity-level-4 {
   background-color: var(--deep-forest);
 }
@@ -1043,7 +466,7 @@ h1, h2, h3, h4, .font-heading {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-main);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -1067,82 +490,9 @@ button, a, input, select, textarea {
   touch-action: manipulation;
 }
 
-/* Safe area insets for notches, Dynamic Island, and home indicator bar */
 @supports (padding-top: env(safe-area-inset-top)) {
   body {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
 }
-
-/* ==========================================================================
-   Zen Ensō & Japanese Paper Custom Loader Animations
-   ========================================================================== */
-
-@keyframes ensoDraw {
-  0% {
-    stroke-dashoffset: 251.2;
-    transform: rotate(0deg);
-  }
-  50% {
-    stroke-dashoffset: 60;
-    transform: rotate(180deg);
-  }
-  100% {
-    stroke-dashoffset: 251.2;
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes zenBreathe {
-  0%, 100% {
-    transform: scale(0.95);
-    opacity: 0.92;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 1;
-  }
-}
-
-@keyframes waveShimmer {
-  0% {
-    transform: translateX(-150%);
-  }
-  100% {
-    transform: translateX(250%);
-  }
-}
-
-@keyframes ripplePulse {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.7;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 0.2;
-  }
-  100% {
-    transform: scale(0.85);
-    opacity: 0.7;
-  }
-}
-
-.enso-circle-anim {
-  animation: ensoDraw 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  transform-origin: center;
-}
-
-.zen-breathe-anim {
-  animation: zenBreathe 3.2s ease-in-out infinite;
-}
-
-.wave-shimmer-anim {
-  animation: waveShimmer 2s ease-in-out infinite;
-}
-
-.ripple-pulse-anim {
-  animation: ripplePulse 3s ease-in-out infinite;
-}
-

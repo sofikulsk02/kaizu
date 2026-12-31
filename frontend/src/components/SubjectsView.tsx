@@ -4,6 +4,59 @@ import React, { useState, useRef } from "react";
 import { Subject } from "../lib/api";
 import { BookOpen, Plus, Search, ArrowRight, Layers, GripVertical } from "lucide-react";
 
+const SUBJECT_CARD_THEMES = [
+  {
+    avatarBg: "bg-[#225447]",
+    cardStyle: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%) 0%, color-mix(in srgb, var(--surface-primary) 78%, #69998A 22%) 100%)",
+    },
+    pillClass: "bg-[#225447]/12 text-[var(--forest-green)] border-[#225447]/20",
+    btnClass: "bg-[#225447]/12 text-[var(--forest-green)] group-hover:bg-[#225447] group-hover:text-white",
+    tree: "/trees/trees-trio.png",
+  },
+  {
+    avatarBg: "bg-[#E46458]",
+    cardStyle: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #E46458 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, #E46458 18%) 100%)",
+    },
+    pillClass: "bg-[#E46458]/14 text-[#C24136] border-[#E46458]/25",
+    btnClass: "bg-[#E46458]/14 text-[#C24136] group-hover:bg-[#E46458] group-hover:text-white",
+    tree: "/trees/tree-oak.png",
+  },
+  {
+    avatarBg: "bg-[#2C6E7E]",
+    cardStyle: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 0%, color-mix(in srgb, var(--surface-primary) 80%, #5BA2B3 20%) 100%)",
+    },
+    pillClass: "bg-[#2C6E7E]/14 text-[#235D6B] border-[#2C6E7E]/25",
+    btnClass: "bg-[#2C6E7E]/14 text-[#235D6B] group-hover:bg-[#2C6E7E] group-hover:text-white",
+    tree: "/trees/trees-moon-hill.png",
+  },
+  {
+    avatarBg: "bg-[#C87638]",
+    cardStyle: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #C87638 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, #E09B63 18%) 100%)",
+    },
+    pillClass: "bg-[#C87638]/14 text-[#9C5722] border-[#C87638]/25",
+    btnClass: "bg-[#C87638]/14 text-[#9C5722] group-hover:bg-[#C87638] group-hover:text-white",
+    tree: "/trees/trees-forest-line.png",
+  },
+  {
+    avatarBg: "bg-[#4A7C51]",
+    cardStyle: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 89%, #4A7C51 11%) 0%, color-mix(in srgb, var(--surface-primary) 80%, #7CB383 20%) 100%)",
+    },
+    pillClass: "bg-[#4A7C51]/14 text-[#34613B] border-[#4A7C51]/25",
+    btnClass: "bg-[#4A7C51]/14 text-[#34613B] group-hover:bg-[#4A7C51] group-hover:text-white",
+    tree: "/trees/trees-trio.png",
+  },
+];
+
 interface SubjectsViewProps {
   subjects: Subject[];
   onSelectSubject: (subject: Subject) => void;
@@ -213,12 +266,13 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredSubjects.map((subject) => {
+        <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredSubjects.map((subject, idx) => {
             const isLoading = activeLoadingId === subject.id;
             const isOtherLoading = activeLoadingId !== null && !isLoading;
             const isBeingDragged = draggedId === subject.id;
             const isDropTarget = dragOverId === subject.id;
+            const theme = SUBJECT_CARD_THEMES[idx % SUBJECT_CARD_THEMES.length];
 
             return (
               <div
@@ -231,16 +285,17 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 onDrop={(e) => handleDrop(e, subject.id)}
                 onDragEnd={handleDragEnd}
                 onClick={() => handleCardClick(subject)}
-                className={`group paper-card-interactive p-3 sm:p-3.5 flex flex-col justify-between space-y-2.5 border transition-all relative overflow-hidden select-none ${
+                style={theme.cardStyle}
+                className={`group paper-card-interactive p-4 flex flex-col justify-between space-y-3 transition-all relative overflow-hidden select-none ${
                   isBeingDragged
-                    ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] bg-[var(--pale-sage)]/20 shadow-none cursor-grabbing"
+                    ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] shadow-none cursor-grabbing"
                     : isDropTarget
-                    ? "border-[var(--forest-green)] ring-2 ring-[var(--forest-green)]/60 bg-[var(--pale-sage)]/30 scale-[1.02] shadow-md"
+                    ? "ring-2 ring-[var(--forest-green)]/60 scale-[1.02] shadow-md"
                     : isLoading
-                    ? "border-[var(--forest-green)] ring-2 ring-[var(--forest-green)]/40 bg-[var(--surface-hover)] shadow-md scale-[1.01]"
+                    ? "ring-2 ring-[var(--forest-green)]/40 shadow-md scale-[1.01]"
                     : isOtherLoading
-                    ? "opacity-50 pointer-events-none border-[var(--border-default)]"
-                    : "border-[var(--border-default)] hover:border-[var(--forest-green)] cursor-grab active:cursor-grabbing"
+                    ? "opacity-50 pointer-events-none"
+                    : "hover:-translate-y-0.5 cursor-grab active:cursor-grabbing"
                 }`}
               >
                 {/* Top Shimmer Loading Line when this card is opening */}
@@ -250,40 +305,47 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   </div>
                 )}
 
-                <div className="space-y-2">
+                <img
+                  src={theme.tree}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
+                />
+
+                <div className="relative z-10 space-y-2.5">
                   <div className="flex items-start justify-between gap-1.5">
-                    <div className="flex items-center space-x-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--forest-green)] text-white font-bold text-base shadow-xs shrink-0">
+                    <div className="flex items-center space-x-2.5">
+                      <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${theme.avatarBg} text-white font-extrabold text-base shadow-xs shrink-0`}>
                         {subject.name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="paper-badge inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold">
-                        <Layers className="h-3 w-3 opacity-70" />
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${theme.pillClass}`}>
+                        <Layers className="h-3 w-3 opacity-80" />
                         <span>{subject.chapterCount || 0} chapters</span>
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <h2 className="text-base font-bold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors">
+                    <h2 className="text-base font-extrabold text-[var(--text-heading)] transition-colors">
                       {subject.name}
                     </h2>
                     {subject.description ? (
-                      <p className="mt-0.5 text-xs text-[var(--text-muted)] line-clamp-2">{subject.description}</p>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)] line-clamp-2">{subject.description}</p>
                     ) : (
                       <p className="mt-0.5 text-xs text-[var(--text-muted)] italic">No description provided</p>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+                <div className="relative z-10 pt-2.5 border-t border-[var(--border-subtle)]/55 flex items-center justify-between text-xs text-[var(--text-secondary)]">
                   <span className="font-semibold text-[11px]">{subject.topicCount || 0} topics tracked</span>
                   {isLoading ? (
                     <span className="inline-flex items-center gap-1.5 font-bold text-xs text-[var(--crimson)] animate-pulse">
                       <div className="h-3 w-3 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
-                      <span>Opening workspace...</span>
+                      <span>Opening...</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-secondary)] border border-[var(--border-default)] shadow-2xs group-hover:border-[var(--forest-green)] group-hover:text-[var(--forest-green)] group-hover:bg-[var(--surface-hover)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${theme.btnClass}`}>
                       <span>View</span>
                       <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                     </span>

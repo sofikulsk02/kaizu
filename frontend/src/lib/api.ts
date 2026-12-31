@@ -316,6 +316,63 @@ export interface CoachAnalysis {
   recurringBlockers: string[];
 }
 
+export type BudgetEntryType = "EXPENSE" | "SAVING" | "INCOME";
+
+export interface BudgetProfile {
+  id: string | null;
+  userId: string;
+  currency: string;
+  monthlyBudget: number;
+  monthlyIncome: number;
+}
+
+export interface BudgetGoal {
+  id: string;
+  userId: string;
+  title: string;
+  category: string;
+  targetAmount: number;
+  savedAmount: number;
+  monthlyTarget?: number | null;
+  targetDate?: string | null;
+  notes?: string | null;
+  isCompleted: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetTransaction {
+  id: string;
+  userId: string;
+  budgetGoalId?: string | null;
+  type: BudgetEntryType;
+  title: string;
+  category: string;
+  amount: number;
+  entryDate: string;
+  notes?: string | null;
+  budgetGoal?: { id: string; title: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetOverview {
+  month: string;
+  profile: BudgetProfile;
+  goals: BudgetGoal[];
+  transactions: BudgetTransaction[];
+  summary: {
+    totalTargetAmount: number;
+    totalSavedAmount: number;
+    monthlySpent: number;
+    monthlySaved: number;
+    monthlyIncomeActual: number;
+    remainingBudget: number | null;
+    categoryBreakdown: { category: string; amount: number; percentage: number }[];
+  };
+}
+
 export interface Thought {
   id: string;
   userId: string;
@@ -807,6 +864,78 @@ export const Api = {
     }),
   deleteSecurityCredential: (id: string) =>
     request<{ message: string }>(`/security/${id}`, {
+      method: "DELETE",
+    }),
+
+  // ==========================================
+  // Budget & Savings Tracker
+  // ==========================================
+  getBudgetOverview: (month?: string) => {
+    const qs = month ? `?month=${encodeURIComponent(month)}` : "";
+    return request<BudgetOverview>(`/budget${qs}`);
+  },
+  updateBudgetProfile: (data: { currency?: string; monthlyBudget?: number; monthlyIncome?: number }) =>
+    request<BudgetProfile>("/budget/profile", {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  createBudgetGoal: (data: {
+    title: string;
+    category?: string;
+    targetAmount: number;
+    savedAmount?: number;
+    monthlyTarget?: number | null;
+    targetDate?: string | null;
+    notes?: string | null;
+  }) =>
+    request<BudgetGoal>("/budget/goals", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateBudgetGoal: (
+    id: string,
+    data: Partial<{
+      title: string;
+      category: string;
+      targetAmount: number;
+      savedAmount: number;
+      monthlyTarget: number | null;
+      targetDate: string | null;
+      notes: string | null;
+      isCompleted: boolean;
+    }>
+  ) =>
+    request<BudgetGoal>(`/budget/goals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  contributeBudgetGoal: (
+    id: string,
+    data: { amount: number; entryDate?: string; note?: string | null; logTransaction?: boolean }
+  ) =>
+    request<BudgetGoal>(`/budget/goals/${id}/contribute`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  deleteBudgetGoal: (id: string) =>
+    request<{ message: string }>(`/budget/goals/${id}`, {
+      method: "DELETE",
+    }),
+  createBudgetTransaction: (data: {
+    type: BudgetEntryType;
+    title: string;
+    category?: string;
+    amount: number;
+    entryDate?: string;
+    budgetGoalId?: string | null;
+    notes?: string | null;
+  }) =>
+    request<BudgetTransaction>("/budget/transactions", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  deleteBudgetTransaction: (id: string) =>
+    request<{ message: string }>(`/budget/transactions/${id}`, {
       method: "DELETE",
     }),
 

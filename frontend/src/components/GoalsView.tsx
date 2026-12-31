@@ -4,6 +4,37 @@ import React, { useState, useRef } from "react";
 import { Goal, Api } from "../lib/api";
 import { Target, Plus, ArrowRight, Trash2, GripVertical, Search } from "lucide-react";
 
+const GOAL_CARD_ACCENTS = [
+  {
+    style: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%) 0%, color-mix(in srgb, var(--surface-primary) 80%, #69998A 20%) 100%)",
+    },
+    tree: "/trees/tree-oak.png",
+  },
+  {
+    style: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #E46458 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, #E46458 18%) 100%)",
+    },
+    tree: "/trees/trees-trio.png",
+  },
+  {
+    style: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 0%, color-mix(in srgb, var(--surface-primary) 80%, #5BA2B3 20%) 100%)",
+    },
+    tree: "/trees/trees-moon-hill.png",
+  },
+  {
+    style: {
+      background:
+        "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #C87638 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, #E09B63 18%) 100%)",
+    },
+    tree: "/trees/trees-forest-line.png",
+  },
+];
+
 interface GoalsViewProps {
   goals: Goal[];
   onSelectGoal: (goal: Goal) => void;
@@ -206,21 +237,36 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         />
       </div>
 
-      {/* Compact Status Filter Pills */}
-      <div className="paper-card p-1 flex space-x-1 overflow-x-auto border border-[var(--border-default)]">
-        {["ALL", "ACTIVE", "COMPLETED", "PAUSED", "STOPPED"].map((status) => (
-          <button
-            key={status}
-            onClick={() => setStatusFilter(status)}
-            className={`px-3 py-1 text-xs font-bold transition rounded cursor-pointer shrink-0 ${
-              statusFilter === status
-                ? "bg-[var(--forest-green)] text-white shadow-xs"
-                : "text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-hover)]"
-            }`}
-          >
-            {status}
-          </button>
-        ))}
+      {/* Blended Status Filter Pills (no full-width box) */}
+      <div className="flex items-center gap-2 overflow-x-auto py-0.5 no-scrollbar">
+        {[
+          { key: "ALL", label: "All", color: "#225447" },
+          { key: "ACTIVE", label: "Active", color: "#2C6E7E" },
+          { key: "COMPLETED", label: "Completed", color: "#4A7C51" },
+          { key: "PAUSED", label: "Paused", color: "#C87638" },
+          { key: "STOPPED", label: "Stopped", color: "#E46458" },
+        ].map((item) => {
+          const isSelected = statusFilter === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setStatusFilter(item.key)}
+              style={
+                isSelected
+                  ? { backgroundColor: item.color, color: "#FFFFFF" }
+                  : undefined
+              }
+              className={`px-3.5 py-1.5 text-xs font-bold transition-all rounded-full cursor-pointer shrink-0 ${
+                isSelected
+                  ? "shadow-xs"
+                  : "bg-[var(--surface-primary)]/55 text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/90"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Goals Grid */}
@@ -250,12 +296,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredGoals.map((goal) => {
+        <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredGoals.map((goal, idx) => {
             const isLoading = activeLoadingId === goal.id;
             const isOtherLoading = activeLoadingId !== null && !isLoading;
             const isBeingDragged = draggedId === goal.id;
             const isDropTarget = dragOverId === goal.id;
+            const accent = GOAL_CARD_ACCENTS[idx % GOAL_CARD_ACCENTS.length];
 
             return (
               <div
@@ -268,16 +315,17 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 onDrop={(e) => handleDrop(e, goal.id)}
                 onDragEnd={handleDragEnd}
                 onClick={() => handleCardClick(goal)}
-                className={`group paper-card-interactive p-3 sm:p-3.5 flex flex-col justify-between space-y-2.5 border transition-all relative overflow-hidden select-none ${
+                style={accent.style}
+                className={`group paper-card-interactive p-4 flex flex-col justify-between space-y-2.5 transition-all relative overflow-hidden select-none ${
                   isBeingDragged
-                    ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] bg-[var(--pale-sage)]/20 shadow-none cursor-grabbing"
+                    ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] shadow-none cursor-grabbing"
                     : isDropTarget
-                    ? "border-[var(--forest-green)] ring-2 ring-[var(--forest-green)]/60 bg-[var(--pale-sage)]/30 scale-[1.02] shadow-md"
+                    ? "ring-2 ring-[var(--forest-green)]/60 scale-[1.02] shadow-md"
                     : isLoading
-                    ? "border-[var(--forest-green)] ring-2 ring-[var(--forest-green)]/40 bg-[var(--surface-hover)] shadow-md scale-[1.01]"
+                    ? "ring-2 ring-[var(--forest-green)]/40 shadow-md scale-[1.01]"
                     : isOtherLoading
-                    ? "opacity-50 pointer-events-none border-[var(--border-default)]"
-                    : "border-[var(--border-default)] hover:border-[var(--forest-green)] cursor-grab active:cursor-grabbing"
+                    ? "opacity-50 pointer-events-none"
+                    : "hover:-translate-y-0.5 cursor-grab active:cursor-grabbing"
                 }`}
               >
                 {/* Top Shimmer Loading Line when this card is opening */}
@@ -287,7 +335,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   </div>
                 )}
 
-                <div className="space-y-2">
+                <img
+                  src={accent.tree}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
+                />
+
+                <div className="relative z-10 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
                       {goal.category && (
@@ -329,7 +384,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 </div>
 
                 {/* Progress Summary Footer */}
-                <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                <div className="relative z-10 pt-2.5 border-t border-[var(--border-subtle)]/55 flex items-center justify-between text-xs">
                   {isLoading ? (
                     <div className="inline-flex items-center gap-1.5 text-[var(--crimson)] font-bold text-xs animate-pulse">
                       <div className="h-3 w-3 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />

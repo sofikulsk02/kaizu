@@ -9,7 +9,7 @@ import {
   getLocalDateString,
   ActivityStats,
 } from "../lib/activityStorage";
-import { Flame, Zap, Calendar, Lightbulb } from "lucide-react";
+import { Flame, Zap, Calendar } from "lucide-react";
 
 const MONTH_NAMES = [
   "Jan",
@@ -172,46 +172,37 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ userId }) => {
   }, [weeks]);
 
   return (
-    <div className="paper-card p-3 sm:p-3.5 space-y-3 border border-[var(--border-default)]">
-      {/* Top Header & Streak Stats */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="paper-card relative overflow-hidden p-5 space-y-3">
+      {/* Top Header & Inline Streak Stats */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div>
           <h2 className="text-base font-black text-[var(--text-heading)] sm:text-lg">
-            Consistency & Activity Heatmap
+            Consistency & Activity
           </h2>
         </div>
 
-        {/* Stats Badges — 3 even columns on mobile */}
-        <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2.5 text-xs font-bold w-full md:w-auto">
-          <div className="paper-card bg-[var(--surface-secondary)] px-2 py-1.5 sm:px-2.5 sm:py-1 text-center border border-[var(--border-default)] flex flex-col items-center justify-center">
-            <div className="text-[var(--text-muted)] text-[9px] uppercase font-bold tracking-tight">Current Streak</div>
-            <div className="text-xs sm:text-sm font-black text-[var(--crimson)] flex items-center justify-center space-x-1 mt-0.5">
-              <Flame className="h-3 w-3 fill-crimson shrink-0" />
-              <span className="truncate">{stats.currentStreak} {stats.currentStreak === 1 ? "day" : "days"}</span>
-            </div>
-          </div>
-
-          <div className="paper-card bg-[var(--surface-secondary)] px-2 py-1.5 sm:px-2.5 sm:py-1 text-center border border-[var(--border-default)] flex flex-col items-center justify-center">
-            <div className="text-[var(--text-muted)] text-[9px] uppercase font-bold tracking-tight">Longest Streak</div>
-            <div className="text-xs sm:text-sm font-black text-[var(--text-heading)] flex items-center justify-center space-x-1 mt-0.5">
-              <Zap className="h-3 w-3 text-amber-500 fill-amber-500 shrink-0" />
-              <span className="truncate">{stats.longestStreak} {stats.longestStreak === 1 ? "day" : "days"}</span>
-            </div>
-          </div>
-
-          <div className="paper-card bg-[var(--surface-secondary)] px-2 py-1.5 sm:px-2.5 sm:py-1 text-center border border-[var(--border-default)] flex flex-col items-center justify-center">
-            <div className="text-[var(--text-muted)] text-[9px] uppercase font-bold tracking-tight">Active Days</div>
-            <div className="text-xs sm:text-sm font-black text-[var(--forest-green)] flex items-center justify-center space-x-1 mt-0.5">
-              <Calendar className="h-3 w-3 shrink-0" />
-              <span>{stats.totalActiveDays}</span>
-            </div>
-          </div>
+        <div className="inline-flex flex-wrap items-center gap-3 rounded-full bg-[var(--surface-primary)]/75 px-3.5 py-1.5 text-xs font-bold self-start md:self-auto">
+          <span className="inline-flex items-center gap-1 text-[var(--crimson)]">
+            <Flame className="h-3.5 w-3.5" />
+            <span>{stats.currentStreak}d streak</span>
+          </span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span className="inline-flex items-center gap-1 text-[var(--text-heading)]">
+            <Zap className="h-3.5 w-3.5 text-amber-500" />
+            <span>{stats.longestStreak}d best</span>
+          </span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span className="inline-flex items-center gap-1 text-[var(--forest-green)]">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>{stats.totalActiveDays} active</span>
+          </span>
         </div>
       </div>
 
-      {/* Grid Container */}
-      <div className="relative pt-0.5">
-        {/* Tooltip Header / Dynamic Indicator */}
+      {/* Grid + Right Reeds Row (reeds grounded cleanly on the full-width bottom divider) */}
+      <div className="relative pt-0.5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="min-w-0 shrink-0 max-w-full">
+          {/* Tooltip Header / Dynamic Indicator */}
         <div className="min-h-[26px] flex items-center justify-between text-xs mb-1.5 gap-2">
           <div className="font-bold text-[var(--text-heading)] transition-all flex-1 min-w-0">
             {hoveredCell ? (
@@ -294,33 +285,36 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ userId }) => {
             </div>
           </div>
         </div>
-
-        {/* Bottom Bar & Legend */}
-        <div className="mt-3 pt-2.5 border-t border-[var(--border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          {/* Daily Kaizen Tip */}
-          <div className="text-[var(--text-muted)] text-[11px] font-medium flex items-start gap-2 bg-[var(--surface-secondary)]/50 sm:bg-transparent p-2 sm:p-0 rounded-md sm:rounded-none">
-            <Lightbulb className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
-            <span className="leading-snug">
-              <strong className="text-[var(--text-heading)]">Kaizen Tip:</strong> Visiting daily turns small habits into long-term mastery.
-            </span>
-          </div>
-
-          {/* Color Legend */}
-          <div className="flex items-center justify-between sm:justify-end gap-2 text-[11px] font-bold text-[var(--text-muted)] shrink-0">
-            <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] sm:hidden font-semibold">Activity</span>
-            <div className="flex items-center space-x-1.5">
-              <span>Less</span>
-              <div className="flex items-center space-x-1">
-                <div className="activity-cell activity-level-0" title="No activity" />
-                <div className="activity-cell activity-level-1" title="Low activity" />
-                <div className="activity-cell activity-level-2" title="Medium activity" />
-                <div className="activity-cell activity-level-3" title="High activity" />
-                <div className="activity-cell activity-level-4" title="Maximum activity" />
-              </div>
-              <span>More</span>
-            </div>
-          </div>
         </div>
+
+        {/* Twin reeds (second horizontally flipped) filling the open right space */}
+        <div className="hidden lg:flex flex-1 items-end justify-center -mb-3">
+          <img
+            src="/trees/reeds-grass.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none h-40 w-auto object-contain opacity-85"
+          />
+          <img
+            src="/trees/reeds-grass.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none h-36 w-auto object-contain -ml-6 -scale-x-100 opacity-75"
+          />
+        </div>
+      </div>
+
+      {/* Full-Width Bottom Legend Bar */}
+      <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2 text-xs font-semibold text-[var(--text-muted)]">
+        <span>Less</span>
+        <div className="flex items-center space-x-1">
+          <div className="activity-cell activity-level-0" title="No activity" />
+          <div className="activity-cell activity-level-1" title="Low activity" />
+          <div className="activity-cell activity-level-2" title="Medium activity" />
+          <div className="activity-cell activity-level-3" title="High activity" />
+          <div className="activity-cell activity-level-4" title="Maximum activity" />
+        </div>
+        <span>More</span>
       </div>
     </div>
   );

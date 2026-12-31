@@ -21,6 +21,7 @@ import {
   Lock,
 } from "lucide-react";
 import { Portal } from "./Portal";
+import { NavSecuritySvg } from "./QuietIcons";
 
 const DEFAULT_CATEGORIES = [
   "Database",
@@ -293,17 +294,36 @@ export const SecurityView: React.FC = () => {
     }
   };
 
+  const CATEGORY_TINTS: Record<string, string> = {
+    Database: "#2C6E7E",
+    Cloud: "#E46458",
+    Hosting: "#225447",
+    "API Key": "#C87638",
+    Account: "#4A7C51",
+    General: "#225447",
+  };
+
   const renderCard = (card: SecurityCredential) => {
     const pwdKey = `${card.id}:password`;
     const isPwdVisible = !!revealedIds[pwdKey];
+    const tint = CATEGORY_TINTS[card.category] || "#225447";
 
     return (
       <div
         key={card.id}
-        className="paper-card p-5 bg-[var(--surface-primary)] border border-[var(--border-default)] hover:border-[var(--forest-green)]/45 transition-all flex flex-col justify-between space-y-4 shadow-2xs"
+        style={{
+          background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, ${tint} 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${tint} 18%) 100%)`,
+        }}
+        className="paper-card relative overflow-hidden p-5 hover:-translate-y-0.5 transition-all flex flex-col justify-between space-y-4"
       >
+        <img
+          src="/trees/tree-oak.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute right-2 bottom-8 h-20 w-auto object-contain opacity-40 [mask-image:radial-gradient(circle_at_bottom_right,black_40%,transparent_92%)]"
+        />
         {/* Card Header */}
-        <div className="space-y-2.5">
+        <div className="relative z-10 space-y-2.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center flex-wrap gap-2">
@@ -523,7 +543,7 @@ export const SecurityView: React.FC = () => {
         </div>
 
         {/* Footer timestamp */}
-        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+        <div className="relative z-10 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
           <span className="inline-flex items-center space-x-1">
             <Lock className="h-3 w-3 text-[var(--forest-green)]" />
             <span>Encrypted at rest</span>
@@ -546,6 +566,9 @@ export const SecurityView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center space-x-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--pale-sage)] text-[var(--forest-green)]">
+              <NavSecuritySvg className="h-5 w-5" />
+            </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-heading)]">
               Security Vault
             </h1>
@@ -630,7 +653,12 @@ export const SecurityView: React.FC = () => {
         </div>
       ) : filteredCredentials.length === 0 ? (
         <div className="paper-card p-10 text-center bg-[var(--surface-primary)] border border-dashed border-[var(--border-strong)] space-y-3">
-          <ShieldCheck className="h-9 w-9 mx-auto text-[var(--forest-green)] opacity-70" />
+          <img
+            src="/trees/trees-trio.png"
+            alt=""
+            aria-hidden="true"
+            className="mx-auto h-24 w-auto object-contain opacity-85"
+          />
           <div className="text-sm font-bold text-[var(--text-heading)]">
             {credentials.length === 0
               ? "No credential cards saved yet"
@@ -683,11 +711,23 @@ export const SecurityView: React.FC = () => {
       {/* Create / Edit Modal */}
       {isEditorOpen && (
         <Portal>
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-            <div className="paper-card w-full max-w-xl bg-[var(--surface-dialog)] border border-[var(--border-default)] rounded-2xl shadow-2xl p-6 space-y-5 my-8">
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) handleCloseEditor();
+            }}
+          >
+            <div
+              className="paper-modal w-full max-w-xl rounded-3xl border border-[var(--border-subtle)] shadow-2xl p-6 space-y-5 my-8"
+              style={{
+                background:
+                  "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 55%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 100%)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--pale-sage)] text-[var(--forest-green)]">
+                <div className="flex items-center space-x-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#225447]/15 text-[#225447] dark:text-[#82C9B5]">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
                   <div>
@@ -702,49 +742,55 @@ export const SecurityView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCloseEditor}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] cursor-pointer"
+                  className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--surface-primary)]/80 hover:bg-[var(--surface-primary)] text-[var(--text-muted)] hover:text-[var(--text-heading)] transition cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {editorError && (
-                <div className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+                <div className="rounded-2xl bg-[#E46458]/12 px-4 py-2.5 text-xs font-semibold text-[#B83227] dark:text-[#F59B92]">
                   {editorError}
                 </div>
               )}
 
               <form onSubmit={handleSaveCard} className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-heading)] mb-1">
-                      Card Title *
-                    </label>
-                    <input
-                      type="text"
-                      value={formTitle}
-                      onChange={(e) => setFormTitle(e.target.value)}
-                      placeholder="e.g., Neon DB - Kaizu Prod"
-                      required
-                      className="w-full rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-default)] px-3 py-2 text-sm text-[var(--text-heading)] focus:outline-none focus:border-[var(--forest-green)]"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                    Card Title *
+                  </label>
+                  <input
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="e.g., Neon DB - Kaizu Prod"
+                    required
+                    className="paper-input w-full rounded-2xl bg-[var(--surface-primary)]/90 px-4 py-2.5 text-sm text-[var(--text-heading)] focus:outline-none"
+                  />
+                </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-heading)] mb-1">
-                      Category
-                    </label>
-                    <select
-                      value={formCategory}
-                      onChange={(e) => setFormCategory(e.target.value)}
-                      className="w-full rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-default)] px-3 py-2 text-sm text-[var(--text-heading)] focus:outline-none focus:border-[var(--forest-green)]"
-                    >
-                      {DEFAULT_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
+                <div>
+                  <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                    Category
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {DEFAULT_CATEGORIES.map((c) => {
+                      const active = formCategory === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setFormCategory(c)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                            active
+                              ? "bg-[#225447] border-[#225447] text-white shadow-xs"
+                              : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)] border-[var(--border-subtle)]"
+                          }`}
+                        >
                           {c}
-                        </option>
-                      ))}
-                    </select>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -909,19 +955,31 @@ export const SecurityView: React.FC = () => {
       {/* Delete Confirmation Modal */}
       {deletingCard && (
         <Portal>
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-            <div className="paper-card w-full max-w-sm bg-[var(--surface-dialog)] border border-[var(--border-default)] rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDeletingCard(null);
+            }}
+          >
+            <div
+              className="paper-modal w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] p-6 space-y-4 shadow-2xl"
+              style={{
+                background:
+                  "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 90%, #E46458 10%) 100%)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
               <h3 className="text-base font-extrabold text-[var(--text-heading)]">
                 Delete Credential Card?
               </h3>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Are you sure you want to delete <span className="font-bold text-[var(--text-heading)]">{deletingCard.title}</span>? This cannot be undone.
               </p>
-              <div className="flex items-center justify-end space-x-2 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setDeletingCard(null)}
-                  className="paper-btn-secondary px-4 py-2 text-xs font-bold rounded-xl cursor-pointer"
+                  className="paper-btn-secondary px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -929,7 +987,7 @@ export const SecurityView: React.FC = () => {
                   type="button"
                   onClick={handleConfirmDelete}
                   disabled={isDeleting}
-                  className="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                  className="paper-btn-danger px-4 py-2 text-xs font-bold rounded-full cursor-pointer disabled:opacity-50"
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </button>

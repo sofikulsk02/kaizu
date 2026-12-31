@@ -10,12 +10,32 @@ interface ProjectsViewProps {
   loadingProjectId?: string | null;
 }
 
-const STATUS_CONFIG: Record<ProjectStatus, { label: string; badgeClass: string }> = {
-  ACTIVE: { label: "Active", badgeClass: "bg-[var(--pale-sage)] text-[var(--forest-green)]" },
-  IN_PROGRESS: { label: "In Progress", badgeClass: "bg-[var(--pale-sage)] text-[var(--forest-green)] font-bold" },
-  COMPLETED: { label: "Completed", badgeClass: "bg-[#D5E3D2] text-[#122419]" },
-  PAUSED: { label: "Paused", badgeClass: "bg-[#F5E6D3] text-[#7C4A12]" },
-  STOPPED: { label: "Stopped", badgeClass: "bg-[var(--surface-secondary)] text-[var(--text-muted)]" },
+const STATUS_CONFIG: Record<ProjectStatus, { label: string; color: string; badgeClass: string }> = {
+  ACTIVE: {
+    label: "Active",
+    color: "#225447",
+    badgeClass: "bg-[#225447]/15 text-[#1A4237] dark:text-[#82C9B5]",
+  },
+  IN_PROGRESS: {
+    label: "In Progress",
+    color: "#2C6E7E",
+    badgeClass: "bg-[#2C6E7E]/15 text-[#1F5563] dark:text-[#86C9D9]",
+  },
+  COMPLETED: {
+    label: "Completed",
+    color: "#4A7C51",
+    badgeClass: "bg-[#4A7C51]/18 text-[#2D5933] dark:text-[#8FD199]",
+  },
+  PAUSED: {
+    label: "Paused",
+    color: "#C87638",
+    badgeClass: "bg-[#C87638]/18 text-[#8F4D1A] dark:text-[#F2BA85]",
+  },
+  STOPPED: {
+    label: "Stopped",
+    color: "#E46458",
+    badgeClass: "bg-[#E46458]/16 text-[#B83227] dark:text-[#F59B92]",
+  },
 };
 
 function formatMinutes(mins: number): string {
@@ -263,48 +283,94 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
         </div>
       )}
 
-      {/* Summary Stat Counter Bar */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="paper-card bg-[var(--surface-secondary)] p-2 sm:p-2.5 text-center border border-[var(--border-subtle)] rounded-lg">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Active / In Progress</div>
-          <div className="text-base sm:text-lg font-black text-[var(--forest-green)] mt-0.5">{activeCount}</div>
+      {/* Summary Stat Counter Bar (blended botanical tiles) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div
+          className="p-3 sm:p-3.5 rounded-2xl text-center"
+          style={{
+            background:
+              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%), color-mix(in srgb, var(--surface-primary) 82%, #2C6E7E 18%))",
+          }}
+        >
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Active / In Progress
+          </div>
+          <div className="text-lg sm:text-xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] mt-0.5">
+            {activeCount}
+          </div>
         </div>
-        <div className="paper-card bg-[var(--surface-secondary)] p-2 sm:p-2.5 text-center border border-[var(--border-subtle)] rounded-lg">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Completed</div>
-          <div className="text-base sm:text-lg font-black text-[var(--text-heading)] mt-0.5">{completedCount}</div>
+        <div
+          className="p-3 sm:p-3.5 rounded-2xl text-center"
+          style={{
+            background:
+              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%), color-mix(in srgb, var(--surface-primary) 82%, #225447 18%))",
+          }}
+        >
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Completed
+          </div>
+          <div className="text-lg sm:text-xl font-extrabold text-[#2D5933] dark:text-[#8FD199] mt-0.5">
+            {completedCount}
+          </div>
         </div>
-        <div className="paper-card bg-[var(--surface-secondary)] p-2 sm:p-2.5 text-center border border-[var(--border-subtle)] rounded-lg">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Paused / Stopped</div>
-          <div className="text-base sm:text-lg font-black text-[var(--crimson)] mt-0.5">{pausedCount}</div>
+        <div
+          className="p-3 sm:p-3.5 rounded-2xl text-center"
+          style={{
+            background:
+              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #E46458 12%), color-mix(in srgb, var(--surface-primary) 84%, #C87638 16%))",
+          }}
+        >
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Paused / Stopped
+          </div>
+          <div className="text-lg sm:text-xl font-extrabold text-[#B83227] dark:text-[#F59B92] mt-0.5">
+            {pausedCount}
+          </div>
         </div>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex-1">
+      {/* Search & Blended Filter Pills */}
+      <div className="space-y-2.5">
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)] pointer-events-none" />
           <input
             type="text"
             placeholder="Search projects by name, category, or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="paper-input w-full px-3.5 py-2 text-xs sm:text-sm"
+            className="paper-input w-full rounded-2xl pl-10 pr-4 py-2.5 text-xs sm:text-sm"
           />
         </div>
 
-        <div className="flex items-center flex-wrap gap-1 text-[11px] font-bold text-[var(--text-muted)]">
-          {["ALL", "IN_PROGRESS", "ACTIVE", "COMPLETED", "PAUSED"].map((st) => (
-            <button
-              key={st}
-              onClick={() => setSelectedStatusFilter(st)}
-              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedStatusFilter === st
-                  ? "bg-[var(--forest-green)] text-white font-extrabold shadow-2xs"
-                  : "bg-[var(--surface-secondary)] text-[var(--text-muted)] hover:text-[var(--text-heading)] border border-[var(--border-subtle)]"
-              }`}
-            >
-              {st === "ALL" ? "All" : STATUS_CONFIG[st as ProjectStatus]?.label || st}
-            </button>
-          ))}
+        <div className="flex items-center gap-2 overflow-x-auto py-0.5 no-scrollbar">
+          {[
+            { key: "ALL", label: "All", color: "#225447" },
+            { key: "IN_PROGRESS", label: "In Progress", color: "#2C6E7E" },
+            { key: "ACTIVE", label: "Active", color: "#225447" },
+            { key: "COMPLETED", label: "Completed", color: "#4A7C51" },
+            { key: "PAUSED", label: "Paused", color: "#C87638" },
+          ].map((item) => {
+            const active = selectedStatusFilter === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setSelectedStatusFilter(item.key)}
+                style={
+                  active
+                    ? { backgroundColor: item.color, color: "#FFFFFF" }
+                    : undefined
+                }
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                  active
+                    ? "shadow-xs"
+                    : "bg-[var(--surface-primary)]/60 text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/90"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -339,13 +405,16 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
           )}
         </div>
       ) : (
-        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-2">
-          {filteredProjects.map((project) => {
+        <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 lg:grid-cols-2">
+          {filteredProjects.map((project, idx) => {
             const statusInfo = STATUS_CONFIG[project.status] || STATUS_CONFIG.IN_PROGRESS;
             const isLoading = activeLoadingId === project.id;
             const isOtherLoading = activeLoadingId !== null && !isLoading;
             const isBeingDragged = draggedId === project.id;
             const isDropTarget = dragOverId === project.id;
+            const trees = ["/trees/trees-moon-hill.png", "/trees/trees-trio.png", "/trees/tree-oak.png", "/trees/trees-forest-line.png"];
+            const tintColors = ["#225447", "#2C6E7E", "#E46458", "#C87638", "#4A7C51"];
+            const tint = tintColors[idx % tintColors.length];
 
             return (
               <div
@@ -358,16 +427,19 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                 onDrop={(e) => handleDrop(e, project.id)}
                 onDragEnd={handleDragEnd}
                 onClick={() => handleCardClick(project.id)}
-                className={`group paper-card-interactive p-3 sm:p-3.5 space-y-2.5 transition-all border flex flex-col justify-between relative overflow-hidden rounded-xl select-none ${
+                style={{
+                  background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, ${tint} 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${tint} 18%) 100%)`,
+                }}
+                className={`group rounded-3xl p-5 space-y-3 transition-all flex flex-col justify-between relative overflow-hidden select-none shadow-2xs hover:shadow-md ${
                   isBeingDragged
-                    ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] bg-[var(--pale-sage)]/20 shadow-none cursor-grabbing"
+                    ? "opacity-35 scale-95 ring-2 ring-dashed ring-[var(--forest-green)] shadow-none cursor-grabbing"
                     : isDropTarget
-                    ? "border-[var(--forest-green)] ring-2 ring-[var(--forest-green)]/60 bg-[var(--pale-sage)]/30 scale-[1.02] shadow-md"
+                    ? "ring-2 ring-[var(--forest-green)]/60 scale-[1.02] shadow-md"
                     : isLoading
-                    ? "border-[var(--forest-green)] ring-2 ring-[var(--forest-green)]/40 bg-[var(--surface-hover)] shadow-md scale-[1.01]"
+                    ? "ring-2 ring-[var(--forest-green)]/40 shadow-md scale-[1.01]"
                     : isOtherLoading
-                    ? "opacity-50 pointer-events-none border-[var(--border-default)]"
-                    : "border-[var(--border-default)] hover:border-[var(--forest-green)] cursor-grab active:cursor-grabbing"
+                    ? "opacity-50 pointer-events-none"
+                    : "hover:-translate-y-0.5 cursor-grab active:cursor-grabbing"
                 }`}
               >
                 {/* Top Shimmer Loading Line when this card is opening */}
@@ -377,62 +449,69 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                   </div>
                 )}
 
-                <div className="space-y-1.5">
+                <img
+                  src={trees[idx % trees.length]}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute right-3 bottom-12 h-24 w-auto object-contain opacity-38 group-hover:opacity-55 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
+                />
+
+                <div className="relative z-10 space-y-2 pr-14">
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <h2 className="text-base font-bold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors truncate">
+                      <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors truncate">
                         {project.name}
                       </h2>
                       {project.category && (
-                        <span className="text-[10px] font-bold text-[var(--forest-green)] uppercase tracking-wider block mt-0.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider inline-block mt-0.5" style={{ color: tint }}>
                           {project.category}
                         </span>
                       )}
                     </div>
+                  </div>
 
-                    <div className="flex items-center space-x-1 shrink-0">
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${statusInfo.badgeClass}`}>
-                        {statusInfo.label}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusInfo.badgeClass}`}>
+                      {statusInfo.label}
+                    </span>
+                    {project.currentMilestoneTitle && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-primary)]/80 text-[var(--text-heading)] max-w-full truncate">
+                        <Flag className="h-2.5 w-2.5 shrink-0" style={{ color: tint }} />
+                        <span className="truncate">{project.currentMilestoneTitle}</span>
                       </span>
-                    </div>
+                    )}
                   </div>
 
                   {project.description ? (
-                    <p className="text-xs text-[var(--text-muted)] line-clamp-2">{project.description}</p>
+                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                      {project.description}
+                    </p>
                   ) : (
                     <p className="text-xs text-[var(--text-muted)] italic">No description provided</p>
                   )}
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
-                  {/* Current milestone indicator */}
-                  {project.currentMilestoneTitle && (
-                    <div className="text-[11px] text-[var(--forest-green)] font-medium bg-[var(--pale-sage)] px-2.5 py-1 rounded-md flex items-center space-x-1.5">
-                      <Flag className="h-3 w-3 text-[var(--forest-green)] shrink-0" />
-                      <span className="truncate">Current milestone: <strong>{project.currentMilestoneTitle}</strong></span>
-                    </div>
-                  )}
-
-                  {/* Task progress & Effort summary */}
-                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <span>
-                      <strong className="text-[var(--text-heading)]">{project.completedTasksCount}</strong> of{" "}
-                      <strong className="text-[var(--text-heading)]">{project.totalTasksCount}</strong> tasks completed
+                <div className="relative z-10 flex items-center justify-between gap-2 pt-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="text-[var(--text-secondary)] font-semibold">
+                      <strong className="text-[var(--text-heading)]">{project.completedTasksCount}</strong>/{project.totalTasksCount} tasks
                     </span>
-
-                    <span className="font-bold text-[var(--forest-green)]">
+                    <span
+                      className="px-2.5 py-0.5 rounded-full font-bold bg-[var(--surface-primary)]/75"
+                      style={{ color: tint }}
+                    >
                       {formatMinutes(project.totalEffortMinutes)} logged
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-end pt-1">
+                  <div className="shrink-0">
                     {isLoading ? (
                       <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--crimson)] animate-pulse">
                         <div className="h-2.5 w-2.5 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
-                        <span>Opening project...</span>
+                        <span>Opening...</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-secondary)] border border-[var(--border-default)] shadow-2xs group-hover:border-[var(--forest-green)] group-hover:text-[var(--forest-green)] group-hover:bg-[var(--surface-hover)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-primary)]/85 shadow-2xs group-hover:bg-[var(--surface-primary)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
                         <span>View</span>
                         <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -448,17 +527,35 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
       {/* CREATE PROJECT MODAL */}
       {showCreateModal && (
         <Portal>
-          <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/60 backdrop-blur-xs p-4 sm:p-6">
-            <div className="flex min-h-full items-center justify-center pt-16 sm:pt-20 pb-8">
-              <div className="paper-modal bg-[var(--surface-primary)] w-full max-w-lg p-6 space-y-5 rounded-xl border border-[var(--border-default)] shadow-2xl relative my-auto">
-                <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
+          <div
+            className="fixed inset-0 z-[100] overflow-y-auto bg-black/50 backdrop-blur-xs p-4 sm:p-6"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowCreateModal(false);
+            }}
+          >
+            <div
+              className="flex min-h-full items-center justify-center pt-12 pb-8"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowCreateModal(false);
+              }}
+            >
+              <div
+                className="paper-modal w-full max-w-lg p-6 sm:p-7 space-y-5 rounded-3xl border border-[var(--border-subtle)] shadow-2xl relative my-auto"
+                style={{
+                  background:
+                    "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 55%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 100%)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="text-lg font-black text-[var(--text-heading)]">Create New Project</h3>
-                    <p className="text-xs text-[var(--text-muted)]">Define a new software or delivery project</p>
+                    <h3 className="text-xl font-extrabold text-[var(--text-heading)]">Create New Project</h3>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Define a new software or delivery project</p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-secondary)] transition cursor-pointer"
+                    className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--surface-primary)]/80 hover:bg-[var(--surface-primary)] text-[var(--text-muted)] hover:text-[var(--text-heading)] transition-colors cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -466,63 +563,71 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
 
                 <form onSubmit={handleCreateProject} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)]">Project Name *</label>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                      Project Name *
+                    </label>
                     <input
                       type="text"
                       placeholder="e.g. Cella DB, Kaizu OS, Vector Indexer"
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       required
-                      className="paper-input mt-1.5 w-full px-4 py-2.5 text-sm"
+                      className="paper-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
                       autoFocus
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)]">Category / Work Area</label>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                      Category / Work Area
+                    </label>
                     <input
                       type="text"
                       placeholder="e.g. Database Kernel, Web Application, Compiler"
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value)}
-                      className="paper-input mt-1.5 w-full px-4 py-2.5 text-sm"
+                      className="paper-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)]">Description</label>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                      Description
+                    </label>
                     <textarea
                       placeholder="What is this project delivering or building?"
                       value={newDesc}
                       onChange={(e) => setNewDesc(e.target.value)}
                       rows={3}
-                      className="paper-input mt-1.5 w-full px-4 py-2.5 text-sm"
+                      className="paper-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)]">Initial Next Action (Optional)</label>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                      Initial Next Action (Optional)
+                    </label>
                     <input
                       type="text"
                       placeholder="e.g. Implement B-Tree leaf node split logic"
                       value={newNextAction}
                       onChange={(e) => setNewNextAction(e.target.value)}
-                      className="paper-input mt-1.5 w-full px-4 py-2.5 text-sm"
+                      className="paper-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
                     />
                   </div>
 
-                  <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--border-default)]">
+                  <div className="flex justify-end gap-2.5 pt-2">
                     <button
                       type="button"
                       onClick={() => setShowCreateModal(false)}
-                      className="paper-btn-secondary px-4 py-2 text-xs font-bold"
+                      className="paper-btn-secondary rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="paper-btn-primary px-6 py-2 text-xs font-bold"
+                      className="paper-btn-primary rounded-full px-6 py-2 text-xs font-bold cursor-pointer"
                     >
                       Create Project
                     </button>

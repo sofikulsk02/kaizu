@@ -712,23 +712,39 @@ interface ThoughtCardProps {
   onDelete: (e: React.MouseEvent) => void;
 }
 
+const THOUGHT_CARD_TINTS = ["#225447", "#E46458", "#2C6E7E", "#C87638", "#4A7C51"];
+
 const ThoughtCard: React.FC<ThoughtCardProps> = ({
   thought,
   onEdit,
   onTogglePin,
   onDelete,
 }) => {
+  const hash = thought.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const tint = thought.isPinned ? "#225447" : THOUGHT_CARD_TINTS[hash % THOUGHT_CARD_TINTS.length];
+  const treeImgs = ["/trees/trees-forest-line.png", "/trees/trees-trio.png", "/trees/tree-oak.png", "/trees/trees-moon-hill.png"];
+  const tree = treeImgs[hash % treeImgs.length];
+
   return (
     <div
       onClick={onEdit}
-      className={`group relative flex flex-col justify-between rounded-xl bg-[var(--surface-primary)] border transition-all duration-200 p-4 sm:p-4.5 cursor-pointer shadow-xs hover:shadow-sm ${
+      style={{
+        background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, ${tint} 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${tint} 18%) 100%)`,
+      }}
+      className={`group paper-card relative overflow-hidden flex flex-col justify-between transition-all duration-200 p-4 sm:p-4.5 cursor-pointer hover:-translate-y-0.5 ${
         thought.isPinned
-          ? "border-[var(--forest-green)]/45 bg-[var(--surface-primary)]"
-          : "border-[var(--border-default)] hover:border-[var(--border-strong)]"
+          ? "ring-1 ring-[var(--forest-green)]/35"
+          : ""
       }`}
     >
+      <img
+        src={tree}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute right-1 bottom-7 h-16 w-auto object-contain opacity-40 group-hover:opacity-60 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_40%,transparent_95%)]"
+      />
       {/* Top Header: Title & Action Icons */}
-      <div className="flex items-start justify-between gap-2 mb-2">
+      <div className="relative z-10 flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0 flex-1">
           {thought.title ? (
             <h3 className="text-sm sm:text-base font-bold text-[var(--text-heading)] leading-snug break-words line-clamp-2">

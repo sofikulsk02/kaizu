@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Download, Share, X, Smartphone } from "lucide-react";
+import { PineBrandSvg } from "./QuietIcons";
 
 export const PwaRegister: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -92,8 +93,8 @@ export const PwaRegister: React.FC = () => {
     <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300">
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-primary)] p-3.5 shadow-2xl backdrop-blur-md">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--crimson)] text-lg font-black text-white shadow-sm">
-            改善
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--pale-sage)] text-[var(--forest-green)] border border-[var(--border-default)] shadow-xs">
+            <PineBrandSvg className="h-5 w-5" />
           </div>
           <div className="min-w-0">
             <h4 className="text-xs font-bold text-[var(--text-heading)] truncate flex items-center gap-1.5">

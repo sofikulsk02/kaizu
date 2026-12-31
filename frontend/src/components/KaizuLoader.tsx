@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { PineBrandSvg } from "./QuietIcons";
 
 interface KaizuLoaderProps {
   className?: string;
@@ -8,13 +9,13 @@ interface KaizuLoaderProps {
 
 export const KaizuLoader: React.FC<KaizuLoaderProps> = ({ className = "" }) => {
   return (
-    <div className={`flex min-h-screen items-center justify-center bg-[var(--bg-main)] ${className}`}>
-      <div className="relative flex items-center justify-center">
-        {/* Subtle circular track */}
-        <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-full border-2 border-[var(--border-default)]" />
-
-        {/* Animated round spinning arc */}
-        <div className="absolute inset-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full border-2 border-[var(--forest-green)] border-t-[var(--crimson)] border-r-transparent border-b-transparent animate-spin" />
+    <div
+      className={`flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[var(--bg-gradient-top)] to-[var(--bg-gradient-bottom)] ${className}`}
+    >
+      <div className="relative flex h-14 w-14 items-center justify-center">
+        <div className="absolute inset-0 rounded-full border-2 border-[var(--border-default)]" />
+        <div className="absolute inset-0 rounded-full border-2 border-[var(--forest-green)] border-t-[var(--crimson)] border-r-transparent border-b-transparent animate-spin" />
+        <PineBrandSvg className="h-5 w-5 text-[var(--forest-green)]" />
       </div>
     </div>
   );
