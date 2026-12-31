@@ -296,7 +296,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3.5">
           {filteredGoals.map((goal, idx) => {
             const isLoading = activeLoadingId === goal.id;
             const isOtherLoading = activeLoadingId !== null && !isLoading;
@@ -316,7 +316,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 onDragEnd={handleDragEnd}
                 onClick={() => handleCardClick(goal)}
                 style={accent.style}
-                className={`group paper-card-interactive p-4 flex flex-col justify-between space-y-2.5 transition-all relative overflow-hidden select-none ${
+                className={`group paper-card-interactive p-3 sm:p-4 flex flex-col justify-between space-y-2 transition-all relative overflow-hidden select-none ${
                   isBeingDragged
                     ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] shadow-none cursor-grabbing"
                     : isDropTarget
@@ -339,59 +339,58 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   src={accent.tree}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
+                  className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
                 />
 
-                <div className="relative z-10 space-y-2 pr-12">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-0.5 min-w-0">
-                      {goal.category && (
-                        <span className="paper-badge px-2 py-0.5 text-[9px] font-bold">
-                          {goal.category}
+                <div className="relative z-10 space-y-1.5 sm:space-y-2 sm:pr-12">
+                  <div className="flex items-start justify-between gap-1.5">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {goal.category && (
+                          <span className="paper-badge px-2 py-0.5 text-[9px] font-bold">
+                            {goal.category}
+                          </span>
+                        )}
+                        <span
+                          className={`paper-badge px-2 py-0.5 text-[9px] font-bold shrink-0 ${
+                            goal.status === "COMPLETED"
+                              ? "bg-[#D5E3D2] text-[#122419]"
+                              : goal.status === "PAUSED"
+                              ? "bg-[#F5E6D3] text-[#7C4A12]"
+                              : "bg-[var(--pale-sage)] text-[var(--forest-green)]"
+                          }`}
+                        >
+                          {goal.status}
                         </span>
-                      )}
-                      <h2 className="text-base font-bold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors truncate">
+                      </div>
+                      <h2 className="text-sm sm:text-base font-bold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors line-clamp-2 sm:truncate">
                         {goal.title}
                       </h2>
-                    </div>
-
-                    <div className="flex items-center space-x-1 shrink-0">
-                      <span
-                        className={`paper-badge px-2 py-0.5 text-[10px] font-bold shrink-0 ${
-                          goal.status === "COMPLETED"
-                            ? "bg-[#D5E3D2] text-[#122419]"
-                            : goal.status === "PAUSED"
-                            ? "bg-[#F5E6D3] text-[#7C4A12]"
-                            : "bg-[var(--pale-sage)] text-[var(--forest-green)]"
-                        }`}
-                      >
-                        {goal.status}
-                      </span>
                     </div>
                   </div>
 
                   {goal.description && (
-                    <p className="text-xs text-[var(--text-muted)] line-clamp-2">
+                    <p className="text-[11px] sm:text-xs text-[var(--text-muted)] line-clamp-2">
                       {goal.description}
                     </p>
                   )}
 
                   {goal.targetDate && (
-                    <div className="text-[11px] text-[var(--text-muted)]">
+                    <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                       Target: <span className="text-[var(--text-heading)] font-semibold">{new Date(goal.targetDate).toLocaleDateString()}</span>
                     </div>
                   )}
                 </div>
 
                 {/* Progress Summary Footer */}
-                <div className="relative z-10 pt-2.5 flex items-center justify-between text-xs">
+                <div className="relative z-10 pt-2 flex items-center justify-between text-xs">
                   {isLoading ? (
-                    <div className="inline-flex items-center gap-1.5 text-[var(--crimson)] font-bold text-xs animate-pulse">
-                      <div className="h-3 w-3 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
-                      <span>Opening workspace...</span>
+                    <div className="inline-flex items-center gap-1 text-[var(--crimson)] font-bold text-[11px] animate-pulse">
+                      <div className="h-2.5 w-2.5 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
+                      <span>...</span>
                     </div>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-primary)]/85 shadow-2xs group-hover:bg-[var(--surface-primary)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
+                    <span className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-primary)]/85 shadow-2xs group-hover:bg-[var(--surface-primary)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
                       <span>View</span>
                       <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                     </span>

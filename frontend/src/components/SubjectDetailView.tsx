@@ -534,7 +534,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           background:
             "linear-gradient(125deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 0%, color-mix(in srgb, var(--surface-primary) 65%, #2C6E7E 12%) 60%, transparent 100%)",
         }}
-        className="relative overflow-hidden rounded-3xl px-5 py-5 sm:px-7 sm:py-6"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:px-7 sm:py-6"
       >
         {!editingSubject && (
           <img
@@ -612,21 +612,21 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               )}
             </div>
 
-            {/* Colorful Glanceable Metric Pills (replaces flat line bar & rigid boxes) */}
-            <div className="flex items-center flex-wrap gap-2 pt-0.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#225447]/12 px-3 py-1 text-xs font-bold text-[#1D4A3E]">
+            {/* Colorful Glanceable Metric Pills */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-2 pt-0.5">
+              <span className="inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-full bg-[#225447]/12 px-3 py-1.5 sm:py-1 text-xs font-bold text-[#1D4A3E]">
                 <Clock className="h-3.5 w-3.5" />
                 <span>{formatMinutes(metrics.totalTimeStudiedMinutes)} studied</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2C6E7E]/14 px-3 py-1 text-xs font-bold text-[#235D6B]">
+              <span className="inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-full bg-[#2C6E7E]/14 px-3 py-1.5 sm:py-1 text-xs font-bold text-[#235D6B]">
                 <Layers className="h-3.5 w-3.5" />
                 <span>{metrics.topicsTrackedCount} topics</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4A7C51]/14 px-3 py-1 text-xs font-bold text-[#34613B]">
+              <span className="inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-full bg-[#4A7C51]/14 px-3 py-1.5 sm:py-1 text-xs font-bold text-[#34613B]">
                 <span>{metrics.activeDaysCount} active {metrics.activeDaysCount === 1 ? "day" : "days"}</span>
               </span>
               {metrics.topicsNeedingRevisionCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E46458]/15 px-3 py-1 text-xs font-bold text-[#C24136]">
+                <span className="inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-full bg-[#E46458]/15 px-3 py-1.5 sm:py-1 text-xs font-bold text-[#C24136]">
                   <Flame className="h-3.5 w-3.5" />
                   <span>{metrics.topicsNeedingRevisionCount} to revise</span>
                 </span>
@@ -676,11 +676,11 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         </div>
       )}
 
-      {/* Workspace Pill Tabs (no hard underline bar) */}
-      <div className="inline-flex items-center rounded-full bg-[var(--surface-primary)]/70 p-1 gap-1 text-xs sm:text-sm font-bold overflow-x-auto max-w-full">
+      {/* Workspace Pill Tabs */}
+      <div className="grid grid-cols-3 sm:inline-flex items-center rounded-2xl sm:rounded-full bg-[var(--surface-primary)]/70 p-1 gap-1 text-xs sm:text-sm font-bold w-full sm:w-auto">
         <button
           onClick={() => setActiveTab("structure")}
-          className={`py-1.5 px-3.5 rounded-full transition-all flex items-center space-x-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
+          className={`py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-full transition-all flex items-center justify-center space-x-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
             activeTab === "structure"
               ? "bg-[#225447] text-white shadow-xs"
               : "text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/60"
@@ -701,7 +701,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
         <button
           onClick={() => setActiveTab("sessions")}
-          className={`py-1.5 px-3.5 rounded-full transition-all flex items-center space-x-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
+          className={`py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-full transition-all flex items-center justify-center space-x-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
             activeTab === "sessions"
               ? "bg-[#2C6E7E] text-white shadow-xs"
               : "text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/60"
@@ -722,7 +722,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
         <button
           onClick={() => setActiveTab("revision")}
-          className={`py-1.5 px-3.5 rounded-full transition-all flex items-center space-x-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
+          className={`py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-full transition-all flex items-center justify-center space-x-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
             activeTab === "revision"
               ? "bg-[#E46458] text-white shadow-xs"
               : "text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/60"
@@ -931,7 +931,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     style={{
                       background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, ${chAccent.tint} 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${chAccent.tint} 18%) 100%)`,
                     }}
-                    className="paper-card relative overflow-hidden p-4 space-y-2.5 transition-all"
+                    className="paper-card relative overflow-hidden p-3.5 sm:p-4 space-y-2.5 transition-all"
                   >
                     {!isExpanded && (
                       <img
@@ -986,7 +986,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
                       {/* Chapter Action Buttons */}
                       <div
-                        className="flex items-center justify-end space-x-1.5 shrink-0 pl-11 sm:pl-0"
+                        className="flex items-center justify-end space-x-1.5 shrink-0 w-full sm:w-auto"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button

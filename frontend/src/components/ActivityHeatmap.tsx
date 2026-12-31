@@ -172,7 +172,7 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ userId }) => {
   }, [weeks]);
 
   return (
-    <div className="paper-card relative overflow-hidden p-4 sm:p-5 space-y-3">
+    <div className="paper-card relative overflow-hidden p-3.5 sm:p-5 space-y-3">
       {/* Top Header & Inline Streak Stats */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div>

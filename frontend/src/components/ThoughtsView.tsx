@@ -279,7 +279,7 @@ export const ThoughtsView: React.FC = () => {
               {(thoughts || []).length}
             </span>
           </div>
-          <p className="mt-0.5 text-xs sm:text-sm text-[var(--text-muted)] font-medium truncate">
+          <p className="hidden sm:block mt-0.5 text-xs sm:text-sm text-[var(--text-muted)] font-medium truncate">
             Things worth remembering.
           </p>
         </div>

@@ -11,7 +11,6 @@ import {
   Edit3,
   ChevronLeft,
   ChevronRight,
-  Calendar,
   ArrowUp,
   ArrowDown,
   X,
@@ -406,18 +405,12 @@ export const DailyTasksView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 pb-16">
-      {/* 1. Blended Top Hero Header with Sage Pines */}
-      <div
-        style={{
-          background:
-            "linear-gradient(125deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 0%, color-mix(in srgb, var(--surface-primary) 60%, #2C6E7E 8%) 55%, transparent 100%)",
-        }}
-        className="relative overflow-hidden rounded-3xl p-4 sm:px-7 sm:py-6 flex items-center justify-between gap-6"
-      >
-        <div className="relative z-10 max-w-2xl space-y-2.5">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--text-heading)]">
+    <div className="space-y-3 sm:space-y-4 pb-14">
+      {/* 1. Top Header (Borderless on mobile, soft Hero banner on tablet/desktop) */}
+      <div className="relative overflow-hidden sm:rounded-3xl px-1 py-1 sm:px-7 sm:py-6 sm:bg-gradient-to-r sm:from-[var(--surface-primary)]/90 sm:via-[var(--surface-primary)]/60 sm:to-transparent flex items-center justify-between gap-6">
+        <div className="relative z-10 w-full max-w-2xl space-y-2.5">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5 flex-wrap">
+            <h1 className="text-xl sm:text-4xl font-black tracking-tight text-[var(--text-heading)]">
               Daily Tasks
             </h1>
             <span className="inline-flex items-center rounded-full bg-[#E46458]/15 px-3 py-1 text-xs font-bold text-[#C24136]">
@@ -425,12 +418,12 @@ export const DailyTasksView: React.FC = () => {
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          <p className="hidden sm:block text-sm text-[var(--text-secondary)]">
             Plan each day, drag tasks to arrange priority, and check off what you complete.
           </p>
 
-          {/* Date Controls cleanly in hero */}
-          <div className="pt-1 flex items-center flex-wrap gap-2.5">
+          {/* Date Controls */}
+          <div className="flex items-center justify-between sm:justify-start flex-wrap gap-2">
             <div className="inline-flex items-center rounded-full bg-[var(--surface-primary)]/85 p-1 shadow-2xs">
               <button
                 type="button"
@@ -443,9 +436,9 @@ export const DailyTasksView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDate(todayStr)}
-                className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${
+                className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition focus:outline-none ${
                   selectedDate === todayStr
-                    ? "bg-[var(--forest-green)] text-white"
+                    ? "bg-[#225447]/14 text-[#1A4237] dark:bg-[#74BFA9]/20 dark:text-[#B5DFD2]"
                     : "text-[var(--text-heading)] hover:bg-[var(--surface-secondary)]"
                 }`}
               >
@@ -461,17 +454,17 @@ export const DailyTasksView: React.FC = () => {
               </button>
             </div>
 
-            <label className="inline-flex items-center space-x-2 rounded-full bg-[var(--surface-primary)]/85 px-3.5 py-2 text-xs font-bold text-[var(--text-heading)] shadow-2xs cursor-pointer hover:bg-[var(--surface-primary)] transition">
-              <Calendar className="h-3.5 w-3.5 text-[var(--forest-green)] shrink-0" />
+            <div className="inline-flex items-center rounded-full bg-[var(--surface-primary)]/85 px-3.5 py-1.5 text-xs font-bold text-[var(--text-heading)] shadow-2xs hover:bg-[var(--surface-primary)] transition">
               <input
                 type="date"
+                aria-label="Select task date"
                 value={selectedDate}
                 onChange={(e) => {
                   if (e.target.value) setSelectedDate(e.target.value);
                 }}
                 className="bg-transparent text-xs font-bold text-[var(--text-heading)] focus:outline-none cursor-pointer"
               />
-            </label>
+            </div>
           </div>
         </div>
 
@@ -498,17 +491,17 @@ export const DailyTasksView: React.FC = () => {
                 key={summary.taskDate}
                 type="button"
                 onClick={() => setSelectedDate(summary.taskDate)}
-                className={`inline-flex items-center space-x-1.5 rounded-full px-3 py-1 text-xs font-semibold shrink-0 transition cursor-pointer ${
+                className={`inline-flex items-center space-x-1.5 rounded-full px-3 py-1 text-xs font-semibold shrink-0 transition cursor-pointer focus:outline-none ${
                   isSelected
-                    ? "bg-[var(--forest-green)] text-white shadow-2xs"
-                    : "bg-[var(--surface-primary)]/75 text-[var(--text-heading)] hover:bg-[var(--surface-primary)]"
+                    ? "bg-[var(--surface-primary)] text-[#1A4237] dark:text-[#B5DFD2] shadow-2xs ring-1 ring-[#225447]/20"
+                    : "bg-[var(--surface-primary)]/60 text-[var(--text-secondary)] hover:bg-[var(--surface-primary)]"
                 }`}
               >
                 <span>{formatCompactChipDate(summary.taskDate, todayStr)}</span>
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
                     isSelected
-                      ? "bg-white/20 text-white"
+                      ? "bg-[#225447]/12 text-[#1A4237] dark:bg-[#74BFA9]/20 dark:text-[#82C9B5]"
                       : allDone
                       ? "bg-[var(--pale-sage)] text-[var(--forest-green)]"
                       : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
@@ -530,13 +523,13 @@ export const DailyTasksView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. One Unified Frosted Task Board with Soft Forest Accent on the Bottom-Right */}
+      {/* 2. Unified Task Board */}
       <div className="paper-card relative overflow-hidden">
         <img
           src="/trees/trees-forest-line.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute right-2 bottom-0 h-24 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom_right,black_40%,transparent_92%)]"
+          className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-0 h-24 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom_right,black_40%,transparent_92%)]"
         />
 
         {/* Board Header: Selected Date + Status Filter */}
@@ -545,17 +538,17 @@ export const DailyTasksView: React.FC = () => {
             background:
               "linear-gradient(135deg, color-mix(in srgb, var(--surface-primary) 92%, #225447 8%) 0%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 100%)",
           }}
-          className="relative z-10 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="relative z-10 px-3 py-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
         >
-          <div className="flex items-center space-x-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#225447] text-white shadow-xs shrink-0">
+          <div className="flex items-center space-x-2.5 sm:space-x-3">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#225447]/12 text-[#225447] dark:bg-[#74BFA9]/20 dark:text-[#82C9B5] shrink-0">
               <CozyNotebookSvg className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] truncate">
                 {formatReadableDate(selectedDate, todayStr)}
               </div>
-              <div className="text-xs text-[var(--text-muted)]">
+              <div className="text-[11px] sm:text-xs text-[var(--text-muted)]">
                 {tasks.length === 0
                   ? "No tasks added for this date yet"
                   : `${completedCount} completed · ${pendingCount} remaining`}
@@ -569,7 +562,7 @@ export const DailyTasksView: React.FC = () => {
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className={`flex-1 sm:flex-initial px-3.5 py-1 rounded-full transition capitalize cursor-pointer text-center ${
+                className={`flex-1 sm:flex-initial px-3 py-1 rounded-full transition capitalize cursor-pointer text-center ${
                   statusFilter === tab
                     ? "bg-[var(--surface-primary)] text-[var(--text-heading)] shadow-2xs font-extrabold"
                     : "text-[var(--text-muted)] hover:text-[var(--text-heading)]"
@@ -581,43 +574,42 @@ export const DailyTasksView: React.FC = () => {
           </div>
         </div>
 
-        {/* Inline Quick-Add Row */}
+        {/* Inline Quick-Add Row (Single crisp row on mobile) */}
         <form
           onSubmit={handleAddTask}
-          className="relative z-10 px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)]/55 bg-[var(--surface-primary)]/35 space-y-2.5"
+          className="relative z-10 px-3 sm:px-5 py-2.5 sm:py-3 border-t border-[var(--border-subtle)]/55 bg-[var(--surface-primary)]/35 space-y-2"
         >
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder={`Add a task for ${formatCompactChipDate(selectedDate, todayStr)}...`}
-              className="flex-1 rounded-full bg-[var(--surface-primary)]/85 border border-[var(--border-default)]/60 px-4 py-2 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--forest-green)]"
+              placeholder={`Add task for ${formatCompactChipDate(selectedDate, todayStr)}...`}
+              className="flex-1 min-w-0 rounded-full bg-[var(--surface-primary)]/85 border border-[var(--border-default)]/60 px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--forest-green)]"
             />
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowNewNotes((prev) => !prev)}
-                title="Add optional note"
-                className={`p-2 rounded-full transition cursor-pointer ${
-                  showNewNotes
-                    ? "bg-[var(--pale-sage)] text-[var(--forest-green)]"
-                    : "bg-[var(--surface-primary)]/80 text-[var(--text-muted)] hover:text-[var(--text-heading)]"
-                }`}
-              >
-                <StickyNote className="h-4 w-4" />
-              </button>
+            <button
+              type="button"
+              onClick={() => setShowNewNotes((prev) => !prev)}
+              title="Add optional note"
+              className={`p-2 rounded-full transition cursor-pointer shrink-0 ${
+                showNewNotes
+                  ? "bg-[var(--pale-sage)] text-[var(--forest-green)]"
+                  : "bg-[var(--surface-primary)]/80 text-[var(--text-muted)] hover:text-[var(--text-heading)]"
+              }`}
+            >
+              <StickyNote className="h-4 w-4" />
+            </button>
 
-              <button
-                type="submit"
-                disabled={!newTitle.trim() || isAdding}
-                className="paper-btn-primary px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-center space-x-1.5 disabled:opacity-50 cursor-pointer shrink-0"
-              >
-                <Plus className="h-4 w-4" />
-                <span>{isAdding ? "Adding..." : "Add Task"}</span>
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={!newTitle.trim() || isAdding}
+              className="paper-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-center space-x-1 disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">{isAdding ? "Adding..." : "Add Task"}</span>
+              <span className="sm:hidden">{isAdding ? "..." : "Add"}</span>
+            </button>
           </div>
 
           {showNewNotes && (
@@ -694,7 +686,7 @@ export const DailyTasksView: React.FC = () => {
                           }
                         : undefined
                     }
-                    className={`group relative px-4 sm:px-5 py-3.5 transition-all ${
+                    className={`group relative px-3 sm:px-5 py-3 sm:py-3.5 transition-all ${
                       isDragged
                         ? "opacity-45 bg-[var(--pale-sage)]/30"
                         : isDragOver
@@ -704,14 +696,6 @@ export const DailyTasksView: React.FC = () => {
                         : "hover:brightness-[0.985]"
                     }`}
                   >
-                    {/* Left botanical color indicator bar */}
-                    {!task.isCompleted && (
-                      <span
-                        aria-hidden="true"
-                        style={{ backgroundColor: accent.color }}
-                        className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full opacity-80"
-                      />
-                    )}
                     {isEditing ? (
                       <div className="space-y-2.5">
                         <div className="flex flex-col sm:flex-row gap-2">
@@ -765,8 +749,8 @@ export const DailyTasksView: React.FC = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start space-x-2.5 min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start space-x-2 min-w-0 flex-1">
                           {/* Drag Handle */}
                           {!isDragDisabled && (
                             <div
@@ -776,7 +760,7 @@ export const DailyTasksView: React.FC = () => {
                               title="Drag to reorder"
                               className="mt-0.5 text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-grab active:cursor-grabbing touch-none shrink-0"
                             >
-                              <GripVertical className="h-4 w-4" />
+                              <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </div>
                           )}
 
@@ -785,19 +769,19 @@ export const DailyTasksView: React.FC = () => {
                             type="button"
                             onClick={() => handleToggleComplete(task)}
                             aria-label={task.isCompleted ? "Mark incomplete" : "Mark complete"}
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition cursor-pointer ${
+                            className={`mt-0.5 flex h-[18px] w-[18px] sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-md border-2 transition cursor-pointer ${
                               task.isCompleted
                                 ? `${accent.checkboxFilled} text-white shadow-2xs`
                                 : `bg-[var(--surface-primary)] ${accent.checkboxBorder}`
                             }`}
                           >
-                            {task.isCompleted && <Check className="h-3.5 w-3.5 stroke-[2.75]" />}
+                            {task.isCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5 stroke-[2.75]" />}
                           </button>
 
                           {/* Task Title & Notes */}
                           <div className="min-w-0 flex-1">
                             <div
-                              className={`text-sm font-semibold leading-snug break-words ${
+                              className={`text-[13px] sm:text-sm font-semibold leading-snug break-words ${
                                 task.isCompleted
                                   ? "line-through text-[var(--text-muted)]"
                                   : "text-[var(--text-heading)]"
@@ -814,7 +798,7 @@ export const DailyTasksView: React.FC = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex items-center space-x-0.5 sm:space-x-1 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center space-x-0.5 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                           {!isDragDisabled && (
                             <div className="hidden sm:flex items-center space-x-0.5">
                               <button

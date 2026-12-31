@@ -253,10 +253,10 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <div>
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-black text-[var(--text-heading)] sm:text-2xl">Projects</h1>
+            <h1 className="text-xl font-black text-[var(--text-heading)] sm:text-2xl truncate">Projects</h1>
             {!isFilterActive && projects.length > 1 && (
               <span className="text-[10px] font-semibold text-[var(--text-muted)] bg-[var(--surface-secondary)] px-2 py-0.5 rounded-full border border-[var(--border-subtle)] hidden sm:inline-flex items-center gap-1">
                 <GripVertical className="h-2.5 w-2.5" />
@@ -264,14 +264,14 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
               </span>
             )}
           </div>
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="hidden sm:block text-xs text-[var(--text-muted)]">
             Things you're building or delivering. Plan work, execute, and drag to rearrange.
           </p>
         </div>
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="paper-btn-primary px-3.5 py-2 text-xs font-bold self-start sm:self-center shadow-xs cursor-pointer active:scale-95 transition-all"
+          className="paper-btn-primary px-3.5 py-2 text-xs font-bold shrink-0 shadow-xs cursor-pointer active:scale-95 transition-all"
         >
           + Create Project
         </button>
@@ -405,7 +405,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
           )}
         </div>
       ) : (
-        <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3.5">
           {filteredProjects.map((project, idx) => {
             const statusInfo = STATUS_CONFIG[project.status] || STATUS_CONFIG.IN_PROGRESS;
             const isLoading = activeLoadingId === project.id;
@@ -430,7 +430,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                 style={{
                   background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, ${tint} 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${tint} 18%) 100%)`,
                 }}
-                className={`group rounded-3xl p-5 space-y-3 transition-all flex flex-col justify-between relative overflow-hidden select-none shadow-2xs hover:shadow-md ${
+                className={`group rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 transition-all flex flex-col justify-between relative overflow-hidden select-none shadow-2xs hover:shadow-md ${
                   isBeingDragged
                     ? "opacity-35 scale-95 ring-2 ring-dashed ring-[var(--forest-green)] shadow-none cursor-grabbing"
                     : isDropTarget
@@ -453,17 +453,17 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                   src={trees[idx % trees.length]}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute right-3 bottom-12 h-24 w-auto object-contain opacity-38 group-hover:opacity-55 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
+                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-12 h-24 w-auto object-contain opacity-38 group-hover:opacity-55 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
                 />
 
-                <div className="relative z-10 space-y-2 pr-14">
-                  <div className="flex items-start justify-between gap-2.5">
+                <div className="relative z-10 space-y-1.5 sm:space-y-2 sm:pr-14">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors truncate">
+                      <h2 className="text-sm sm:text-lg font-extrabold text-[var(--text-heading)] group-hover:text-[var(--crimson)] transition-colors truncate">
                         {project.name}
                       </h2>
                       {project.category && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider inline-block mt-0.5" style={{ color: tint }}>
+                        <span className="text-[10px] font-bold uppercase tracking-wider inline-block mt-0.5 truncate max-w-full" style={{ color: tint }}>
                           {project.category}
                         </span>
                       )}
@@ -471,11 +471,11 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusInfo.badgeClass}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold shrink-0 ${statusInfo.badgeClass}`}>
                       {statusInfo.label}
                     </span>
                     {project.currentMilestoneTitle && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-primary)]/80 text-[var(--text-heading)] max-w-full truncate">
+                      <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-primary)]/80 text-[var(--text-heading)] max-w-full truncate">
                         <Flag className="h-2.5 w-2.5 shrink-0" style={{ color: tint }} />
                         <span className="truncate">{project.currentMilestoneTitle}</span>
                       </span>
@@ -483,21 +483,21 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                   </div>
 
                   {project.description ? (
-                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                       {project.description}
                     </p>
                   ) : (
-                    <p className="text-xs text-[var(--text-muted)] italic">No description provided</p>
+                    <p className="text-[11px] sm:text-xs text-[var(--text-muted)] italic">No description</p>
                   )}
                 </div>
 
-                <div className="relative z-10 flex items-center justify-between gap-2 pt-2">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <div className="relative z-10 flex items-center justify-between gap-1.5 pt-1.5 sm:pt-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px]">
                     <span className="text-[var(--text-secondary)] font-semibold">
                       <strong className="text-[var(--text-heading)]">{project.completedTasksCount}</strong>/{project.totalTasksCount} tasks
                     </span>
                     <span
-                      className="px-2.5 py-0.5 rounded-full font-bold bg-[var(--surface-primary)]/75"
+                      className="hidden sm:inline-block px-2.5 py-0.5 rounded-full font-bold bg-[var(--surface-primary)]/75"
                       style={{ color: tint }}
                     >
                       {formatMinutes(project.totalEffortMinutes)} logged
@@ -506,12 +506,12 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
 
                   <div className="shrink-0">
                     {isLoading ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--crimson)] animate-pulse">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--crimson)] animate-pulse">
                         <div className="h-2.5 w-2.5 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
-                        <span>Opening...</span>
+                        <span>...</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-primary)]/85 shadow-2xs group-hover:bg-[var(--surface-primary)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
+                      <span className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold text-[var(--text-heading)] bg-[var(--surface-primary)]/85 shadow-2xs group-hover:bg-[var(--surface-primary)] group-hover:shadow-xs active:scale-95 transition-all cursor-pointer">
                         <span>View</span>
                         <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                       </span>

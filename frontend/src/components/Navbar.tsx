@@ -23,7 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   isSettingsOpen = false,
 }) => {
   return (
-    <header className="fixed top-0 left-0 right-0 z-30 flex h-14 sm:h-16 items-center justify-between px-3 sm:px-4 md:px-8 bg-[var(--bg-main)]/85 backdrop-blur-md transition-colors border-b border-[var(--border-default)]">
+    <header className="fixed top-0 left-0 right-0 z-30 flex h-14 sm:h-16 items-center justify-between px-2.5 sm:px-5 lg:px-6 bg-[var(--bg-main)]/85 backdrop-blur-md transition-colors border-b border-[var(--border-default)]">
       <div className="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0">
         {/* Sidebar Toggle */}
         <button

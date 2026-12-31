@@ -266,7 +266,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3.5">
           {filteredSubjects.map((subject, idx) => {
             const isLoading = activeLoadingId === subject.id;
             const isOtherLoading = activeLoadingId !== null && !isLoading;
@@ -286,7 +286,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 onDragEnd={handleDragEnd}
                 onClick={() => handleCardClick(subject)}
                 style={theme.cardStyle}
-                className={`group paper-card-interactive p-4 flex flex-col justify-between space-y-3 transition-all relative overflow-hidden select-none ${
+                className={`group paper-card-interactive p-3 sm:p-4 flex flex-col justify-between space-y-2.5 sm:space-y-3 transition-all relative overflow-hidden select-none ${
                   isBeingDragged
                     ? "opacity-35 scale-95 border-dashed border-[var(--forest-green)] shadow-none cursor-grabbing"
                     : isDropTarget
@@ -309,43 +309,43 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   src={theme.tree}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
+                  className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-9 h-20 w-auto object-contain opacity-45 group-hover:opacity-65 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_45%,transparent_95%)]"
                 />
 
-                <div className="relative z-10 space-y-2.5 pr-12">
+                <div className="relative z-10 space-y-2 sm:space-y-2.5 sm:pr-12">
                   <div className="flex items-start justify-between gap-1.5">
-                    <div className="flex items-center space-x-2.5">
-                      <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${theme.avatarBg} text-white font-extrabold text-base shadow-xs shrink-0`}>
+                    <div className="flex items-center space-x-2">
+                      <div className={`flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-xl ${theme.avatarBg} text-white font-extrabold text-xs sm:text-base shadow-xs shrink-0`}>
                         {subject.name.charAt(0).toUpperCase()}
                       </div>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${theme.pillClass}`}>
-                        <Layers className="h-3 w-3 opacity-80" />
-                        <span>{subject.chapterCount || 0} chapters</span>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border ${theme.pillClass}`}>
+                        <Layers className="h-2.5 w-2.5 sm:h-3 sm:w-3 opacity-80" />
+                        <span>{subject.chapterCount || 0} ch</span>
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <h2 className="text-base font-extrabold text-[var(--text-heading)] transition-colors">
+                    <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] transition-colors line-clamp-1">
                       {subject.name}
                     </h2>
                     {subject.description ? (
-                      <p className="mt-0.5 text-xs text-[var(--text-secondary)] line-clamp-2">{subject.description}</p>
+                      <p className="mt-0.5 text-[11px] sm:text-xs text-[var(--text-secondary)] line-clamp-2">{subject.description}</p>
                     ) : (
-                      <p className="mt-0.5 text-xs text-[var(--text-muted)] italic">No description provided</p>
+                      <p className="mt-0.5 text-[11px] sm:text-xs text-[var(--text-muted)] italic">No description</p>
                     )}
                   </div>
                 </div>
 
-                <div className="relative z-10 pt-2.5 border-t border-[var(--border-subtle)]/55 flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                  <span className="font-semibold text-[11px]">{subject.topicCount || 0} topics tracked</span>
+                <div className="relative z-10 pt-2 border-t border-[var(--border-subtle)]/55 flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                  <span className="font-semibold text-[10px] sm:text-[11px]">{subject.topicCount || 0} topics</span>
                   {isLoading ? (
-                    <span className="inline-flex items-center gap-1.5 font-bold text-xs text-[var(--crimson)] animate-pulse">
-                      <div className="h-3 w-3 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
-                      <span>Opening...</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-[11px] text-[var(--crimson)] animate-pulse">
+                      <div className="h-2.5 w-2.5 rounded-full border-2 border-[var(--crimson)] border-t-transparent animate-spin" />
+                      <span>...</span>
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${theme.btnClass}`}>
+                    <span className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${theme.btnClass}`}>
                       <span>View</span>
                       <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                     </span>

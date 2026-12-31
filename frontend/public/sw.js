@@ -1,10 +1,10 @@
 // Kaizu PWA Service Worker
-const CACHE_NAME = "kaizu-cache-v7";
+const CACHE_NAME = "kaizu-cache-v8";
 
 const PRECACHE_ASSETS = [
   "/",
   "/manifest.json",
-  "/washi-bg.jpg",
+  "/favicon.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",

@@ -359,16 +359,18 @@ export const BudgetView: React.FC = () => {
   const overallGoalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
 
   return (
-    <div className="space-y-5 pb-10">
+    <div className="space-y-4 sm:space-y-5 pb-10">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-heading)]">
-            Budget &amp; Savings
-          </h1>
-          <p className="text-xs text-[var(--text-muted)]">
-            Track what you&apos;ve saved for big purchases (like your Mac) and keep monthly spending effortless.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-heading)]">
+              Budget
+            </h1>
+            <p className="hidden sm:block text-xs text-[var(--text-muted)]">
+              Savings goals and monthly spending overview.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
@@ -402,7 +404,7 @@ export const BudgetView: React.FC = () => {
               className="paper-btn-secondary flex-1 sm:flex-initial justify-center rounded-full px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-[#2C6E7E]" />
-              <span>Limits &amp; Currency</span>
+              <span>Limits</span>
             </button>
 
             <button
@@ -430,155 +432,150 @@ export const BudgetView: React.FC = () => {
         </div>
       )}
 
-      {/* Botanical Hero Financial Snapshot */}
-      <div
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 shadow-xs"
-        style={{
-          background:
-            "linear-gradient(135deg, color-mix(in srgb, var(--surface-primary) 86%, #225447 14%) 0%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 55%, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%) 100%)",
-        }}
-      >
-        <img
-          src="/trees/trees-trio.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none hidden md:block absolute right-5 bottom-0 h-36 w-auto object-contain opacity-30 dark:opacity-20"
-        />
-
-        <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 md:pr-32">
-          {/* Card 1: Saved Across Goals */}
-          <div className="rounded-2xl bg-[var(--surface-primary)]/80 backdrop-blur-xs p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Total Goal Savings
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#225447]/15 text-[#1A4237] dark:text-[#82C9B5]">
-                {overallGoalPct}%
-              </span>
-            </div>
-            <div className="text-2xl font-extrabold text-[#1A4237] dark:text-[#82C9B5]">
-              {formatMoney(totalSaved, currency)}
-            </div>
-            <div className="text-[11px] text-[var(--text-muted)]">
-              of {formatMoney(totalTarget, currency)} target budget
-            </div>
+      {/* 4 Standalone Simple KPI Cards (2x2 on mobile, no outer nested box) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
+        {/* Card 1: Saved Across Goals */}
+        <div
+          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          style={{
+            background:
+              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%), color-mix(in srgb, var(--surface-primary) 82%, #225447 18%))",
+          }}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+              Goal Savings
+            </span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#225447]/15 text-[#1A4237] dark:text-[#82C9B5] shrink-0">
+              {overallGoalPct}%
+            </span>
           </div>
+          <div className="text-lg sm:text-2xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] truncate">
+            {formatMoney(totalSaved, currency)}
+          </div>
+          <div className="text-[11px] text-[var(--text-muted)] truncate">
+            of {formatMoney(totalTarget, currency)}
+          </div>
+        </div>
 
-          {/* Card 2: Monthly Spending */}
-          <div className="rounded-2xl bg-[var(--surface-primary)]/80 backdrop-blur-xs p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Spent This Month
-              </span>
-              {monthlyBudgetCap > 0 && (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                    isOverBudget
-                      ? "bg-[#E46458]/16 text-[#B83227] dark:text-[#F59B92]"
-                      : "bg-[#2C6E7E]/15 text-[#1F5563] dark:text-[#86C9D9]"
-                  }`}
-                >
-                  {spentPct}% of limit
-                </span>
-              )}
-            </div>
-            <div
-              className={`text-2xl font-extrabold ${
-                isOverBudget
-                  ? "text-[#B83227] dark:text-[#F59B92]"
-                  : "text-[var(--text-heading)]"
-              }`}
-            >
-              {formatMoney(monthlySpent, currency)}
-            </div>
-            {monthlyBudgetCap > 0 ? (
-              <div className="space-y-1">
-                <div className="h-1.5 w-full rounded-full bg-[var(--surface-secondary)] overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${spentPct}%`,
-                      backgroundColor: isOverBudget ? "#E46458" : "#2C6E7E",
-                    }}
-                  />
-                </div>
-                <div className="text-[11px] text-[var(--text-muted)]">
-                  {isOverBudget
-                    ? `Over by ${formatMoney(monthlySpent - monthlyBudgetCap, currency)}`
-                    : `${formatMoney(monthlyBudgetCap - monthlySpent, currency)} left of ${formatMoney(
-                        monthlyBudgetCap,
-                        currency
-                      )}`}
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={openSettings}
-                className="text-[11px] font-bold text-[#2C6E7E] hover:underline cursor-pointer"
+        {/* Card 2: Monthly Spending */}
+        <div
+          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          style={{
+            background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, ${
+              isOverBudget ? "#E46458" : "#2C6E7E"
+            } 12%), color-mix(in srgb, var(--surface-primary) 82%, ${
+              isOverBudget ? "#E46458" : "#2C6E7E"
+            } 18%))`,
+          }}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+              Spent
+            </span>
+            {monthlyBudgetCap > 0 && (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                  isOverBudget
+                    ? "bg-[#E46458]/16 text-[#B83227] dark:text-[#F59B92]"
+                    : "bg-[#2C6E7E]/15 text-[#1F5563] dark:text-[#86C9D9]"
+                }`}
               >
-                + Set monthly budget cap
-              </button>
+                {spentPct}%
+              </span>
             )}
           </div>
-
-          {/* Card 3: Added to Savings This Month */}
-          <div className="rounded-2xl bg-[var(--surface-primary)]/80 backdrop-blur-xs p-4 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Saved This Month
-            </div>
-            <div className="text-2xl font-extrabold text-[#2D5933] dark:text-[#8FD199]">
-              {formatMoney(summary?.monthlySaved || 0, currency)}
-            </div>
-            <div className="text-[11px] text-[var(--text-muted)]">
-              Deposited into goals &amp; savings
-            </div>
+          <div
+            className={`text-lg sm:text-2xl font-extrabold truncate ${
+              isOverBudget
+                ? "text-[#B83227] dark:text-[#F59B92]"
+                : "text-[#1F5563] dark:text-[#86C9D9]"
+            }`}
+          >
+            {formatMoney(monthlySpent, currency)}
           </div>
+          {monthlyBudgetCap > 0 ? (
+            <div className="text-[11px] text-[var(--text-muted)] truncate">
+              {isOverBudget
+                ? `Over ${formatMoney(monthlySpent - monthlyBudgetCap, currency)}`
+                : `${formatMoney(monthlyBudgetCap - monthlySpent, currency)} left`}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={openSettings}
+              className="text-[11px] font-bold text-[#2C6E7E] hover:underline cursor-pointer truncate block"
+            >
+              + Set limit
+            </button>
+          )}
+        </div>
 
-          {/* Card 4: Monthly Income */}
-          <div className="rounded-2xl bg-[var(--surface-primary)]/80 backdrop-blur-xs p-4 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Monthly Income
-            </div>
-            <div className="text-2xl font-extrabold text-[#8F4D1A] dark:text-[#F2BA85]">
-              {formatMoney(
-                (summary?.monthlyIncomeActual || 0) > 0
-                  ? summary!.monthlyIncomeActual
-                  : overview?.profile.monthlyIncome || 0,
-                currency
-              )}
-            </div>
-            <div className="text-[11px] text-[var(--text-muted)]">
-              {(summary?.monthlyIncomeActual || 0) > 0
-                ? "Logged this month"
-                : overview?.profile.monthlyIncome
-                ? "Base monthly income"
-                : "Set base income or log entry"}
-            </div>
+        {/* Card 3: Added to Savings This Month */}
+        <div
+          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          style={{
+            background:
+              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%), color-mix(in srgb, var(--surface-primary) 82%, #4A7C51 18%))",
+          }}
+        >
+          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+            Saved (Mo)
+          </div>
+          <div className="text-lg sm:text-2xl font-extrabold text-[#2D5933] dark:text-[#8FD199] truncate">
+            {formatMoney(summary?.monthlySaved || 0, currency)}
+          </div>
+          <div className="text-[11px] text-[var(--text-muted)] truncate">
+            This month
+          </div>
+        </div>
+
+        {/* Card 4: Monthly Income */}
+        <div
+          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          style={{
+            background:
+              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #C87638 12%), color-mix(in srgb, var(--surface-primary) 82%, #C87638 18%))",
+          }}
+        >
+          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+            Income
+          </div>
+          <div className="text-lg sm:text-2xl font-extrabold text-[#8F4D1A] dark:text-[#F2BA85] truncate">
+            {formatMoney(
+              (summary?.monthlyIncomeActual || 0) > 0
+                ? summary!.monthlyIncomeActual
+                : overview?.profile.monthlyIncome || 0,
+              currency
+            )}
+          </div>
+          <div className="text-[11px] text-[var(--text-muted)] truncate">
+            {(summary?.monthlyIncomeActual || 0) > 0
+              ? "This month"
+              : overview?.profile.monthlyIncome
+              ? "Monthly base"
+              : "Not set"}
           </div>
         </div>
       </div>
 
-      {/* SECTION 1: SAVINGS GOALS / BUCKETS (e.g., MacBook Pro) */}
+      {/* SECTION 1: SAVINGS GOALS / BUCKETS (2-column on mobile) */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] flex items-center gap-2">
-              <PiggyBank className="h-5 w-5 text-[#225447] dark:text-[#82C9B5]" />
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] flex items-center gap-2 truncate">
+              <PiggyBank className="h-4 w-4 sm:h-5 sm:w-5 text-[#225447] dark:text-[#82C9B5] shrink-0" />
               <span>Savings Goals</span>
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Dedicated targets for things you&apos;re saving toward (Mac, gear, travel, emergency fund).
-            </p>
           </div>
 
           <button
             type="button"
             onClick={openCreateGoal}
-            className="paper-btn-primary rounded-full px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="paper-btn-primary rounded-full px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>New Savings Goal</span>
+            <span>Add Goal</span>
           </button>
         </div>
 
@@ -588,22 +585,22 @@ export const BudgetView: React.FC = () => {
           </div>
         ) : goals.length === 0 ? (
           <div
-            className="rounded-3xl p-8 text-center space-y-3"
+            className="rounded-3xl p-7 text-center space-y-3"
             style={{
               background:
                 "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%), color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%))",
             }}
           >
             <div className="flex justify-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#225447]/15 text-[#225447] dark:text-[#82C9B5]">
-                <PiggyBank className="h-6 w-6" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#225447]/15 text-[#225447] dark:text-[#82C9B5]">
+                <PiggyBank className="h-5 w-5" />
               </span>
             </div>
             <div className="font-extrabold text-sm text-[var(--text-heading)]">
-              No savings goals added yet
+              No savings goals yet
             </div>
             <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
-              Create your first target like &quot;MacBook Pro&quot; with a target budget and update how much you&apos;ve saved whenever you put money aside.
+              Add a target like &quot;MacBook Pro&quot; to track how much you&apos;ve saved.
             </p>
             <div className="pt-1">
               <button
@@ -612,12 +609,12 @@ export const BudgetView: React.FC = () => {
                 className="paper-btn-primary rounded-full px-5 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Add First Goal (e.g. Mac)</span>
+                <span>Add First Goal</span>
               </button>
             </div>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
             {goals.map((g, idx) => {
               const accent = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
               const pct =
@@ -634,7 +631,7 @@ export const BudgetView: React.FC = () => {
               return (
                 <div
                   key={g.id}
-                  className="group relative overflow-hidden rounded-3xl p-5 space-y-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                  className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
                   style={{
                     background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 91%, ${accent} 9%) 0%, color-mix(in srgb, var(--surface-primary) 83%, ${accent} 17%) 100%)`,
                   }}
@@ -643,36 +640,23 @@ export const BudgetView: React.FC = () => {
                     src={TREE_ASSETS[idx % TREE_ASSETS.length]}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none select-none absolute right-2 bottom-12 h-24 w-auto object-contain opacity-25 group-hover:opacity-40 transition-opacity"
+                    className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-12 h-24 w-auto object-contain opacity-25 group-hover:opacity-40 transition-opacity"
                   />
 
-                  <div className="relative z-10 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-primary)]/85"
-                            style={{ color: accent }}
-                          >
-                            {g.category}
-                          </span>
-                          <span
-                            className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white"
-                            style={{ backgroundColor: isFunded ? "#4A7C51" : accent }}
-                          >
-                            {isFunded ? "Funded!" : `${pct}% saved`}
-                          </span>
-                        </div>
-                        <h3 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] mt-1.5 truncate">
-                          {g.title}
-                        </h3>
-                      </div>
+                  <div className="relative z-10 space-y-2">
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-primary)]/85 truncate max-w-[90px]"
+                        style={{ color: accent }}
+                      >
+                        {g.category}
+                      </span>
 
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-0.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => openEditGoal(g)}
-                          className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
+                          className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
                           title="Edit goal"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -680,7 +664,7 @@ export const BudgetView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteGoal(g.id, g.title)}
-                          className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
+                          className="p-1 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
                           title="Delete goal"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -688,18 +672,22 @@ export const BudgetView: React.FC = () => {
                       </div>
                     </div>
 
+                    <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] line-clamp-1">
+                      {g.title}
+                    </h3>
+
                     {/* Saved vs Budget */}
                     <div className="space-y-1.5">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-xl font-extrabold text-[var(--text-heading)]">
+                      <div className="flex items-baseline justify-between gap-1 flex-wrap">
+                        <span className="text-base sm:text-xl font-extrabold text-[var(--text-heading)]">
                           {formatMoney(g.savedAmount, currency)}
                         </span>
-                        <span className="text-xs font-bold text-[var(--text-muted)]">
-                          of {formatMoney(g.targetAmount, currency)}
+                        <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                          / {formatMoney(g.targetAmount, currency)}
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full rounded-full bg-[var(--surface-primary)]/75 overflow-hidden">
+                      <div className="h-2 w-full rounded-full bg-[var(--surface-primary)]/75 overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-500"
                           style={{
@@ -709,48 +697,35 @@ export const BudgetView: React.FC = () => {
                         />
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-secondary)]">
-                        <span>
-                          {isFunded
-                            ? "Goal reached!"
-                            : `${formatMoney(remaining, currency)} remaining`}
-                        </span>
-                        {monthsLeft !== null && (
-                          <span>
-                            ~{monthsLeft} mo{monthsLeft > 1 ? "s" : ""} at {formatMoney(g.monthlyTarget!, currency)}/mo
+                      <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)]">
+                        <span>{isFunded ? "Funded!" : `${pct}% saved`}</span>
+                        {g.targetDate && (
+                          <span className="hidden sm:inline text-[var(--text-muted)]">
+                            {new Date(g.targetDate).toLocaleDateString("en-US", {
+                              month: "short",
+                              year: "2-digit",
+                            })}
                           </span>
                         )}
                       </div>
-                    </div>
 
-                    {g.notes && (
-                      <p className="text-xs text-[var(--text-muted)] line-clamp-2">{g.notes}</p>
-                    )}
+                      {monthsLeft !== null && (
+                        <div className="hidden sm:block text-[11px] text-[var(--text-muted)]">
+                          ~{monthsLeft} mo{monthsLeft > 1 ? "s" : ""} at {formatMoney(g.monthlyTarget!, currency)}/mo
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="relative z-10 flex items-center justify-between gap-2 pt-1">
-                    {g.targetDate ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
-                        <Calendar className="h-3 w-3" />
-                        <span>
-                          {new Date(g.targetDate).toLocaleDateString("en-US", {
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </span>
-                    ) : (
-                      <span />
-                    )}
-
+                  <div className="relative z-10 pt-1">
                     <button
                       type="button"
                       onClick={() => openContribute(g)}
-                      className="rounded-full px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1"
+                      className="w-full sm:w-auto rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-bold text-white shadow-2xs hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1"
                       style={{ backgroundColor: accent }}
                     >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Update Savings</span>
+                      <Plus className="h-3 w-3" />
+                      <span>Save</span>
                     </button>
                   </div>
                 </div>
@@ -761,10 +736,10 @@ export const BudgetView: React.FC = () => {
       </div>
 
       {/* SECTION 2: MONTHLY SPENDING BREAKDOWN & LEDGER */}
-      <div className="grid gap-5 lg:grid-cols-3 items-start">
+      <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-3 items-start">
         {/* Category Breakdown */}
         <div
-          className="rounded-3xl p-5 space-y-4 lg:col-span-1"
+          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3 lg:col-span-1"
           style={{
             background:
               "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 100%)",
@@ -772,10 +747,10 @@ export const BudgetView: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--text-heading)]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)]">
                 Spending Breakdown
               </h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="hidden sm:block text-[11px] text-[var(--text-muted)]">
                 {formatMonthLabel(selectedMonth)}
               </p>
             </div>
@@ -819,29 +794,29 @@ export const BudgetView: React.FC = () => {
 
         {/* Monthly Ledger */}
         <div
-          className="rounded-3xl p-5 space-y-4 lg:col-span-2"
+          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3.5 lg:col-span-2"
           style={{
             background:
               "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 100%)",
           }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--text-heading)]">
-                Monthly Cashflow Ledger
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)]">
+                Monthly Ledger
               </h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="hidden sm:block text-[11px] text-[var(--text-muted)]">
                 Expenses, goal savings, and income in {formatMonthLabel(selectedMonth)}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
               {(["EXPENSE", "SAVING", "INCOME"] as BudgetEntryType[]).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => openAddTransaction(t)}
-                  className="px-3 py-1 rounded-full text-[11px] font-bold bg-[var(--surface-primary)]/85 hover:bg-[var(--surface-primary)] text-[var(--text-heading)] shadow-2xs cursor-pointer transition-all"
+                  className="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full text-[11px] font-bold bg-[var(--surface-primary)]/85 hover:bg-[var(--surface-primary)] text-[var(--text-heading)] shadow-2xs cursor-pointer transition-all text-center"
                 >
                   + {t === "EXPENSE" ? "Expense" : t === "SAVING" ? "Saving" : "Income"}
                 </button>

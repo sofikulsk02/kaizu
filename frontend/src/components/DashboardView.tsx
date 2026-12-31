@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   PenLine,
   Check,
-  Calendar,
 } from "lucide-react";
 import {
   CardBooksSvg,
@@ -136,54 +135,62 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-4 pb-16 sm:pb-8">
-      {/* 1. Seamless Blended Hero Banner with Clean Sage Pines on the Right */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--surface-primary)]/85 via-[var(--surface-primary)]/50 to-transparent p-4 sm:px-7 sm:py-6 flex items-center justify-between gap-4 sm:gap-6">
-        <div className="relative z-10 max-w-2xl space-y-2.5">
-          <h1 className="text-2xl sm:text-4xl lg:text-[2.65rem] leading-[1.12] font-black tracking-tight text-[var(--text-heading)]">
+      {/* 1. Seamless Blended Hero Banner */}
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[var(--surface-primary)]/85 via-[var(--surface-primary)]/50 to-transparent p-4 sm:px-7 sm:py-6 flex items-center justify-between gap-4 sm:gap-6">
+        <div className="relative z-10 w-full max-w-2xl space-y-3">
+          <h1 className="text-[1.85rem] sm:text-4xl lg:text-[2.75rem] leading-[1.08] font-black tracking-tight text-[var(--text-heading)]">
             Become better than yesterday.
           </h1>
 
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-snug">
             Every day is another opportunity to learn, build and improve.
           </p>
 
-          <div className="pt-1 flex items-center flex-wrap gap-2">
-            {recentSubject ? (
+          <div className="pt-1 flex flex-col sm:flex-row sm:items-center flex-wrap gap-2.5">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              {recentSubject ? (
+                <button
+                  onClick={() => !loadingSubjectId && onSelectSubject(recentSubject)}
+                  className="paper-btn-primary flex-1 sm:flex-initial justify-center px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap min-w-0"
+                >
+                  <span className="truncate">
+                    {loadingSubjectId === recentSubject.id
+                      ? "Opening..."
+                      : `Resume ${recentSubject.name}`}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                </button>
+              ) : (
+                <button
+                  onClick={onOpenCreateSubject}
+                  className="paper-btn-primary flex-1 sm:flex-initial justify-center px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span>New Subject</span>
+                </button>
+              )}
+
               <button
-                onClick={() => !loadingSubjectId && onSelectSubject(recentSubject)}
-                className="paper-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                onClick={() => onSelectTab("daily-tasks")}
+                className="paper-btn-secondary flex-1 sm:flex-initial justify-center px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold cursor-pointer bg-[var(--surface-primary)]/85 border-transparent whitespace-nowrap"
               >
-                <span className="max-w-[160px] sm:max-w-none truncate">
-                  {loadingSubjectId === recentSubject.id
-                    ? "Opening..."
-                    : `Resume ${recentSubject.name}`}
+                Today&apos;s Tasks
+              </button>
+            </div>
+
+            <div className="inline-flex items-baseline justify-between sm:justify-start gap-2.5 rounded-2xl sm:rounded-full bg-[var(--surface-primary)]/85 px-4 py-2 sm:py-1.5 shadow-2xs w-full sm:w-auto">
+              <div className="inline-flex items-baseline gap-2">
+                <span className="text-2xl sm:text-[1.75rem] font-black tracking-tight text-[var(--crimson)] leading-none">
+                  {daysRemainingInYear}
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </button>
-            ) : (
-              <button
-                onClick={onOpenCreateSubject}
-                className="paper-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>New Subject</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => onSelectTab("daily-tasks")}
-              className="paper-btn-secondary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer bg-[var(--surface-primary)]/85 border-transparent whitespace-nowrap"
-            >
-              Today&apos;s Tasks
-            </button>
-
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-primary)]/85 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--text-secondary)] whitespace-nowrap shadow-2xs">
-              <Calendar className="h-3.5 w-3.5 text-[var(--crimson)] shrink-0" />
-              <span>{currentYear}:</span>
-              <strong className="text-[var(--text-heading)] font-extrabold">
-                {daysRemainingInYear}d left
-              </strong>
-            </span>
+                <span className="text-xs sm:text-sm font-extrabold text-[var(--text-heading)]">
+                  {daysRemainingInYear === 1 ? "day left" : "days left"}
+                </span>
+              </div>
+              <span className="text-xs font-bold text-[var(--text-muted)]">
+                {currentYear}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -196,19 +203,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* 2. Soft Blended Metrics + Reflection Strip */}
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="space-y-2.5 sm:space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => onSelectTab("subjects")}
-            className="paper-card relative overflow-hidden p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
+            className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
-            <img
-              src="/trees/trees-trio.png"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none select-none absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
-            />
+          <img
+            src="/trees/trees-trio.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+          />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Subjects</span>
               <CardBooksSvg className="h-4 w-4 text-[var(--forest-green)]" />
@@ -224,13 +231,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab("goals")}
-            className="paper-card relative overflow-hidden p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
+            className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <img
               src="/trees/tree-oak.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+              className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
             />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Goals</span>
@@ -247,13 +254,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab("activity")}
-            className="paper-card relative overflow-hidden p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
+            className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <img
               src="/trees/trees-moon-hill.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+              className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
             />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Streak</span>
@@ -272,13 +279,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab("daily-tasks")}
-            className="paper-card relative overflow-hidden p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
+            className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <img
               src="/trees/trees-forest-line.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -right-2 -bottom-1 h-14 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+              className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-14 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
             />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Goal Tasks</span>
@@ -441,9 +448,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* 3. Soft Frosted Subjects & Goals Panels */}
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="grid lg:grid-cols-2 gap-3 sm:gap-4">
         {/* Subjects Panel */}
-        <div className="paper-card relative overflow-hidden p-5 space-y-3">
+        <div className="paper-card relative overflow-hidden p-3.5 sm:p-5 space-y-3">
           <img
             src="/trees/trees-forest-line.png"
             alt=""
@@ -531,7 +538,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Goals Panel */}
-        <div className="paper-card relative overflow-hidden p-5 space-y-3">
+        <div className="paper-card relative overflow-hidden p-3.5 sm:p-5 space-y-3">
           <img
             src="/trees/tree-oak.png"
             alt=""

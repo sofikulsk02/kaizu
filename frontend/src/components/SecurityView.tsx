@@ -563,20 +563,20 @@ export const SecurityView: React.FC = () => {
   return (
     <div className="space-y-6 pb-16">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="min-w-0">
           <div className="flex items-center space-x-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--pale-sage)] text-[var(--forest-green)]">
-              <NavSecuritySvg className="h-5 w-5" />
+            <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[var(--pale-sage)] text-[var(--forest-green)] shrink-0">
+              <NavSecuritySvg className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-heading)]">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-[var(--text-heading)] truncate">
               Security Vault
             </h1>
-            <span className="inline-flex items-center rounded-full bg-[var(--pale-sage)] px-2.5 py-0.5 text-xs font-bold text-[var(--forest-green)] border border-[var(--border-default)]">
+            <span className="inline-flex items-center rounded-full bg-[var(--pale-sage)] px-2 py-0.5 text-[11px] font-bold text-[var(--forest-green)] border border-[var(--border-default)] shrink-0">
               {credentials.length}
             </span>
           </div>
-          <p className="text-sm text-[var(--text-muted)] mt-1">
+          <p className="hidden sm:block text-sm text-[var(--text-muted)] mt-1">
             Encrypted personal cards for your databases, AWS accounts, API keys, and credentials.
           </p>
         </div>
@@ -584,10 +584,11 @@ export const SecurityView: React.FC = () => {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="paper-btn-primary px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 rounded-xl cursor-pointer self-start sm:self-auto"
+          className="paper-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-center space-x-1.5 rounded-full cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
-          <span>New Credential Card</span>
+          <span className="hidden sm:inline">New Credential Card</span>
+          <span className="sm:hidden">New Card</span>
         </button>
       </div>
 

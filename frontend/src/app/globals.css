@@ -175,9 +175,17 @@ h1, h2, h3, h4, .font-heading {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-html[data-theme="quiet-dark-pine"] .paper-card,
-html[data-theme="quiet-dark-pine"] .clay-surface {
-  border-color: rgba(255, 255, 255, 0.07);
+.paper-card:hover, .clay-surface:hover {
+  border-color: color-mix(in srgb, #ffffff 65%, transparent);
+}
+
+@media (max-width: 639px) {
+  .paper-card,
+  .clay-surface,
+  .paper-card-interactive,
+  .clay-surface-interactive {
+    border-radius: 1rem;
+  }
 }
 
 .paper-card-interactive, .clay-surface-interactive {

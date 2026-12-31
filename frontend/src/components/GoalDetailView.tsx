@@ -484,10 +484,11 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="paper-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 group cursor-pointer active:scale-95 shrink-0"
+          className="paper-btn-secondary rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 group cursor-pointer active:scale-95 shrink-0"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5 text-[#225447] dark:text-[#82C9B5]" />
-          <span>Back to Goals</span>
+          <span className="hidden sm:inline">Back to Goals</span>
+          <span className="sm:hidden">Back</span>
           {goalDetail.category && (
             <span className="hidden sm:inline text-[var(--text-muted)] font-medium ml-0.5">
               · {goalDetail.category}
@@ -495,11 +496,11 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           )}
         </button>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setShowLogAction(true)}
-            className="paper-btn-primary rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="paper-btn-primary rounded-full px-3 sm:px-4 py-1.5 text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <Clock className="h-3.5 w-3.5" />
             <span>Log Work</span>
@@ -508,7 +509,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <button
             type="button"
             onClick={() => setShowEditGoal(true)}
-            className="paper-btn-secondary rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="paper-btn-secondary rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer active:scale-95"
             title="Edit Goal"
           >
             <Pencil className="h-3 w-3" />
@@ -518,7 +519,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
           <button
             type="button"
             onClick={handleDeleteGoal}
-            className="paper-btn-danger rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="paper-btn-danger rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer active:scale-95"
             title="Delete Goal"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -529,7 +530,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
       {/* Blended Botanical Goal Hero Card */}
       <div
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 shadow-xs"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs"
         style={{
           background:
             "linear-gradient(135deg, color-mix(in srgb, var(--surface-primary) 86%, #225447 14%) 0%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 55%, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%) 100%)",
@@ -587,21 +588,21 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-              <span className="px-3 py-1 rounded-full bg-[var(--surface-primary)]/75 text-[#1A4237] dark:text-[#82C9B5]">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[var(--surface-primary)]/75 text-[#1A4237] dark:text-[#82C9B5] text-center sm:text-left">
                 {metrics.completedTasksCount} / {metrics.totalTasksCount} tasks
               </span>
-              <span className="px-3 py-1 rounded-full bg-[var(--surface-primary)]/75 text-[#1F5563] dark:text-[#86C9D9]">
+              <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[var(--surface-primary)]/75 text-[#1F5563] dark:text-[#86C9D9] text-center sm:text-left">
                 {metrics.completedMilestonesCount} / {metrics.totalMilestonesCount} milestones
               </span>
               {formattedTargetDate && (
-                <span className="px-3 py-1 rounded-full bg-[var(--surface-primary)]/75 text-[#8F4D1A] dark:text-[#F2BA85] inline-flex items-center gap-1">
+                <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[var(--surface-primary)]/75 text-[#8F4D1A] dark:text-[#F2BA85] inline-flex items-center justify-center sm:justify-start gap-1">
                   <Calendar className="h-3 w-3" />
-                  <span>Target: {formattedTargetDate}</span>
+                  <span>{formattedTargetDate}</span>
                 </span>
               )}
               {metrics.totalDurationMinutes > 0 && (
-                <span className="px-3 py-1 rounded-full bg-[#E46458]/14 text-[#B83227] dark:text-[#F59B92] inline-flex items-center gap-1">
+                <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[#E46458]/14 text-[#B83227] dark:text-[#F59B92] inline-flex items-center justify-center sm:justify-start gap-1">
                   <Clock className="h-3 w-3" />
                   <span>
                     {Math.floor(metrics.totalDurationMinutes / 60)}h {metrics.totalDurationMinutes % 60}m logged
@@ -614,20 +615,21 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
       </div>
 
       {/* Floating Frosted 2-Tab Navigation */}
-      <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[var(--surface-primary)]/70 backdrop-blur-xs">
+      <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[var(--surface-primary)]/70 backdrop-blur-xs w-full sm:w-auto">
         <button
           type="button"
           onClick={() => setActiveTabSection("roadmap")}
-          className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer transition-all ${
+          className={`px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-all ${
             activeTabSection === "roadmap"
               ? "bg-[#225447] text-white shadow-xs"
               : "text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80"
           }`}
         >
-          <Layers className="h-3.5 w-3.5" />
-          <span>Milestones & Tasks</span>
+          <Layers className="h-3.5 w-3.5 shrink-0" />
+          <span className="hidden sm:inline">Milestones &amp; Tasks</span>
+          <span className="sm:hidden">Tasks</span>
           <span
-            className={`px-2 py-0.2 rounded-full text-[10px] font-extrabold ${
+            className={`px-1.5 sm:px-2 py-0.2 rounded-full text-[10px] font-extrabold ${
               activeTabSection === "roadmap"
                 ? "bg-white/20 text-white"
                 : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
@@ -640,16 +642,17 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveTabSection("activity")}
-          className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer transition-all ${
+          className={`px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-all ${
             activeTabSection === "activity"
               ? "bg-[#2C6E7E] text-white shadow-xs"
               : "text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80"
           }`}
         >
-          <History className="h-3.5 w-3.5" />
-          <span>Activity Log</span>
+          <History className="h-3.5 w-3.5 shrink-0" />
+          <span className="hidden sm:inline">Activity Log</span>
+          <span className="sm:hidden">Activity</span>
           <span
-            className={`px-2 py-0.2 rounded-full text-[10px] font-extrabold ${
+            className={`px-1.5 sm:px-2 py-0.2 rounded-full text-[10px] font-extrabold ${
               activeTabSection === "activity"
                 ? "bg-white/20 text-white"
                 : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
@@ -662,12 +665,12 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
 
       {/* TAB 1: MILESTONES & TASKS (Unified Roadmap) */}
       {activeTabSection === "roadmap" && (
-        <div className="space-y-4">
+        <div className="space-y-3.5 sm:space-y-4">
           {/* Action Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)]">Roadmap</h2>
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="hidden sm:block text-xs text-[var(--text-muted)]">
                 Break outcomes into stages and check off tasks as you go.
               </p>
             </div>
@@ -813,7 +816,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                 return (
                   <div
                     key={ms.id}
-                    className="p-4 sm:p-5 space-y-3 rounded-3xl transition-all"
+                    className="p-3.5 sm:p-5 space-y-3 rounded-2xl sm:rounded-3xl transition-all"
                     style={{
                       background: `linear-gradient(145deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 88%, ${accent} 12%) 100%)`,
                     }}
@@ -846,39 +849,41 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-1.5 shrink-0 pl-11 sm:pl-0">
+                      <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 w-full sm:w-auto">
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--surface-primary)]/80 text-[var(--text-secondary)]">
                           {msCompletedTasks}/{ms.tasks.length} tasks
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTargetMilestoneId(ms.id);
-                            setShowAddTask(true);
-                          }}
-                          className="paper-btn-secondary rounded-full px-3 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          title="Add task to milestone"
-                        >
-                          <Plus className="h-3 w-3" />
-                          <span>Task</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditMilestone(ms)}
-                          className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 transition-colors cursor-pointer"
-                          title="Edit milestone"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMilestone(ms.id, ms.title)}
-                          disabled={deletingMilestoneId === ms.id}
-                          className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 transition-colors cursor-pointer disabled:opacity-50"
-                          title="Delete milestone"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTargetMilestoneId(ms.id);
+                              setShowAddTask(true);
+                            }}
+                            className="paper-btn-secondary rounded-full px-3 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            title="Add task to milestone"
+                          >
+                            <Plus className="h-3 w-3" />
+                            <span>Task</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditMilestone(ms)}
+                            className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 transition-colors cursor-pointer"
+                            title="Edit milestone"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMilestone(ms.id, ms.title)}
+                            disabled={deletingMilestoneId === ms.id}
+                            className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Delete milestone"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
 

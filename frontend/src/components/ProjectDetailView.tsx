@@ -508,14 +508,15 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
   return (
     <div className="space-y-4 sm:space-y-5 pb-8">
       {/* Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="paper-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 group cursor-pointer active:scale-95 shrink-0"
+          className="paper-btn-secondary rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 group cursor-pointer active:scale-95 shrink-0"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5 text-[#225447] dark:text-[#82C9B5]" />
-          <span>Back to Projects</span>
+          <span className="hidden sm:inline">Back to Projects</span>
+          <span className="sm:hidden">Back</span>
           {project.category && (
             <span className="hidden sm:inline text-[var(--text-muted)] font-medium ml-0.5">
               · {project.category}
@@ -523,11 +524,11 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
           )}
         </button>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setShowWorkModal(true)}
-            className="paper-btn-primary rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
+            className="paper-btn-primary rounded-full px-3 sm:px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
           >
             <Clock className="h-3.5 w-3.5" />
             <span>Log Work</span>
@@ -535,15 +536,15 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
           <button
             type="button"
             onClick={() => setEditingProject(!editingProject)}
-            className="paper-btn-secondary rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="paper-btn-secondary rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer active:scale-95"
           >
             <Pencil className="h-3 w-3" />
-            <span>{editingProject ? "Cancel" : "Edit"}</span>
+            <span className="hidden sm:inline">{editingProject ? "Cancel" : "Edit"}</span>
           </button>
           <button
             type="button"
             onClick={handleDeleteProject}
-            className="paper-btn-danger rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="paper-btn-danger rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer active:scale-95"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Delete</span>
@@ -559,7 +560,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
 
       {/* Blended Botanical Project Hero Card */}
       <div
-        className="relative overflow-hidden rounded-3xl p-5 sm:p-6 shadow-xs"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs"
         style={{
           background:
             "linear-gradient(135deg, color-mix(in srgb, var(--surface-primary) 86%, #225447 14%) 0%, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%) 55%, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%) 100%)",
@@ -699,20 +700,20 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
               )}
             </div>
 
-            {/* Compact Metric Pills (no inset bordered grid) */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-bold">
-              <span className="px-3 py-1 rounded-full bg-[var(--surface-primary)]/80 text-[#1A4237] dark:text-[#82C9B5] inline-flex items-center gap-1.5">
-                <Clock className="h-3 w-3" />
+            {/* Compact Metric Pills */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-1 text-[11px] font-bold">
+              <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[var(--surface-primary)]/80 text-[#1A4237] dark:text-[#82C9B5] inline-flex items-center justify-center sm:justify-start gap-1.5">
+                <Clock className="h-3 w-3 shrink-0" />
                 <span>{formatMinutes(metrics.totalEffortMinutes)} logged</span>
               </span>
-              <span className="px-3 py-1 rounded-full bg-[var(--surface-primary)]/80 text-[#1F5563] dark:text-[#86C9D9]">
-                {metrics.completedTasksCount} / {metrics.totalTasksCount} tasks done
+              <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[var(--surface-primary)]/80 text-[#1F5563] dark:text-[#86C9D9] text-center sm:text-left">
+                {metrics.completedTasksCount} / {metrics.totalTasksCount} tasks
               </span>
-              <span className="px-3 py-1 rounded-full bg-[var(--surface-primary)]/80 text-[#2D5933] dark:text-[#8FD199]">
+              <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[var(--surface-primary)]/80 text-[#2D5933] dark:text-[#8FD199] text-center sm:text-left">
                 {metrics.completedMilestonesCount} / {metrics.totalMilestonesCount} milestones
               </span>
-              <span className="px-3 py-1 rounded-full bg-[#E46458]/14 text-[#B83227] dark:text-[#F59B92]">
-                {metrics.activeDaysCount} active days
+              <span className="px-3 py-1.5 sm:py-1 rounded-full bg-[#E46458]/14 text-[#B83227] dark:text-[#F59B92] text-center sm:text-left">
+                {metrics.activeDaysCount} active {metrics.activeDaysCount === 1 ? "day" : "days"}
               </span>
             </div>
           </div>
@@ -721,7 +722,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
 
       {/* Blended Next Action Banner */}
       <div
-        className="p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        className="p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
         style={{
           background:
             "linear-gradient(125deg, color-mix(in srgb, var(--surface-primary) 82%, #C87638 18%) 0%, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%) 100%)",
@@ -737,7 +738,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
               </span>
             )}
           </div>
-          <div className="text-xs sm:text-sm font-bold text-[var(--text-heading)] truncate">
+          <div className="text-xs sm:text-sm font-bold text-[var(--text-heading)] line-clamp-2 sm:truncate">
             {project.nextAction || `Define your next focused step for ${project.name}`}
           </div>
         </div>
@@ -748,7 +749,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
             if (project.nextAction) setWorkSummary(`Work on: ${project.nextAction}`);
             setShowWorkModal(true);
           }}
-          className="paper-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow-2xs self-start sm:self-auto"
+          className="paper-btn-primary rounded-full w-full sm:w-auto px-4 py-2 sm:py-1.5 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow-2xs"
         >
           <Clock className="h-3 w-3" />
           <span>Log Work Session →</span>
@@ -756,12 +757,12 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
       </div>
 
       {/* Floating Frosted Navigation Pill Tabs */}
-      <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[var(--surface-primary)]/70 backdrop-blur-xs overflow-x-auto max-w-full no-scrollbar">
+      <div className="grid grid-cols-4 sm:inline-flex items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[var(--surface-primary)]/70 backdrop-blur-xs w-full sm:w-auto">
         {[
-          { key: "milestones", label: "Milestones & Tasks", count: allTasks.length, color: "#225447" },
-          { key: "sessions", label: "Recent Work", count: workSessions.length, color: "#2C6E7E" },
-          { key: "notes", label: "Notes & Context", count: notes.length, color: "#4A7C51" },
-          { key: "reports", label: "Reports", count: null, color: "#C87638" },
+          { key: "milestones", label: "Milestones & Tasks", mobileLabel: "Tasks", count: allTasks.length, color: "#225447" },
+          { key: "sessions", label: "Recent Work", mobileLabel: "Work", count: workSessions.length, color: "#2C6E7E" },
+          { key: "notes", label: "Notes & Context", mobileLabel: "Notes", count: notes.length, color: "#4A7C51" },
+          { key: "reports", label: "Reports", mobileLabel: "Reports", count: null, color: "#C87638" },
         ].map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -770,13 +771,14 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
               type="button"
               onClick={() => setActiveTab(tab.key as any)}
               style={active ? { backgroundColor: tab.color, color: "#FFFFFF" } : undefined}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+              className={`px-2 sm:px-3.5 py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                 active
                   ? "shadow-xs"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80"
               }`}
             >
-              <span>{tab.label}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
+              <span className="sm:hidden">{tab.mobileLabel}</span>
               {tab.count !== null && (
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
@@ -795,35 +797,36 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
 
       {/* TAB 1: MILESTONES & TASKS */}
       {activeTab === "milestones" && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)]">
-                Milestones & Tasks
+        <div className="space-y-3.5 sm:space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-lg font-extrabold text-[var(--text-heading)] truncate">
+                <span className="hidden sm:inline">Milestones &amp; Tasks</span>
+                <span className="sm:hidden">Roadmap</span>
               </h2>
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="hidden sm:block text-xs text-[var(--text-muted)]">
                 Stages and tasks broken down for execution
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setTaskTargetMilestoneId("");
                   setShowTaskModal(true);
                 }}
-                className="paper-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
+                className="paper-btn-secondary rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Add Task</span>
+                <span>Task</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowMilestoneModal(true)}
-                className="paper-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
+                className="paper-btn-primary rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Add Milestone</span>
+                <span>Milestone</span>
               </button>
             </div>
           </div>
@@ -869,7 +872,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
                 return (
                   <div
                     key={milestone.id}
-                    className="p-4 sm:p-5 space-y-3 rounded-3xl"
+                    className="p-3.5 sm:p-5 space-y-3 rounded-2xl sm:rounded-3xl"
                     style={{
                       background: `linear-gradient(145deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 88%, ${accent} 12%) 100%)`,
                     }}
@@ -899,29 +902,31 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ projectId,
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-1.5 shrink-0 pl-11 sm:pl-0">
+                      <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 w-full sm:w-auto">
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--surface-primary)]/80 text-[var(--text-secondary)]">
                           {completedMTasks}/{milestoneTasks.length} done
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTaskTargetMilestoneId(milestone.id);
-                            setShowTaskModal(true);
-                          }}
-                          className="paper-btn-secondary rounded-full px-3 py-1 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
-                        >
-                          <Plus className="h-3 w-3" />
-                          <span>Task</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMilestone(milestone.id)}
-                          className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
-                          title="Delete milestone"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTaskTargetMilestoneId(milestone.id);
+                              setShowTaskModal(true);
+                            }}
+                            className="paper-btn-secondary rounded-full px-3 py-1 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <Plus className="h-3 w-3" />
+                            <span>Task</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMilestone(milestone.id)}
+                            className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
+                            title="Delete milestone"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
 

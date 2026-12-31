@@ -1,14 +1,14 @@
 {
-  "name": "Kaizu — Continuous Improvement OS",
+  "name": "Kaizu",
   "short_name": "Kaizu",
-  "description": "Continuous Improvement Operating System. Plan, Do, Reflect, and Improve.",
+  "description": "Personal sanctuary for learning, daily tasks, goals, and focus.",
   "start_url": "/",
   "id": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F4EFE3",
-  "theme_color": "#244633",
+  "background_color": "#DCEBE5",
+  "theme_color": "#225447",
   "icons": [
     {
       "src": "/icons/icon-192.png",
