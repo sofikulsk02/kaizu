@@ -14,16 +14,31 @@ export class UserService {
     name: string;
     avatarUrl?: string;
   }): Promise<User> {
+    const normalizedEmail = data.email.trim().toLowerCase();
+    const existingByEmail = await prisma.user.findFirst({
+      where: { email: { equals: normalizedEmail, mode: "insensitive" } },
+    });
+
+    if (existingByEmail) {
+      return prisma.user.update({
+        where: { id: existingByEmail.id },
+        data: {
+          name: data.name,
+          avatarUrl: data.avatarUrl ?? existingByEmail.avatarUrl,
+        },
+      });
+    }
+
     return prisma.user.upsert({
       where: { id: data.id },
       create: {
         id: data.id,
-        email: data.email,
+        email: normalizedEmail,
         name: data.name,
         avatarUrl: data.avatarUrl,
       },
       update: {
-        email: data.email,
+        email: normalizedEmail,
         name: data.name,
         avatarUrl: data.avatarUrl,
       },

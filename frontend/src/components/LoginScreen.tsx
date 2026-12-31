@@ -3,47 +3,48 @@
 import React, { useState, useEffect } from "react";
 import { Api, setActiveUserId, setJwtToken } from "../lib/api";
 import { getActiveThemeId, applyTheme } from "../lib/theme";
+import { ShieldAlert, Lock } from "lucide-react";
 
 interface LoginScreenProps {
   onLoginSuccess: () => void;
+  initialError?: string | null;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
+const OWNER_DEV_ACCOUNT = {
+  id: "00000000-0000-0000-0000-000000000001",
+  name: "Rajib Sk",
+  email: "rajibsk563@gmail.com",
+};
+
+export const LoginScreen: React.FC<LoginScreenProps> = ({
+  onLoginSuccess,
+  initialError = null,
+}) => {
   const [loadingGoogle, setLoadingGoogle] = useState(false);
-  const [showDevLogin, setShowDevLogin] = useState(false);
+  const [loadingDev, setLoadingDev] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(initialError);
 
   useEffect(() => {
     const savedTheme = getActiveThemeId();
     applyTheme(savedTheme);
   }, []);
 
-  const presetUsers = [
-    {
-      id: "11111111-1111-1111-1111-111111111111",
-      name: "User A (Primary Learner)",
-      email: "usera@kaizu.app",
-    },
-    {
-      id: "22222222-2222-2222-2222-222222222222",
-      name: "User B (Secondary Learner)",
-      email: "userb@kaizu.app",
-    },
-    {
-      id: "00000000-0000-0000-0000-000000000001",
-      name: "Default Dev Learner",
-      email: "learner@kaizu.app",
-    },
-  ];
+  useEffect(() => {
+    if (initialError) {
+      setAuthError(initialError);
+    }
+  }, [initialError]);
 
   const handleGoogleLogin = async () => {
     setLoadingGoogle(true);
+    setAuthError(null);
     try {
       const res = await Api.getGoogleAuthUrl();
       if (res.url) {
         window.location.href = res.url;
       }
     } catch (err: any) {
-      alert(
+      setAuthError(
         err.message ||
           "Failed to initiate Google Login. Make sure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are configured in backend .env"
       );
@@ -51,18 +52,28 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     }
   };
 
-  const handleDevLogin = async (userId: string, email: string, name: string) => {
+  const handleLocalDevLogin = async () => {
+    setLoadingDev(true);
+    setAuthError(null);
     try {
-      const res = await Api.createDevUser({ id: userId, email, name });
+      const res = await Api.createDevUser(OWNER_DEV_ACCOUNT);
       if (res.token) {
         setJwtToken(res.token);
       }
-      setActiveUserId(userId);
+      if (res.user?.id) {
+        setActiveUserId(res.user.id);
+      }
       onLoginSuccess();
     } catch (err: any) {
-      alert(err.message || "Failed to sign in with dev user");
+      setAuthError(err.message || "Access denied. This app is for personal use only.");
+    } finally {
+      setLoadingDev(false);
     }
   };
+
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
 
   return (
     <div className="relative flex min-h-screen items-center justify-center p-4 sm:p-6 font-sans overflow-hidden bg-[var(--bg-main)]">
@@ -88,7 +99,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
               KAIZU
             </h1>
             <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">
-              Continuous Improvement Operating System
+              Personal Continuous Improvement OS
             </p>
           </div>
 
@@ -103,9 +114,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
             <span className="text-[var(--sage)]">IMPROVE</span>
           </div>
 
-          <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto leading-relaxed">
-            Turn intentions into consistent action, visible progress, honest reflection, and better next steps.
-          </p>
+          {/* Access Denied / Auth Error Alert */}
+          {authError && (
+            <div className="rounded-xl border border-red-300 bg-red-50/90 px-4 py-3 text-left text-xs text-red-800 flex items-start space-x-2.5 shadow-xs">
+              <ShieldAlert className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <div className="font-bold text-red-900">Access Restricted</div>
+                <p className="leading-relaxed">{authError}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="inline-flex items-center space-x-1.5 text-[11px] font-semibold text-[var(--text-muted)] bg-[var(--pale-sage)]/50 px-3 py-1.5 rounded-full border border-[var(--border-default)]">
+            <Lock className="h-3 w-3 text-[var(--forest-green)]" />
+            <span>Private Personal Workspace · Owner Only</span>
+          </div>
 
           {/* Primary Crisp Google Login Button */}
           <button
@@ -136,40 +159,23 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
             </span>
           </button>
 
-          {/* Dev / Testing Accordion Switcher */}
-          <div className="pt-2 border-t border-[var(--border-default)]">
-            <button
-              onClick={() => setShowDevLogin(!showDevLogin)}
-              className="text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-heading)]"
-            >
-              {showDevLogin ? "Hide Dev Mode Login ▲" : "Developer / Testing Mode ▼"}
-            </button>
-
-            {showDevLogin && (
-              <div className="mt-3 space-y-2 text-left">
-                <p className="text-[10px] text-[var(--text-muted)] italic text-center">
-                  Select a test user to test multi-user database security:
-                </p>
-                {presetUsers.map((user) => (
-                  <button
-                    key={user.id}
-                    onClick={() => handleDevLogin(user.id, user.email, user.name)}
-                    className="paper-card-interactive w-full p-3 text-left flex items-center justify-between text-xs bg-[var(--surface-secondary)] border border-[var(--border-default)]"
-                  >
-                    <div>
-                      <div className="font-bold text-[var(--text-heading)]">{user.name}</div>
-                      <div className="text-[10px] text-[var(--text-muted)]">{user.email}</div>
-                    </div>
-                    <span className="text-xs font-bold text-[var(--crimson)]">Login →</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Localhost-only Owner Dev Sign In (blocked in production when Google OAuth is enabled) */}
+          {isLocalHost && (
+            <div className="pt-3 border-t border-[var(--border-default)]">
+              <button
+                type="button"
+                onClick={handleLocalDevLogin}
+                disabled={loadingDev}
+                className="w-full py-2 px-4 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-secondary)] border border-dashed border-[var(--border-default)] transition cursor-pointer"
+              >
+                {loadingDev ? "Signing in..." : "Local Dev Sign In (Owner Only)"}
+              </button>
+            </div>
+          )}
         </div>
 
         <p className="text-center text-[11px] font-medium text-[var(--text-muted)]">
-          Strict server-side user data security & ownership enforced.
+          Protected for personal use. Unauthorized accounts are blocked.
         </p>
       </div>
     </div>

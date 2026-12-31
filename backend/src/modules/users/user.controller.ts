@@ -2,8 +2,8 @@ import { Request, Response } from "express";
 import { SuccessResponse } from "../../core/ApiResponse";
 import { UserService } from "./user.service";
 import { AuthService } from "./auth.service";
-import { BadRequestError } from "../../core/ApiError";
-import { frontendUrl } from "../../config";
+import { BadRequestError, ForbiddenError } from "../../core/ApiError";
+import { frontendUrl, googleClientId } from "../../config";
 
 export class UserController {
   public static async getMe(req: Request, res: Response): Promise<Response> {
@@ -19,12 +19,21 @@ export class UserController {
   public static async handleGoogleCallback(req: Request, res: Response): Promise<void> {
     const code = req.query.code as string;
     if (!code) {
-      throw new BadRequestError("Authorization code missing from Google OAuth callback");
+      res.redirect(`${frontendUrl}?authError=${encodeURIComponent("Authorization code missing from Google OAuth callback")}`);
+      return;
     }
 
-    const { user, token } = await AuthService.handleGoogleCallback(code);
-    const redirectTarget = `${frontendUrl}?token=${token}&userId=${user.id}`;
-    res.redirect(redirectTarget);
+    try {
+      const { user, token } = await AuthService.handleGoogleCallback(code);
+      const redirectTarget = `${frontendUrl}?token=${token}&userId=${user.id}`;
+      res.redirect(redirectTarget);
+    } catch (err: any) {
+      if (err instanceof ForbiddenError) {
+        res.redirect(`${frontendUrl}?authError=${encodeURIComponent(err.message)}`);
+        return;
+      }
+      throw err;
+    }
   }
 
   public static async verifyGoogleIdToken(req: Request, res: Response): Promise<Response> {
@@ -43,7 +52,17 @@ export class UserController {
       throw new BadRequestError("id, email, and name are required for dev user setup");
     }
 
-    const user = await UserService.createOrUpdateDevUser({ id, email, name, avatarUrl });
+    if (process.env.NODE_ENV === "production" && googleClientId) {
+      throw new ForbiddenError("Dev login is disabled in production. Please sign in with Google.");
+    }
+
+    const normalizedEmail = AuthService.assertAllowedOwnerEmail(email);
+    const user = await UserService.createOrUpdateDevUser({
+      id,
+      email: normalizedEmail,
+      name,
+      avatarUrl,
+    });
     const token = AuthService.generateJwtToken(user);
     return new SuccessResponse("Dev user created/updated successfully", { user, token }).send(res);
   }

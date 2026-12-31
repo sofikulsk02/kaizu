@@ -1,8 +1,8 @@
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../database/prisma";
-import { googleClientId, googleClientSecret, googleCallbackUrl, jwtSecret } from "../../config";
-import { AuthFailureError, BadRequestError } from "../../core/ApiError";
+import { googleClientId, googleClientSecret, googleCallbackUrl, jwtSecret, allowedOwnerEmail } from "../../config";
+import { AuthFailureError, BadRequestError, ForbiddenError } from "../../core/ApiError";
 import { User } from "../../generated/prisma/client";
 import { CacheService } from "../../core/cache.service";
 
@@ -12,7 +12,21 @@ const oauth2Client = new OAuth2Client(
   googleCallbackUrl
 );
 
+export const PERSONAL_ACCESS_DENIED_MESSAGE =
+  "This app is for personal use only. You cannot access this application.";
+
 export class AuthService {
+  /**
+   * Ensures only the authorized owner email can access the application.
+   */
+  public static assertAllowedOwnerEmail(email: string): string {
+    const normalized = (email || "").trim().toLowerCase();
+    if (!normalized || normalized !== allowedOwnerEmail) {
+      throw new ForbiddenError(PERSONAL_ACCESS_DENIED_MESSAGE);
+    }
+    return normalized;
+  }
+
   /**
    * Generates Google OAuth 2.0 Authorization URL
    */
@@ -78,12 +92,12 @@ export class AuthService {
       throw new AuthFailureError("Invalid profile data received from Google");
     }
 
-    const email = payload.email;
-    const name = payload.name || payload.email.split("@")[0];
+    const email = this.assertAllowedOwnerEmail(payload.email);
+    const name = payload.name || email.split("@")[0];
     const avatarUrl = payload.picture || null;
 
-    let user = await prisma.user.findUnique({
-      where: { email },
+    let user = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: "insensitive" } },
     });
 
     if (!user) {
@@ -125,12 +139,12 @@ export class AuthService {
       throw new AuthFailureError("Invalid Google ID Token");
     }
 
-    const email = payload.email;
-    const name = payload.name || payload.email.split("@")[0];
+    const email = this.assertAllowedOwnerEmail(payload.email);
+    const name = payload.name || email.split("@")[0];
     const avatarUrl = payload.picture || null;
 
-    let user = await prisma.user.findUnique({
-      where: { email },
+    let user = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: "insensitive" } },
     });
 
     if (!user) {

@@ -26,6 +26,8 @@ import { ProjectDetailView } from "../components/ProjectDetailView";
 import { ActivityView } from "../components/ActivityView";
 import { SettingsView } from "../components/SettingsView";
 import { ThoughtsView } from "../components/ThoughtsView";
+import { DailyTasksView } from "../components/DailyTasksView";
+import { SecurityView } from "../components/SecurityView";
 import { CreateSubjectModal } from "../components/CreateSubjectModal";
 import { CreateGoalModal } from "../components/CreateGoalModal";
 import { QuickCaptureModal } from "../components/QuickCaptureModal";
@@ -33,7 +35,7 @@ import { LoginScreen } from "../components/LoginScreen";
 // import { MichiAssistant } from "../components/assistant";
 import { KaizuLoader } from "../components/KaizuLoader";
 
-const VALID_TABS = ["dashboard", "subjects", "goals", "projects", "thoughts", "activity", "settings"];
+const VALID_TABS = ["dashboard", "daily-tasks", "subjects", "goals", "projects", "thoughts", "security", "activity", "settings"];
 
 function buildUrl(
   tab: string,
@@ -152,6 +154,7 @@ export default function Page() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [loadingSubjectId, setLoadingSubjectId] = useState<string | null>(null);
   const [loadingGoalId, setLoadingGoalId] = useState<string | null>(null);
   const [loadingProjectId, setLoadingProjectId] = useState<string | null>(null);
@@ -348,7 +351,13 @@ export default function Page() {
       }
     } catch (err: any) {
       console.error("Authentication required or failed:", err);
-      if (err.message?.includes("Authentication required") || err.message?.includes("Invalid or expired")) {
+      const msg = err.message || "";
+      if (
+        msg.includes("Authentication required") ||
+        msg.includes("Invalid or expired") ||
+        msg.includes("personal use") ||
+        msg.includes("Session user not found")
+      ) {
         clearAuth();
         try {
           localStorage.removeItem("kaizu_cached_user");
@@ -356,6 +365,9 @@ export default function Page() {
           localStorage.removeItem("kaizu_cached_goals");
         } catch (e) {}
         setActiveUser(null);
+        if (msg.includes("personal use")) {
+          setAuthError(msg);
+        }
       } else {
         setError(err.message || "Failed to sync with cloud server. Server may be spinning up.");
       }
@@ -373,15 +385,34 @@ export default function Page() {
       setIsSidebarOpen(true);
     }
 
-    // Process OAuth callback tokens from URL if returned from Google Login
+    // Process OAuth callback tokens or auth errors from URL if returned from Google Login
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const token = params.get("token");
       const userId = params.get("userId");
+      const urlAuthError = params.get("authError");
+
+      if (urlAuthError) {
+        clearAuth();
+        try {
+          localStorage.removeItem("kaizu_cached_user");
+          localStorage.removeItem("kaizu_cached_subjects");
+          localStorage.removeItem("kaizu_cached_goals");
+        } catch (e) {}
+        setAuthError(urlAuthError);
+        params.delete("authError");
+        const remainingQuery = params.toString();
+        const cleanUrl = remainingQuery ? `${window.location.pathname}?${remainingQuery}` : window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+        setLoading(false);
+        setActiveUser(null);
+        return;
+      }
 
       if (token && userId) {
         setJwtToken(token);
         setActiveUserId(userId);
+        setAuthError(null);
         params.delete("token");
         params.delete("userId");
         const remainingQuery = params.toString();
@@ -751,7 +782,7 @@ export default function Page() {
 
   // Mandatory Authentication Gate: Unauthenticated users MUST see LoginScreen
   if (!activeUser) {
-    return <LoginScreen onLoginSuccess={fetchData} />;
+    return <LoginScreen onLoginSuccess={fetchData} initialError={authError} />;
   }
 
   return (
@@ -805,6 +836,10 @@ export default function Page() {
               loadingSubjectId={loadingSubjectId}
               loadingGoalId={loadingGoalId}
             />
+          )}
+
+          {activeTab === "daily-tasks" && (
+            <DailyTasksView />
           )}
 
           {activeTab === "subjects" && (
@@ -864,6 +899,10 @@ export default function Page() {
 
           {activeTab === "thoughts" && (
             <ThoughtsView />
+          )}
+
+          {activeTab === "security" && (
+            <SecurityView />
           )}
 
           {activeTab === "activity" && (

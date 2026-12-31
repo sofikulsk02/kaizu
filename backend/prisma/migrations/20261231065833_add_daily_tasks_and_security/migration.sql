@@ -1,0 +1,474 @@
+-- CreateEnum
+CREATE TYPE "MilestoneStatus" AS ENUM ('UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'PAUSED');
+
+-- CreateEnum
+CREATE TYPE "TaskStatus" AS ENUM ('TODO', 'IN_PROGRESS', 'COMPLETED');
+
+-- CreateEnum
+CREATE TYPE "TaskPriority" AS ENUM ('LOW', 'MEDIUM', 'HIGH');
+
+-- CreateEnum
+CREATE TYPE "TopicStatus" AS ENUM ('NOT_STARTED', 'LEARNING', 'STUDIED', 'NEEDS_REVISION', 'UNDERSTOOD');
+
+-- CreateEnum
+CREATE TYPE "ProjectStatus" AS ENUM ('ACTIVE', 'IN_PROGRESS', 'COMPLETED', 'PAUSED', 'STOPPED');
+
+-- CreateEnum
+CREATE TYPE "AssistantMessageRole" AS ENUM ('USER', 'ASSISTANT', 'SYSTEM');
+
+-- AlterTable
+ALTER TABLE "Goal" ADD COLUMN     "category" VARCHAR(100),
+ADD COLUMN     "sortOrder" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "subjectId" UUID,
+ADD COLUMN     "successDefinition" TEXT;
+
+-- AlterTable
+ALTER TABLE "Subject" ADD COLUMN     "sortOrder" INTEGER NOT NULL DEFAULT 0;
+
+-- AlterTable
+ALTER TABLE "Topic" ADD COLUMN     "confidence" INTEGER,
+ADD COLUMN     "lastStudiedAt" TIMESTAMP(3),
+ADD COLUMN     "nextStep" TEXT,
+ADD COLUMN     "notes" TEXT,
+ADD COLUMN     "resources" TEXT,
+ADD COLUMN     "revisionDate" TIMESTAMP(3),
+ADD COLUMN     "status" "TopicStatus" NOT NULL DEFAULT 'NOT_STARTED';
+
+-- CreateTable
+CREATE TABLE "Milestone" (
+    "id" UUID NOT NULL,
+    "goalId" UUID NOT NULL,
+    "title" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "targetDate" TIMESTAMP(3),
+    "status" "MilestoneStatus" NOT NULL DEFAULT 'UPCOMING',
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "Milestone_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "GoalTask" (
+    "id" UUID NOT NULL,
+    "goalId" UUID NOT NULL,
+    "milestoneId" UUID,
+    "title" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "status" "TaskStatus" NOT NULL DEFAULT 'TODO',
+    "priority" "TaskPriority" NOT NULL DEFAULT 'MEDIUM',
+    "dueDate" TIMESTAMP(3),
+    "estimateMinutes" INTEGER,
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "completedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "GoalTask_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "DailyAction" (
+    "id" UUID NOT NULL,
+    "goalId" UUID NOT NULL,
+    "taskId" UUID,
+    "milestoneId" UUID,
+    "summary" TEXT NOT NULL,
+    "occurredAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "durationMinutes" INTEGER,
+    "outcome" TEXT,
+    "blocker" TEXT,
+    "nextStep" TEXT,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "DailyAction_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Reflection" (
+    "id" UUID NOT NULL,
+    "goalId" UUID NOT NULL,
+    "dailyActionId" UUID,
+    "wentWell" TEXT,
+    "difficulty" TEXT,
+    "learning" TEXT,
+    "nextChange" TEXT,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "Reflection_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "WeeklyReview" (
+    "id" UUID NOT NULL,
+    "goalId" UUID NOT NULL,
+    "periodStart" TIMESTAMP(6) NOT NULL,
+    "periodEnd" TIMESTAMP(6) NOT NULL,
+    "summary" TEXT NOT NULL,
+    "blockers" TEXT,
+    "nextFocus" TEXT,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "WeeklyReview_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "StudySession" (
+    "id" UUID NOT NULL,
+    "subjectId" UUID NOT NULL,
+    "chapterId" UUID,
+    "topicId" UUID,
+    "summary" TEXT NOT NULL,
+    "durationMinutes" INTEGER NOT NULL,
+    "occurredAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "confidence" INTEGER,
+    "outcome" TEXT,
+    "nextStep" TEXT,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "StudySession_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Project" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "goalId" UUID,
+    "subjectId" UUID,
+    "name" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "category" VARCHAR(100),
+    "status" "ProjectStatus" NOT NULL DEFAULT 'IN_PROGRESS',
+    "targetDate" TIMESTAMP(3),
+    "nextAction" TEXT,
+    "completedAt" TIMESTAMP(3),
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "Project_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProjectMilestone" (
+    "id" UUID NOT NULL,
+    "projectId" UUID NOT NULL,
+    "title" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "targetDate" TIMESTAMP(3),
+    "status" "MilestoneStatus" NOT NULL DEFAULT 'UPCOMING',
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "ProjectMilestone_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProjectTask" (
+    "id" UUID NOT NULL,
+    "projectId" UUID NOT NULL,
+    "milestoneId" UUID,
+    "title" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "status" "TaskStatus" NOT NULL DEFAULT 'TODO',
+    "priority" "TaskPriority" NOT NULL DEFAULT 'MEDIUM',
+    "dueDate" TIMESTAMP(3),
+    "estimateMinutes" INTEGER,
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "completedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "ProjectTask_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProjectWorkSession" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "projectId" UUID NOT NULL,
+    "milestoneId" UUID,
+    "taskId" UUID,
+    "summary" TEXT NOT NULL,
+    "occurredAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "durationMinutes" INTEGER NOT NULL,
+    "outcome" TEXT,
+    "blocker" TEXT,
+    "nextStep" TEXT,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "ProjectWorkSession_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProjectNote" (
+    "id" UUID NOT NULL,
+    "projectId" UUID NOT NULL,
+    "title" VARCHAR(255) NOT NULL,
+    "category" VARCHAR(50),
+    "content" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "ProjectNote_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AssistantConversation" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "title" VARCHAR(255) NOT NULL DEFAULT 'New Conversation',
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "AssistantConversation_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AssistantMessage" (
+    "id" UUID NOT NULL,
+    "conversationId" UUID NOT NULL,
+    "role" "AssistantMessageRole" NOT NULL DEFAULT 'USER',
+    "content" TEXT NOT NULL,
+    "tokenEstimate" INTEGER,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "AssistantMessage_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Thought" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "title" VARCHAR(255),
+    "content" TEXT NOT NULL,
+    "isPinned" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "Thought_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "DailyTask" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "title" VARCHAR(500) NOT NULL,
+    "notes" TEXT,
+    "taskDate" VARCHAR(10) NOT NULL,
+    "isCompleted" BOOLEAN NOT NULL DEFAULT false,
+    "completedAt" TIMESTAMP(6),
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "DailyTask_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "SecurityCredential" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "title" VARCHAR(255) NOT NULL,
+    "category" VARCHAR(100) NOT NULL DEFAULT 'General',
+    "account" TEXT,
+    "password" TEXT,
+    "url" TEXT,
+    "fields" TEXT,
+    "notes" TEXT,
+    "isPinned" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL,
+
+    CONSTRAINT "SecurityCredential_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "Milestone_goalId_idx" ON "Milestone"("goalId");
+
+-- CreateIndex
+CREATE INDEX "GoalTask_goalId_idx" ON "GoalTask"("goalId");
+
+-- CreateIndex
+CREATE INDEX "GoalTask_milestoneId_idx" ON "GoalTask"("milestoneId");
+
+-- CreateIndex
+CREATE INDEX "DailyAction_goalId_idx" ON "DailyAction"("goalId");
+
+-- CreateIndex
+CREATE INDEX "DailyAction_taskId_idx" ON "DailyAction"("taskId");
+
+-- CreateIndex
+CREATE INDEX "DailyAction_milestoneId_idx" ON "DailyAction"("milestoneId");
+
+-- CreateIndex
+CREATE INDEX "Reflection_goalId_idx" ON "Reflection"("goalId");
+
+-- CreateIndex
+CREATE INDEX "Reflection_dailyActionId_idx" ON "Reflection"("dailyActionId");
+
+-- CreateIndex
+CREATE INDEX "WeeklyReview_goalId_idx" ON "WeeklyReview"("goalId");
+
+-- CreateIndex
+CREATE INDEX "StudySession_subjectId_idx" ON "StudySession"("subjectId");
+
+-- CreateIndex
+CREATE INDEX "StudySession_topicId_idx" ON "StudySession"("topicId");
+
+-- CreateIndex
+CREATE INDEX "Project_userId_idx" ON "Project"("userId");
+
+-- CreateIndex
+CREATE INDEX "Project_goalId_idx" ON "Project"("goalId");
+
+-- CreateIndex
+CREATE INDEX "Project_subjectId_idx" ON "Project"("subjectId");
+
+-- CreateIndex
+CREATE INDEX "ProjectMilestone_projectId_idx" ON "ProjectMilestone"("projectId");
+
+-- CreateIndex
+CREATE INDEX "ProjectTask_projectId_idx" ON "ProjectTask"("projectId");
+
+-- CreateIndex
+CREATE INDEX "ProjectTask_milestoneId_idx" ON "ProjectTask"("milestoneId");
+
+-- CreateIndex
+CREATE INDEX "ProjectWorkSession_userId_idx" ON "ProjectWorkSession"("userId");
+
+-- CreateIndex
+CREATE INDEX "ProjectWorkSession_projectId_idx" ON "ProjectWorkSession"("projectId");
+
+-- CreateIndex
+CREATE INDEX "ProjectWorkSession_milestoneId_idx" ON "ProjectWorkSession"("milestoneId");
+
+-- CreateIndex
+CREATE INDEX "ProjectWorkSession_taskId_idx" ON "ProjectWorkSession"("taskId");
+
+-- CreateIndex
+CREATE INDEX "ProjectNote_projectId_idx" ON "ProjectNote"("projectId");
+
+-- CreateIndex
+CREATE INDEX "AssistantConversation_userId_idx" ON "AssistantConversation"("userId");
+
+-- CreateIndex
+CREATE INDEX "AssistantConversation_userId_updatedAt_idx" ON "AssistantConversation"("userId", "updatedAt");
+
+-- CreateIndex
+CREATE INDEX "AssistantMessage_conversationId_idx" ON "AssistantMessage"("conversationId");
+
+-- CreateIndex
+CREATE INDEX "AssistantMessage_conversationId_createdAt_idx" ON "AssistantMessage"("conversationId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "Thought_userId_idx" ON "Thought"("userId");
+
+-- CreateIndex
+CREATE INDEX "Thought_userId_isPinned_updatedAt_idx" ON "Thought"("userId", "isPinned", "updatedAt");
+
+-- CreateIndex
+CREATE INDEX "DailyTask_userId_taskDate_sortOrder_idx" ON "DailyTask"("userId", "taskDate", "sortOrder");
+
+-- CreateIndex
+CREATE INDEX "DailyTask_userId_isCompleted_idx" ON "DailyTask"("userId", "isCompleted");
+
+-- CreateIndex
+CREATE INDEX "SecurityCredential_userId_idx" ON "SecurityCredential"("userId");
+
+-- CreateIndex
+CREATE INDEX "SecurityCredential_userId_isPinned_updatedAt_idx" ON "SecurityCredential"("userId", "isPinned", "updatedAt");
+
+-- CreateIndex
+CREATE INDEX "Goal_subjectId_idx" ON "Goal"("subjectId");
+
+-- AddForeignKey
+ALTER TABLE "Goal" ADD CONSTRAINT "Goal_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Milestone" ADD CONSTRAINT "Milestone_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "GoalTask" ADD CONSTRAINT "GoalTask_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "GoalTask" ADD CONSTRAINT "GoalTask_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "Milestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "GoalTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "Milestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Reflection" ADD CONSTRAINT "Reflection_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Reflection" ADD CONSTRAINT "Reflection_dailyActionId_fkey" FOREIGN KEY ("dailyActionId") REFERENCES "DailyAction"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "WeeklyReview" ADD CONSTRAINT "WeeklyReview_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "StudySession" ADD CONSTRAINT "StudySession_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "StudySession" ADD CONSTRAINT "StudySession_topicId_fkey" FOREIGN KEY ("topicId") REFERENCES "Topic"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Project" ADD CONSTRAINT "Project_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Project" ADD CONSTRAINT "Project_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Project" ADD CONSTRAINT "Project_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectMilestone" ADD CONSTRAINT "ProjectMilestone_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "ProjectMilestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "ProjectMilestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "ProjectTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProjectNote" ADD CONSTRAINT "ProjectNote_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AssistantConversation" ADD CONSTRAINT "AssistantConversation_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AssistantMessage" ADD CONSTRAINT "AssistantMessage_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "AssistantConversation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Thought" ADD CONSTRAINT "Thought_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "DailyTask" ADD CONSTRAINT "DailyTask_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "SecurityCredential" ADD CONSTRAINT "SecurityCredential_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -12,6 +12,6 @@ router.post("/google/verify", asyncHandler(UserController.verifyGoogleIdToken));
 
 // Authenticated user routes
 router.get("/me", authMiddleware, asyncHandler(UserController.getMe));
-router.post("/dev-user", authMiddleware, asyncHandler(UserController.createDevUser));
+router.post("/dev-user", asyncHandler(UserController.createDevUser));
 
 export default router;

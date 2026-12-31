@@ -63,6 +63,8 @@ model User {
   workSessions           ProjectWorkSession[]
   assistantConversations AssistantConversation[]
   thoughts               Thought[]
+  dailyTasks             DailyTask[]
+  securityCredentials    SecurityCredential[]
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
@@ -471,6 +473,54 @@ model Thought {
   isPinned  Boolean  @default(false)
 
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([userId])
+  @@index([userId, isPinned, updatedAt])
+}
+
+// ==========================================
+// Daily Tasks: Date-scoped draggable todo list
+// ==========================================
+
+model DailyTask {
+  id          String    @id @default(uuid()) @db.Uuid()
+  userId      String    @db.Uuid()
+  title       String    @db.VarChar(500)
+  notes       String?   @db.Text
+  taskDate    String    @db.VarChar(10)
+  isCompleted Boolean   @default(false)
+  completedAt DateTime? @db.Timestamp(6)
+  sortOrder   Int       @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([userId, taskDate, sortOrder])
+  @@index([userId, isCompleted])
+}
+
+// ==========================================
+// Security Vault: Encrypted credential cards
+// ==========================================
+
+model SecurityCredential {
+  id       String  @id @default(uuid()) @db.Uuid()
+  userId   String  @db.Uuid()
+  title    String  @db.VarChar(255)
+  category String  @default("General") @db.VarChar(100)
+  account  String? @db.Text
+  password String? @db.Text
+  url      String? @db.Text
+  fields   String? @db.Text
+  notes    String? @db.Text
+  isPinned Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)

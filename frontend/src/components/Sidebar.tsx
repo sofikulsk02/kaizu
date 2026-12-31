@@ -9,6 +9,8 @@ import {
   Feather,
   Activity,
   Settings,
+  ListTodo,
+  ShieldCheck,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -26,10 +28,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navItems = [
     { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
+    { id: "daily-tasks", label: "Daily Tasks", Icon: ListTodo },
     { id: "subjects", label: "Subjects", Icon: BookOpen },
     { id: "goals", label: "Goals", Icon: Target },
     { id: "projects", label: "Projects", Icon: FolderKanban },
     { id: "thoughts", label: "Thoughts", Icon: Feather },
+    { id: "security", label: "Security", Icon: ShieldCheck },
     { id: "activity", label: "Activity", Icon: Activity },
     { id: "settings", label: "Settings", Icon: Settings },
   ];

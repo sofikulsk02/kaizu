@@ -1,0 +1,187 @@
+import { prisma } from "../../database/prisma";
+import { NotFoundError } from "../../core/ApiError";
+import { CryptoService } from "../../core/crypto.service";
+import {
+  CreateSecurityCredentialDto,
+  CredentialFieldItem,
+  UpdateSecurityCredentialDto,
+} from "./security.schema";
+
+export interface DecryptedSecurityCredential {
+  id: string;
+  userId: string;
+  title: string;
+  category: string;
+  account: string | null;
+  password: string | null;
+  url: string | null;
+  fields: CredentialFieldItem[];
+  notes: string | null;
+  isPinned: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+function parseDecryptedFields(encryptedFields: string | null): CredentialFieldItem[] {
+  const decrypted = CryptoService.decrypt(encryptedFields);
+  if (!decrypted) return [];
+  try {
+    const parsed = JSON.parse(decrypted);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function toDecryptedRecord(record: {
+  id: string;
+  userId: string;
+  title: string;
+  category: string;
+  account: string | null;
+  password: string | null;
+  url: string | null;
+  fields: string | null;
+  notes: string | null;
+  isPinned: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}): DecryptedSecurityCredential {
+  return {
+    id: record.id,
+    userId: record.userId,
+    title: record.title,
+    category: record.category,
+    account: CryptoService.decrypt(record.account),
+    password: CryptoService.decrypt(record.password),
+    url: CryptoService.decrypt(record.url),
+    fields: parseDecryptedFields(record.fields),
+    notes: CryptoService.decrypt(record.notes),
+    isPinned: record.isPinned,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
+}
+
+export class SecurityService {
+  /**
+   * Create a new encrypted credential card scoped to the authenticated owner.
+   */
+  public static async createCredential(
+    userId: string,
+    dto: CreateSecurityCredentialDto
+  ): Promise<DecryptedSecurityCredential> {
+    const serializedFields =
+      dto.fields && dto.fields.length > 0 ? JSON.stringify(dto.fields) : null;
+
+    const created = await prisma.securityCredential.create({
+      data: {
+        userId,
+        title: dto.title,
+        category: dto.category,
+        account: CryptoService.encrypt(dto.account),
+        password: CryptoService.encrypt(dto.password),
+        url: CryptoService.encrypt(dto.url),
+        fields: CryptoService.encrypt(serializedFields),
+        notes: CryptoService.encrypt(dto.notes),
+        isPinned: dto.isPinned ?? false,
+      },
+    });
+
+    return toDecryptedRecord(created);
+  }
+
+  /**
+   * List all credential cards for the owner, decrypting fields and optionally filtering by search/category.
+   */
+  public static async getCredentials(
+    userId: string,
+    search?: string,
+    category?: string
+  ): Promise<DecryptedSecurityCredential[]> {
+    const where: any = { userId };
+    if (category && category !== "ALL") {
+      where.category = category;
+    }
+
+    const records = await prisma.securityCredential.findMany({
+      where,
+      orderBy: [{ isPinned: "desc" }, { updatedAt: "desc" }],
+    });
+
+    const decrypted = records.map(toDecryptedRecord);
+    const trimmedSearch = search?.trim().toLowerCase();
+
+    if (!trimmedSearch) {
+      return decrypted;
+    }
+
+    return decrypted.filter((card) => {
+      const haystacks = [
+        card.title,
+        card.category,
+        card.account || "",
+        card.url || "",
+        card.notes || "",
+        ...card.fields.flatMap((f) => [f.label, f.isSecret ? "" : f.value]),
+      ];
+      return haystacks.some((h) => h.toLowerCase().includes(trimmedSearch));
+    });
+  }
+
+  /**
+   * Update an existing credential card with ownership verification.
+   */
+  public static async updateCredential(
+    userId: string,
+    id: string,
+    dto: UpdateSecurityCredentialDto
+  ): Promise<DecryptedSecurityCredential> {
+    const existing = await prisma.securityCredential.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Credential card not found");
+    }
+
+    const dataToUpdate: any = {};
+    if (dto.title !== undefined) dataToUpdate.title = dto.title;
+    if (dto.category !== undefined) dataToUpdate.category = dto.category;
+    if (dto.account !== undefined) dataToUpdate.account = CryptoService.encrypt(dto.account);
+    if (dto.password !== undefined) dataToUpdate.password = CryptoService.encrypt(dto.password);
+    if (dto.url !== undefined) dataToUpdate.url = CryptoService.encrypt(dto.url);
+    if (dto.fields !== undefined) {
+      const serialized = dto.fields.length > 0 ? JSON.stringify(dto.fields) : null;
+      dataToUpdate.fields = CryptoService.encrypt(serialized);
+    }
+    if (dto.notes !== undefined) dataToUpdate.notes = CryptoService.encrypt(dto.notes);
+    if (dto.isPinned !== undefined) dataToUpdate.isPinned = dto.isPinned;
+
+    const updated = await prisma.securityCredential.update({
+      where: { id },
+      data: dataToUpdate,
+    });
+
+    return toDecryptedRecord(updated);
+  }
+
+  /**
+   * Delete a credential card with ownership verification.
+   */
+  public static async deleteCredential(userId: string, id: string): Promise<boolean> {
+    const existing = await prisma.securityCredential.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Credential card not found");
+    }
+
+    await prisma.securityCredential.delete({
+      where: { id },
+    });
+
+    return true;
+  }
+}

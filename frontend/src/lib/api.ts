@@ -338,6 +338,68 @@ export interface UpdateThoughtDto {
   isPinned?: boolean;
 }
 
+export interface DailyTask {
+  id: string;
+  userId: string;
+  title: string;
+  notes: string | null;
+  taskDate: string;
+  isCompleted: boolean;
+  completedAt: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DailyTaskDateSummary {
+  taskDate: string;
+  totalCount: number;
+  completedCount: number;
+}
+
+export interface CredentialFieldItem {
+  label: string;
+  value: string;
+  isSecret?: boolean;
+}
+
+export interface SecurityCredential {
+  id: string;
+  userId: string;
+  title: string;
+  category: string;
+  account: string | null;
+  password: string | null;
+  url: string | null;
+  fields: CredentialFieldItem[];
+  notes: string | null;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSecurityCredentialDto {
+  title: string;
+  category: string;
+  account?: string | null;
+  password?: string | null;
+  url?: string | null;
+  fields?: CredentialFieldItem[];
+  notes?: string | null;
+  isPinned?: boolean;
+}
+
+export interface UpdateSecurityCredentialDto {
+  title?: string;
+  category?: string;
+  account?: string | null;
+  password?: string | null;
+  url?: string | null;
+  fields?: CredentialFieldItem[];
+  notes?: string | null;
+  isPinned?: boolean;
+}
+
 export function getActiveUserId(): string | null {
   if (typeof window !== "undefined") {
     return localStorage.getItem("kaizu_user_id");
@@ -688,6 +750,63 @@ export const Api = {
     }),
   deleteThought: (id: string) =>
     request<{ message: string }>(`/thoughts/${id}`, {
+      method: "DELETE",
+    }),
+
+  // ==========================================
+  // Daily Tasks: Date-scoped Draggable Todo
+  // ==========================================
+  getDailyTasks: (date?: string) => {
+    const q = date ? `?date=${encodeURIComponent(date)}` : "";
+    return request<DailyTask[]>(`/daily-tasks${q}`);
+  },
+  getDailyTaskDates: () =>
+    request<DailyTaskDateSummary[]>("/daily-tasks/dates"),
+  createDailyTask: (data: { title: string; taskDate?: string; notes?: string }) =>
+    request<DailyTask>("/daily-tasks", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateDailyTask: (
+    id: string,
+    data: { title?: string; notes?: string | null; taskDate?: string; isCompleted?: boolean }
+  ) =>
+    request<DailyTask>(`/daily-tasks/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  reorderDailyTasks: (taskDate: string, orderedIds: string[]) =>
+    request<{ success: boolean }>("/daily-tasks/reorder", {
+      method: "PUT",
+      body: JSON.stringify({ taskDate, orderedIds }),
+    }),
+  deleteDailyTask: (id: string) =>
+    request<{ message: string }>(`/daily-tasks/${id}`, {
+      method: "DELETE",
+    }),
+
+  // ==========================================
+  // Security Vault: Encrypted Credential Cards
+  // ==========================================
+  getSecurityCredentials: (search?: string, category?: string) => {
+    const params = new URLSearchParams();
+    if (search && search.trim()) params.set("search", search.trim());
+    if (category && category !== "ALL") params.set("category", category);
+    const qs = params.toString();
+    return request<SecurityCredential[]>(`/security${qs ? `?${qs}` : ""}`);
+  },
+  createSecurityCredential: (data: CreateSecurityCredentialDto) =>
+    request<SecurityCredential>("/security", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateSecurityCredential: (id: string, data: UpdateSecurityCredentialDto) =>
+    request<SecurityCredential>(`/security/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  deleteSecurityCredential: (id: string) =>
+    request<{ message: string }>(`/security/${id}`, {
       method: "DELETE",
     }),
 

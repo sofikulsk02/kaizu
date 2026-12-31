@@ -15,6 +15,12 @@ export const googleCallbackUrl =
 export const jwtSecret = process.env.JWT_SECRET || "kaizu_super_secret_jwt_key_change_me";
 export const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 
+// Single-User Personal Access Control & Vault Encryption
+export const allowedOwnerEmail = (process.env.ALLOWED_USER_EMAIL || "rajibsk563@gmail.com")
+  .trim()
+  .toLowerCase();
+export const vaultEncryptionKey = process.env.VAULT_ENCRYPTION_KEY || jwtSecret;
+
 // Michi AI Assistant Config
 export const geminiApiKey = process.env.GEMINI_API_KEY || "";
 export const michiMaxInputChars = parseInt(process.env.MICHI_MAX_INPUT_CHARS || "2000", 10);
