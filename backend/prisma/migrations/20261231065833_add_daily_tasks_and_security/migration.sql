@@ -1,41 +1,65 @@
 -- CreateEnum
-CREATE TYPE "MilestoneStatus" AS ENUM ('UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'PAUSED');
+DO $$ BEGIN
+    CREATE TYPE "MilestoneStatus" AS ENUM ('UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'PAUSED');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- CreateEnum
-CREATE TYPE "TaskStatus" AS ENUM ('TODO', 'IN_PROGRESS', 'COMPLETED');
+DO $$ BEGIN
+    CREATE TYPE "TaskStatus" AS ENUM ('TODO', 'IN_PROGRESS', 'COMPLETED');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- CreateEnum
-CREATE TYPE "TaskPriority" AS ENUM ('LOW', 'MEDIUM', 'HIGH');
+DO $$ BEGIN
+    CREATE TYPE "TaskPriority" AS ENUM ('LOW', 'MEDIUM', 'HIGH');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- CreateEnum
-CREATE TYPE "TopicStatus" AS ENUM ('NOT_STARTED', 'LEARNING', 'STUDIED', 'NEEDS_REVISION', 'UNDERSTOOD');
+DO $$ BEGIN
+    CREATE TYPE "TopicStatus" AS ENUM ('NOT_STARTED', 'LEARNING', 'STUDIED', 'NEEDS_REVISION', 'UNDERSTOOD');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- CreateEnum
-CREATE TYPE "ProjectStatus" AS ENUM ('ACTIVE', 'IN_PROGRESS', 'COMPLETED', 'PAUSED', 'STOPPED');
+DO $$ BEGIN
+    CREATE TYPE "ProjectStatus" AS ENUM ('ACTIVE', 'IN_PROGRESS', 'COMPLETED', 'PAUSED', 'STOPPED');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- CreateEnum
-CREATE TYPE "AssistantMessageRole" AS ENUM ('USER', 'ASSISTANT', 'SYSTEM');
+DO $$ BEGIN
+    CREATE TYPE "AssistantMessageRole" AS ENUM ('USER', 'ASSISTANT', 'SYSTEM');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AlterTable
-ALTER TABLE "Goal" ADD COLUMN     "category" VARCHAR(100),
-ADD COLUMN     "sortOrder" INTEGER NOT NULL DEFAULT 0,
-ADD COLUMN     "subjectId" UUID,
-ADD COLUMN     "successDefinition" TEXT;
+ALTER TABLE "Goal" ADD COLUMN IF NOT EXISTS "category" VARCHAR(100),
+ADD COLUMN IF NOT EXISTS "sortOrder" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS "subjectId" UUID,
+ADD COLUMN IF NOT EXISTS "successDefinition" TEXT;
 
 -- AlterTable
-ALTER TABLE "Subject" ADD COLUMN     "sortOrder" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Subject" ADD COLUMN IF NOT EXISTS "sortOrder" INTEGER NOT NULL DEFAULT 0;
 
 -- AlterTable
-ALTER TABLE "Topic" ADD COLUMN     "confidence" INTEGER,
-ADD COLUMN     "lastStudiedAt" TIMESTAMP(3),
-ADD COLUMN     "nextStep" TEXT,
-ADD COLUMN     "notes" TEXT,
-ADD COLUMN     "resources" TEXT,
-ADD COLUMN     "revisionDate" TIMESTAMP(3),
-ADD COLUMN     "status" "TopicStatus" NOT NULL DEFAULT 'NOT_STARTED';
+ALTER TABLE "Topic" ADD COLUMN IF NOT EXISTS "confidence" INTEGER,
+ADD COLUMN IF NOT EXISTS "lastStudiedAt" TIMESTAMP(3),
+ADD COLUMN IF NOT EXISTS "nextStep" TEXT,
+ADD COLUMN IF NOT EXISTS "notes" TEXT,
+ADD COLUMN IF NOT EXISTS "resources" TEXT,
+ADD COLUMN IF NOT EXISTS "revisionDate" TIMESTAMP(3),
+ADD COLUMN IF NOT EXISTS "status" "TopicStatus" NOT NULL DEFAULT 'NOT_STARTED';
 
 -- CreateTable
-CREATE TABLE "Milestone" (
+CREATE TABLE IF NOT EXISTS "Milestone" (
     "id" UUID NOT NULL,
     "goalId" UUID NOT NULL,
     "title" VARCHAR(255) NOT NULL,
@@ -50,7 +74,7 @@ CREATE TABLE "Milestone" (
 );
 
 -- CreateTable
-CREATE TABLE "GoalTask" (
+CREATE TABLE IF NOT EXISTS "GoalTask" (
     "id" UUID NOT NULL,
     "goalId" UUID NOT NULL,
     "milestoneId" UUID,
@@ -69,7 +93,7 @@ CREATE TABLE "GoalTask" (
 );
 
 -- CreateTable
-CREATE TABLE "DailyAction" (
+CREATE TABLE IF NOT EXISTS "DailyAction" (
     "id" UUID NOT NULL,
     "goalId" UUID NOT NULL,
     "taskId" UUID,
@@ -87,7 +111,7 @@ CREATE TABLE "DailyAction" (
 );
 
 -- CreateTable
-CREATE TABLE "Reflection" (
+CREATE TABLE IF NOT EXISTS "Reflection" (
     "id" UUID NOT NULL,
     "goalId" UUID NOT NULL,
     "dailyActionId" UUID,
@@ -102,7 +126,7 @@ CREATE TABLE "Reflection" (
 );
 
 -- CreateTable
-CREATE TABLE "WeeklyReview" (
+CREATE TABLE IF NOT EXISTS "WeeklyReview" (
     "id" UUID NOT NULL,
     "goalId" UUID NOT NULL,
     "periodStart" TIMESTAMP(6) NOT NULL,
@@ -117,7 +141,7 @@ CREATE TABLE "WeeklyReview" (
 );
 
 -- CreateTable
-CREATE TABLE "StudySession" (
+CREATE TABLE IF NOT EXISTS "StudySession" (
     "id" UUID NOT NULL,
     "subjectId" UUID NOT NULL,
     "chapterId" UUID,
@@ -135,7 +159,7 @@ CREATE TABLE "StudySession" (
 );
 
 -- CreateTable
-CREATE TABLE "Project" (
+CREATE TABLE IF NOT EXISTS "Project" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "goalId" UUID,
@@ -155,7 +179,7 @@ CREATE TABLE "Project" (
 );
 
 -- CreateTable
-CREATE TABLE "ProjectMilestone" (
+CREATE TABLE IF NOT EXISTS "ProjectMilestone" (
     "id" UUID NOT NULL,
     "projectId" UUID NOT NULL,
     "title" VARCHAR(255) NOT NULL,
@@ -170,7 +194,7 @@ CREATE TABLE "ProjectMilestone" (
 );
 
 -- CreateTable
-CREATE TABLE "ProjectTask" (
+CREATE TABLE IF NOT EXISTS "ProjectTask" (
     "id" UUID NOT NULL,
     "projectId" UUID NOT NULL,
     "milestoneId" UUID,
@@ -189,7 +213,7 @@ CREATE TABLE "ProjectTask" (
 );
 
 -- CreateTable
-CREATE TABLE "ProjectWorkSession" (
+CREATE TABLE IF NOT EXISTS "ProjectWorkSession" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "projectId" UUID NOT NULL,
@@ -208,7 +232,7 @@ CREATE TABLE "ProjectWorkSession" (
 );
 
 -- CreateTable
-CREATE TABLE "ProjectNote" (
+CREATE TABLE IF NOT EXISTS "ProjectNote" (
     "id" UUID NOT NULL,
     "projectId" UUID NOT NULL,
     "title" VARCHAR(255) NOT NULL,
@@ -221,7 +245,7 @@ CREATE TABLE "ProjectNote" (
 );
 
 -- CreateTable
-CREATE TABLE "AssistantConversation" (
+CREATE TABLE IF NOT EXISTS "AssistantConversation" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "title" VARCHAR(255) NOT NULL DEFAULT 'New Conversation',
@@ -232,7 +256,7 @@ CREATE TABLE "AssistantConversation" (
 );
 
 -- CreateTable
-CREATE TABLE "AssistantMessage" (
+CREATE TABLE IF NOT EXISTS "AssistantMessage" (
     "id" UUID NOT NULL,
     "conversationId" UUID NOT NULL,
     "role" "AssistantMessageRole" NOT NULL DEFAULT 'USER',
@@ -244,7 +268,7 @@ CREATE TABLE "AssistantMessage" (
 );
 
 -- CreateTable
-CREATE TABLE "Thought" (
+CREATE TABLE IF NOT EXISTS "Thought" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "title" VARCHAR(255),
@@ -257,7 +281,7 @@ CREATE TABLE "Thought" (
 );
 
 -- CreateTable
-CREATE TABLE "DailyTask" (
+CREATE TABLE IF NOT EXISTS "DailyTask" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "title" VARCHAR(500) NOT NULL,
@@ -273,7 +297,7 @@ CREATE TABLE "DailyTask" (
 );
 
 -- CreateTable
-CREATE TABLE "SecurityCredential" (
+CREATE TABLE IF NOT EXISTS "SecurityCredential" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "title" VARCHAR(255) NOT NULL,
@@ -291,184 +315,296 @@ CREATE TABLE "SecurityCredential" (
 );
 
 -- CreateIndex
-CREATE INDEX "Milestone_goalId_idx" ON "Milestone"("goalId");
+CREATE INDEX IF NOT EXISTS "Milestone_goalId_idx" ON "Milestone"("goalId");
 
 -- CreateIndex
-CREATE INDEX "GoalTask_goalId_idx" ON "GoalTask"("goalId");
+CREATE INDEX IF NOT EXISTS "GoalTask_goalId_idx" ON "GoalTask"("goalId");
 
 -- CreateIndex
-CREATE INDEX "GoalTask_milestoneId_idx" ON "GoalTask"("milestoneId");
+CREATE INDEX IF NOT EXISTS "GoalTask_milestoneId_idx" ON "GoalTask"("milestoneId");
 
 -- CreateIndex
-CREATE INDEX "DailyAction_goalId_idx" ON "DailyAction"("goalId");
+CREATE INDEX IF NOT EXISTS "DailyAction_goalId_idx" ON "DailyAction"("goalId");
 
 -- CreateIndex
-CREATE INDEX "DailyAction_taskId_idx" ON "DailyAction"("taskId");
+CREATE INDEX IF NOT EXISTS "DailyAction_taskId_idx" ON "DailyAction"("taskId");
 
 -- CreateIndex
-CREATE INDEX "DailyAction_milestoneId_idx" ON "DailyAction"("milestoneId");
+CREATE INDEX IF NOT EXISTS "DailyAction_milestoneId_idx" ON "DailyAction"("milestoneId");
 
 -- CreateIndex
-CREATE INDEX "Reflection_goalId_idx" ON "Reflection"("goalId");
+CREATE INDEX IF NOT EXISTS "Reflection_goalId_idx" ON "Reflection"("goalId");
 
 -- CreateIndex
-CREATE INDEX "Reflection_dailyActionId_idx" ON "Reflection"("dailyActionId");
+CREATE INDEX IF NOT EXISTS "Reflection_dailyActionId_idx" ON "Reflection"("dailyActionId");
 
 -- CreateIndex
-CREATE INDEX "WeeklyReview_goalId_idx" ON "WeeklyReview"("goalId");
+CREATE INDEX IF NOT EXISTS "WeeklyReview_goalId_idx" ON "WeeklyReview"("goalId");
 
 -- CreateIndex
-CREATE INDEX "StudySession_subjectId_idx" ON "StudySession"("subjectId");
+CREATE INDEX IF NOT EXISTS "StudySession_subjectId_idx" ON "StudySession"("subjectId");
 
 -- CreateIndex
-CREATE INDEX "StudySession_topicId_idx" ON "StudySession"("topicId");
+CREATE INDEX IF NOT EXISTS "StudySession_topicId_idx" ON "StudySession"("topicId");
 
 -- CreateIndex
-CREATE INDEX "Project_userId_idx" ON "Project"("userId");
+CREATE INDEX IF NOT EXISTS "Project_userId_idx" ON "Project"("userId");
 
 -- CreateIndex
-CREATE INDEX "Project_goalId_idx" ON "Project"("goalId");
+CREATE INDEX IF NOT EXISTS "Project_goalId_idx" ON "Project"("goalId");
 
 -- CreateIndex
-CREATE INDEX "Project_subjectId_idx" ON "Project"("subjectId");
+CREATE INDEX IF NOT EXISTS "Project_subjectId_idx" ON "Project"("subjectId");
 
 -- CreateIndex
-CREATE INDEX "ProjectMilestone_projectId_idx" ON "ProjectMilestone"("projectId");
+CREATE INDEX IF NOT EXISTS "ProjectMilestone_projectId_idx" ON "ProjectMilestone"("projectId");
 
 -- CreateIndex
-CREATE INDEX "ProjectTask_projectId_idx" ON "ProjectTask"("projectId");
+CREATE INDEX IF NOT EXISTS "ProjectTask_projectId_idx" ON "ProjectTask"("projectId");
 
 -- CreateIndex
-CREATE INDEX "ProjectTask_milestoneId_idx" ON "ProjectTask"("milestoneId");
+CREATE INDEX IF NOT EXISTS "ProjectTask_milestoneId_idx" ON "ProjectTask"("milestoneId");
 
 -- CreateIndex
-CREATE INDEX "ProjectWorkSession_userId_idx" ON "ProjectWorkSession"("userId");
+CREATE INDEX IF NOT EXISTS "ProjectWorkSession_userId_idx" ON "ProjectWorkSession"("userId");
 
 -- CreateIndex
-CREATE INDEX "ProjectWorkSession_projectId_idx" ON "ProjectWorkSession"("projectId");
+CREATE INDEX IF NOT EXISTS "ProjectWorkSession_projectId_idx" ON "ProjectWorkSession"("projectId");
 
 -- CreateIndex
-CREATE INDEX "ProjectWorkSession_milestoneId_idx" ON "ProjectWorkSession"("milestoneId");
+CREATE INDEX IF NOT EXISTS "ProjectWorkSession_milestoneId_idx" ON "ProjectWorkSession"("milestoneId");
 
 -- CreateIndex
-CREATE INDEX "ProjectWorkSession_taskId_idx" ON "ProjectWorkSession"("taskId");
+CREATE INDEX IF NOT EXISTS "ProjectWorkSession_taskId_idx" ON "ProjectWorkSession"("taskId");
 
 -- CreateIndex
-CREATE INDEX "ProjectNote_projectId_idx" ON "ProjectNote"("projectId");
+CREATE INDEX IF NOT EXISTS "ProjectNote_projectId_idx" ON "ProjectNote"("projectId");
 
 -- CreateIndex
-CREATE INDEX "AssistantConversation_userId_idx" ON "AssistantConversation"("userId");
+CREATE INDEX IF NOT EXISTS "AssistantConversation_userId_idx" ON "AssistantConversation"("userId");
 
 -- CreateIndex
-CREATE INDEX "AssistantConversation_userId_updatedAt_idx" ON "AssistantConversation"("userId", "updatedAt");
+CREATE INDEX IF NOT EXISTS "AssistantConversation_userId_updatedAt_idx" ON "AssistantConversation"("userId", "updatedAt");
 
 -- CreateIndex
-CREATE INDEX "AssistantMessage_conversationId_idx" ON "AssistantMessage"("conversationId");
+CREATE INDEX IF NOT EXISTS "AssistantMessage_conversationId_idx" ON "AssistantMessage"("conversationId");
 
 -- CreateIndex
-CREATE INDEX "AssistantMessage_conversationId_createdAt_idx" ON "AssistantMessage"("conversationId", "createdAt");
+CREATE INDEX IF NOT EXISTS "AssistantMessage_conversationId_createdAt_idx" ON "AssistantMessage"("conversationId", "createdAt");
 
 -- CreateIndex
-CREATE INDEX "Thought_userId_idx" ON "Thought"("userId");
+CREATE INDEX IF NOT EXISTS "Thought_userId_idx" ON "Thought"("userId");
 
 -- CreateIndex
-CREATE INDEX "Thought_userId_isPinned_updatedAt_idx" ON "Thought"("userId", "isPinned", "updatedAt");
+CREATE INDEX IF NOT EXISTS "Thought_userId_isPinned_updatedAt_idx" ON "Thought"("userId", "isPinned", "updatedAt");
 
 -- CreateIndex
-CREATE INDEX "DailyTask_userId_taskDate_sortOrder_idx" ON "DailyTask"("userId", "taskDate", "sortOrder");
+CREATE INDEX IF NOT EXISTS "DailyTask_userId_taskDate_sortOrder_idx" ON "DailyTask"("userId", "taskDate", "sortOrder");
 
 -- CreateIndex
-CREATE INDEX "DailyTask_userId_isCompleted_idx" ON "DailyTask"("userId", "isCompleted");
+CREATE INDEX IF NOT EXISTS "DailyTask_userId_isCompleted_idx" ON "DailyTask"("userId", "isCompleted");
 
 -- CreateIndex
-CREATE INDEX "SecurityCredential_userId_idx" ON "SecurityCredential"("userId");
+CREATE INDEX IF NOT EXISTS "SecurityCredential_userId_idx" ON "SecurityCredential"("userId");
 
 -- CreateIndex
-CREATE INDEX "SecurityCredential_userId_isPinned_updatedAt_idx" ON "SecurityCredential"("userId", "isPinned", "updatedAt");
+CREATE INDEX IF NOT EXISTS "SecurityCredential_userId_isPinned_updatedAt_idx" ON "SecurityCredential"("userId", "isPinned", "updatedAt");
 
 -- CreateIndex
-CREATE INDEX "Goal_subjectId_idx" ON "Goal"("subjectId");
+CREATE INDEX IF NOT EXISTS "Goal_subjectId_idx" ON "Goal"("subjectId");
 
 -- AddForeignKey
-ALTER TABLE "Goal" ADD CONSTRAINT "Goal_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Goal" ADD CONSTRAINT "Goal_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Milestone" ADD CONSTRAINT "Milestone_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Milestone" ADD CONSTRAINT "Milestone_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "GoalTask" ADD CONSTRAINT "GoalTask_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "GoalTask" ADD CONSTRAINT "GoalTask_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "GoalTask" ADD CONSTRAINT "GoalTask_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "Milestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "GoalTask" ADD CONSTRAINT "GoalTask_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "Milestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "GoalTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "GoalTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "Milestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "DailyAction" ADD CONSTRAINT "DailyAction_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "Milestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Reflection" ADD CONSTRAINT "Reflection_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Reflection" ADD CONSTRAINT "Reflection_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Reflection" ADD CONSTRAINT "Reflection_dailyActionId_fkey" FOREIGN KEY ("dailyActionId") REFERENCES "DailyAction"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Reflection" ADD CONSTRAINT "Reflection_dailyActionId_fkey" FOREIGN KEY ("dailyActionId") REFERENCES "DailyAction"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "WeeklyReview" ADD CONSTRAINT "WeeklyReview_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "WeeklyReview" ADD CONSTRAINT "WeeklyReview_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "StudySession" ADD CONSTRAINT "StudySession_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "StudySession" ADD CONSTRAINT "StudySession_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "StudySession" ADD CONSTRAINT "StudySession_topicId_fkey" FOREIGN KEY ("topicId") REFERENCES "Topic"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "StudySession" ADD CONSTRAINT "StudySession_topicId_fkey" FOREIGN KEY ("topicId") REFERENCES "Topic"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Project" ADD CONSTRAINT "Project_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Project" ADD CONSTRAINT "Project_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Project" ADD CONSTRAINT "Project_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Project" ADD CONSTRAINT "Project_goalId_fkey" FOREIGN KEY ("goalId") REFERENCES "Goal"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Project" ADD CONSTRAINT "Project_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Project" ADD CONSTRAINT "Project_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectMilestone" ADD CONSTRAINT "ProjectMilestone_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectMilestone" ADD CONSTRAINT "ProjectMilestone_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "ProjectMilestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "ProjectMilestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "ProjectMilestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_milestoneId_fkey" FOREIGN KEY ("milestoneId") REFERENCES "ProjectMilestone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "ProjectTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectWorkSession" ADD CONSTRAINT "ProjectWorkSession_taskId_fkey" FOREIGN KEY ("taskId") REFERENCES "ProjectTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "ProjectNote" ADD CONSTRAINT "ProjectNote_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "ProjectNote" ADD CONSTRAINT "ProjectNote_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "AssistantConversation" ADD CONSTRAINT "AssistantConversation_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "AssistantConversation" ADD CONSTRAINT "AssistantConversation_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "AssistantMessage" ADD CONSTRAINT "AssistantMessage_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "AssistantConversation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "AssistantMessage" ADD CONSTRAINT "AssistantMessage_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "AssistantConversation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Thought" ADD CONSTRAINT "Thought_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "Thought" ADD CONSTRAINT "Thought_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "DailyTask" ADD CONSTRAINT "DailyTask_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "DailyTask" ADD CONSTRAINT "DailyTask_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "SecurityCredential" ADD CONSTRAINT "SecurityCredential_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+    ALTER TABLE "SecurityCredential" ADD CONSTRAINT "SecurityCredential_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
