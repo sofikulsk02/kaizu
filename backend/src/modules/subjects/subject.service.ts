@@ -50,18 +50,25 @@ export class SubjectService {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
         include: {
           chapters: {
-            include: {
-              topics: true,
+            select: {
+              _count: { select: { topics: true } },
             },
           },
-          studySessions: true,
+          studySessions: {
+            select: {
+              durationMinutes: true,
+              occurredAt: true,
+            },
+          },
         },
       });
 
       return subjects.map((subject) => {
         const chapterCount = subject.chapters.length;
-        const allTopics = subject.chapters.flatMap((c) => c.topics);
-        const topicCount = allTopics.length;
+        const topicCount = subject.chapters.reduce(
+          (acc, c) => acc + c._count.topics,
+          0
+        );
 
         const totalTimeStudiedMinutes = subject.studySessions.reduce(
           (acc, s) => acc + s.durationMinutes,

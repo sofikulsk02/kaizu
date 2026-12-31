@@ -63,12 +63,18 @@ function formatCompactChipDate(dateStr: string, todayStr: string): string {
   });
 }
 
+// Session-level instant cache so switching tabs or dates renders immediately
+const sessionTasksByDate = new Map<string, DailyTask[]>();
+let sessionDateSummaries: DailyTaskDateSummary[] | null = null;
+
 export const DailyTasksView: React.FC = () => {
   const todayStr = useMemo(() => getLocalTodayString(), []);
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-  const [tasks, setTasks] = useState<DailyTask[]>([]);
-  const [dateSummaries, setDateSummaries] = useState<DailyTaskDateSummary[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [tasks, setTasks] = useState<DailyTask[]>(() => sessionTasksByDate.get(todayStr) || []);
+  const [dateSummaries, setDateSummaries] = useState<DailyTaskDateSummary[]>(
+    () => sessionDateSummaries || []
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(() => !sessionTasksByDate.has(todayStr));
   const [error, setError] = useState<string | null>(null);
 
   // New task inputs
@@ -91,27 +97,57 @@ export const DailyTasksView: React.FC = () => {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const touchDragIdRef = useRef<string | null>(null);
+  const loadedDateRef = useRef<string | null>(sessionTasksByDate.has(todayStr) ? todayStr : null);
 
   const loadTasksForDate = useCallback(async (date: string, showSpinner = true) => {
+    const cachedDay = sessionTasksByDate.get(date);
+    if (cachedDay) {
+      loadedDateRef.current = date;
+      setTasks(cachedDay);
+      setIsLoading(false);
+    } else if (showSpinner) {
+      loadedDateRef.current = null;
+      setTasks([]);
+      setIsLoading(true);
+    }
+
     try {
-      if (showSpinner) setIsLoading(true);
       setError(null);
       const [dayTasks, summaries] = await Promise.all([
         Api.getDailyTasks(date),
         Api.getDailyTaskDates(),
       ]);
-      setTasks(Array.isArray(dayTasks) ? dayTasks : []);
-      setDateSummaries(Array.isArray(summaries) ? summaries : []);
+      const nextTasks = Array.isArray(dayTasks) ? dayTasks : [];
+      const nextSummaries = Array.isArray(summaries) ? summaries : [];
+      sessionTasksByDate.set(date, nextTasks);
+      sessionDateSummaries = nextSummaries;
+      loadedDateRef.current = date;
+      setTasks(nextTasks);
+      setDateSummaries(nextSummaries);
     } catch (err: any) {
-      setError(err.message || "Failed to load daily tasks");
+      if (!cachedDay) {
+        setError(err.message || "Failed to load daily tasks");
+      }
     } finally {
-      if (showSpinner) setIsLoading(false);
+      setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadTasksForDate(selectedDate, true);
   }, [selectedDate, loadTasksForDate]);
+
+  useEffect(() => {
+    if (loadedDateRef.current === selectedDate) {
+      sessionTasksByDate.set(selectedDate, tasks);
+    }
+  }, [selectedDate, tasks]);
+
+  useEffect(() => {
+    if (dateSummaries.length > 0) {
+      sessionDateSummaries = dateSummaries;
+    }
+  }, [dateSummaries]);
 
   const completedCount = useMemo(
     () => tasks.filter((t) => t.isCompleted).length,

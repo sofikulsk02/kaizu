@@ -31,9 +31,14 @@ const DEFAULT_CATEGORIES = [
   "General",
 ];
 
+// Session-only memory cache (never persisted to localStorage) for instant tab switches
+let sessionSecurityCache: SecurityCredential[] | null = null;
+
 export const SecurityView: React.FC = () => {
-  const [credentials, setCredentials] = useState<SecurityCredential[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [credentials, setCredentials] = useState<SecurityCredential[]>(
+    () => sessionSecurityCache || []
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(() => sessionSecurityCache === null);
   const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -63,13 +68,19 @@ export const SecurityView: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   const fetchCredentials = useCallback(async () => {
-    try {
+    if (sessionSecurityCache === null) {
       setIsLoading(true);
+    }
+    try {
       setError(null);
       const data = await Api.getSecurityCredentials();
-      setCredentials(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      sessionSecurityCache = list;
+      setCredentials(list);
     } catch (err: any) {
-      setError(err.message || "Failed to load security vault");
+      if (sessionSecurityCache === null) {
+        setError(err.message || "Failed to load security vault");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -78,6 +89,12 @@ export const SecurityView: React.FC = () => {
   useEffect(() => {
     fetchCredentials();
   }, [fetchCredentials]);
+
+  useEffect(() => {
+    if (credentials.length > 0 || sessionSecurityCache !== null) {
+      sessionSecurityCache = credentials;
+    }
+  }, [credentials]);
 
   const availableCategories = useMemo(() => {
     const set = new Set<string>(DEFAULT_CATEGORIES);

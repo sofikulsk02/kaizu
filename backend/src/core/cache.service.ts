@@ -18,25 +18,68 @@ if (upstashRedisRestUrl && upstashRedisRestToken) {
     isRedisAvailable = false;
   }
 } else {
-  console.log("ℹ️ [Cache] Upstash Redis credentials not provided, running in bypass mode.");
+  console.log("ℹ️ [Cache] Upstash Redis not configured; using fast in-memory L1 cache.");
+}
+
+// Fast in-process L1 memory cache (ideal for single-user / single-instance Render deployment)
+const MAX_LOCAL_CACHE_ENTRIES = 500;
+const localCache = new Map<string, { value: any; expiresAt: number }>();
+
+function getLocal<T>(key: string): T | null {
+  const entry = localCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    localCache.delete(key);
+    return null;
+  }
+  return entry.value as T;
+}
+
+function setLocal<T>(key: string, value: T, ttlSeconds: number): void {
+  if (localCache.size >= MAX_LOCAL_CACHE_ENTRIES) {
+    const oldestKey = localCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      localCache.delete(oldestKey);
+    }
+  }
+  localCache.set(key, {
+    value,
+    expiresAt: Date.now() + ttlSeconds * 1000,
+  });
+}
+
+function delLocalPattern(pattern: string): void {
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  const regex = new RegExp(`^${escaped}$`);
+  for (const key of localCache.keys()) {
+    if (regex.test(key)) {
+      localCache.delete(key);
+    }
+  }
 }
 
 export class CacheService {
   /**
-   * Check if Redis is configured and available
+   * Check if external Redis is configured and available
    */
   public static isConnected(): boolean {
     return isRedisAvailable && redisClient !== null;
   }
 
   /**
-   * Get parsed JSON data from cache
+   * Get parsed JSON data from L1 memory cache first, then Redis if connected
    */
   public static async get<T>(key: string): Promise<T | null> {
+    const memHit = getLocal<T>(key);
+    if (memHit !== null) {
+      return memHit;
+    }
+
     if (!this.isConnected() || !redisClient) return null;
     try {
       const data = await redisClient.get<T>(key);
       if (data !== null && data !== undefined) {
+        setLocal(key, data, 120);
         return data as T;
       }
       return null;
@@ -47,10 +90,11 @@ export class CacheService {
   }
 
   /**
-   * Store data in cache with TTL (in seconds)
-   * Default TTL is 300 seconds (5 minutes)
+   * Store data in L1 memory cache and Redis (if connected) with TTL in seconds
    */
   public static async set<T>(key: string, value: T, ttlSeconds: number = 300): Promise<void> {
+    setLocal(key, value, ttlSeconds);
+
     if (!this.isConnected() || !redisClient) return;
     try {
       await redisClient.set(key, value, { ex: ttlSeconds });
@@ -60,9 +104,11 @@ export class CacheService {
   }
 
   /**
-   * Delete a single cache key
+   * Delete a single cache key from both L1 memory and Redis
    */
   public static async del(key: string): Promise<void> {
+    localCache.delete(key);
+
     if (!this.isConnected() || !redisClient) return;
     try {
       await redisClient.del(key);
@@ -72,9 +118,11 @@ export class CacheService {
   }
 
   /**
-   * Delete multiple keys or keys matching a wildcard pattern
+   * Delete multiple keys matching a wildcard pattern from both L1 memory and Redis
    */
   public static async delPattern(pattern: string): Promise<void> {
+    delLocalPattern(pattern);
+
     if (!this.isConnected() || !redisClient) return;
     try {
       const keys = await redisClient.keys(pattern);
@@ -87,7 +135,7 @@ export class CacheService {
   }
 
   /**
-   * High-level cache fetcher: returns cached data if available;
+   * High-level cache fetcher (L1 memory + Redis): returns cached data if available;
    * otherwise calls fetchFn, caches result, and returns it.
    */
   public static async fetchOrSet<T>(
@@ -102,8 +150,30 @@ export class CacheService {
 
     const fresh = await fetchFn();
     if (fresh !== null && fresh !== undefined) {
-      // Background non-blocking cache set
-      this.set(key, fresh, ttlSeconds).catch(() => {});
+      setLocal(key, fresh, ttlSeconds);
+      if (this.isConnected()) {
+        this.set(key, fresh, ttlSeconds).catch(() => {});
+      }
+    }
+    return fresh;
+  }
+
+  /**
+   * Process-local memory-only cache fetcher (never sent to external Redis; ideal for decrypted secrets).
+   */
+  public static async fetchOrSetLocal<T>(
+    key: string,
+    fetchFn: () => Promise<T>,
+    ttlSeconds: number = 300
+  ): Promise<T> {
+    const cached = getLocal<T>(key);
+    if (cached !== null) {
+      return cached;
+    }
+
+    const fresh = await fetchFn();
+    if (fresh !== null && fresh !== undefined) {
+      setLocal(key, fresh, ttlSeconds);
     }
     return fresh;
   }
@@ -122,6 +192,18 @@ export class CacheService {
 
   public static async invalidateUserProjects(userId: string): Promise<void> {
     await this.delPattern(`kaizu:user:${userId}:projects*`);
+  }
+
+  public static async invalidateUserDailyTasks(userId: string): Promise<void> {
+    await this.delPattern(`kaizu:user:${userId}:dailyTasks*`);
+  }
+
+  public static async invalidateUserThoughts(userId: string): Promise<void> {
+    await this.delPattern(`kaizu:user:${userId}:thoughts*`);
+  }
+
+  public static async invalidateUserSecurity(userId: string): Promise<void> {
+    delLocalPattern(`kaizu:user:${userId}:security*`);
   }
 
   public static async invalidateUserAll(userId: string): Promise<void> {

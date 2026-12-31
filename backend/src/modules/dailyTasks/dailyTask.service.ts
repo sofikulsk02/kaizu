@@ -1,5 +1,6 @@
 import { prisma } from "../../database/prisma";
 import { NotFoundError } from "../../core/ApiError";
+import { CacheService } from "../../core/cache.service";
 import { CreateDailyTaskDto, UpdateDailyTaskDto } from "./dailyTask.schema";
 
 export class DailyTaskService {
@@ -15,7 +16,7 @@ export class DailyTaskService {
 
     const nextSortOrder = (lastTask?.sortOrder ?? -1) + 1;
 
-    return prisma.dailyTask.create({
+    const created = await prisma.dailyTask.create({
       data: {
         userId,
         title: dto.title,
@@ -24,55 +25,71 @@ export class DailyTaskService {
         sortOrder: nextSortOrder,
       },
     });
+    await CacheService.invalidateUserDailyTasks(userId);
+    return created;
   }
 
   /**
    * Get tasks for a specific date (or all tasks if date is omitted), ordered by sortOrder then creation time.
    */
   public static async getTasks(userId: string, taskDate?: string) {
-    const where: any = { userId };
-    if (taskDate) {
-      where.taskDate = taskDate;
-    }
+    const cacheKey = `kaizu:user:${userId}:dailyTasks:list:${taskDate || "all"}`;
+    return CacheService.fetchOrSet(
+      cacheKey,
+      async () => {
+        const where: any = { userId };
+        if (taskDate) {
+          where.taskDate = taskDate;
+        }
 
-    return prisma.dailyTask.findMany({
-      where,
-      orderBy: [
-        { taskDate: "desc" },
-        { sortOrder: "asc" },
-        { createdAt: "asc" },
-      ],
-    });
+        return prisma.dailyTask.findMany({
+          where,
+          orderBy: [
+            { taskDate: "desc" },
+            { sortOrder: "asc" },
+            { createdAt: "asc" },
+          ],
+        });
+      },
+      300
+    );
   }
 
   /**
    * Get date summaries (dates that have tasks along with total and completed counts).
    */
   public static async getDateSummaries(userId: string) {
-    const tasks = await prisma.dailyTask.findMany({
-      where: { userId },
-      select: {
-        taskDate: true,
-        isCompleted: true,
+    const cacheKey = `kaizu:user:${userId}:dailyTasks:dates`;
+    return CacheService.fetchOrSet(
+      cacheKey,
+      async () => {
+        const tasks = await prisma.dailyTask.findMany({
+          where: { userId },
+          select: {
+            taskDate: true,
+            isCompleted: true,
+          },
+          orderBy: { taskDate: "desc" },
+        });
+
+        const summaryMap = new Map<string, { taskDate: string; totalCount: number; completedCount: number }>();
+
+        for (const t of tasks) {
+          let entry = summaryMap.get(t.taskDate);
+          if (!entry) {
+            entry = { taskDate: t.taskDate, totalCount: 0, completedCount: 0 };
+            summaryMap.set(t.taskDate, entry);
+          }
+          entry.totalCount += 1;
+          if (t.isCompleted) {
+            entry.completedCount += 1;
+          }
+        }
+
+        return Array.from(summaryMap.values()).sort((a, b) => b.taskDate.localeCompare(a.taskDate));
       },
-      orderBy: { taskDate: "desc" },
-    });
-
-    const summaryMap = new Map<string, { taskDate: string; totalCount: number; completedCount: number }>();
-
-    for (const t of tasks) {
-      let entry = summaryMap.get(t.taskDate);
-      if (!entry) {
-        entry = { taskDate: t.taskDate, totalCount: 0, completedCount: 0 };
-        summaryMap.set(t.taskDate, entry);
-      }
-      entry.totalCount += 1;
-      if (t.isCompleted) {
-        entry.completedCount += 1;
-      }
-    }
-
-    return Array.from(summaryMap.values()).sort((a, b) => b.taskDate.localeCompare(a.taskDate));
+      300
+    );
   }
 
   /**
@@ -106,10 +123,12 @@ export class DailyTaskService {
       dataToUpdate.completedAt = dto.isCompleted ? new Date() : null;
     }
 
-    return prisma.dailyTask.update({
+    const updated = await prisma.dailyTask.update({
       where: { id },
       data: dataToUpdate,
     });
+    await CacheService.invalidateUserDailyTasks(userId);
+    return updated;
   }
 
   /**
@@ -125,6 +144,7 @@ export class DailyTaskService {
       )
     );
 
+    await CacheService.invalidateUserDailyTasks(userId);
     return { success: true };
   }
 
@@ -144,6 +164,7 @@ export class DailyTaskService {
       where: { id },
     });
 
+    await CacheService.invalidateUserDailyTasks(userId);
     return true;
   }
 }

@@ -1,5 +1,6 @@
 import { prisma } from "../../database/prisma";
 import { NotFoundError } from "../../core/ApiError";
+import { CacheService } from "../../core/cache.service";
 import { CreateThoughtDto, UpdateThoughtDto } from "./thought.schema";
 
 export class ThoughtService {
@@ -7,7 +8,7 @@ export class ThoughtService {
    * Create a new thought scoped strictly to the authenticated user.
    */
   public static async createThought(userId: string, dto: CreateThoughtDto) {
-    return prisma.thought.create({
+    const created = await prisma.thought.create({
       data: {
         userId,
         title: dto.title,
@@ -15,6 +16,8 @@ export class ThoughtService {
         isPinned: dto.isPinned ?? false,
       },
     });
+    await CacheService.invalidateUserThoughts(userId);
+    return created;
   }
 
   /**
@@ -24,33 +27,27 @@ export class ThoughtService {
   public static async getThoughts(userId: string, search?: string) {
     const trimmedSearch = search?.trim();
 
-    const whereClause: any = {
-      userId,
-    };
-
-    if (trimmedSearch) {
-      whereClause.OR = [
-        {
-          title: {
-            contains: trimmedSearch,
-            mode: "insensitive",
-          },
-        },
-        {
-          content: {
-            contains: trimmedSearch,
-            mode: "insensitive",
-          },
-        },
-      ];
+    if (!trimmedSearch) {
+      return CacheService.fetchOrSet(
+        `kaizu:user:${userId}:thoughts:all`,
+        () =>
+          prisma.thought.findMany({
+            where: { userId },
+            orderBy: [{ isPinned: "desc" }, { updatedAt: "desc" }],
+          }),
+        300
+      );
     }
 
     return prisma.thought.findMany({
-      where: whereClause,
-      orderBy: [
-        { isPinned: "desc" },
-        { updatedAt: "desc" },
-      ],
+      where: {
+        userId,
+        OR: [
+          { title: { contains: trimmedSearch, mode: "insensitive" } },
+          { content: { contains: trimmedSearch, mode: "insensitive" } },
+        ],
+      },
+      orderBy: [{ isPinned: "desc" }, { updatedAt: "desc" }],
     });
   }
 
@@ -93,10 +90,12 @@ export class ThoughtService {
     if (dto.content !== undefined) dataToUpdate.content = dto.content;
     if (dto.isPinned !== undefined) dataToUpdate.isPinned = dto.isPinned;
 
-    return prisma.thought.update({
+    const updated = await prisma.thought.update({
       where: { id },
       data: dataToUpdate,
     });
+    await CacheService.invalidateUserThoughts(userId);
+    return updated;
   }
 
   /**
@@ -118,6 +117,7 @@ export class ThoughtService {
       where: { id },
     });
 
+    await CacheService.invalidateUserThoughts(userId);
     return true;
   }
 }

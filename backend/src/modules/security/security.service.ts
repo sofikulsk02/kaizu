@@ -1,5 +1,6 @@
 import { prisma } from "../../database/prisma";
 import { NotFoundError } from "../../core/ApiError";
+import { CacheService } from "../../core/cache.service";
 import { CryptoService } from "../../core/crypto.service";
 import {
   CreateSecurityCredentialDto,
@@ -88,6 +89,7 @@ export class SecurityService {
       },
     });
 
+    await CacheService.invalidateUserSecurity(userId);
     return toDecryptedRecord(created);
   }
 
@@ -99,24 +101,29 @@ export class SecurityService {
     search?: string,
     category?: string
   ): Promise<DecryptedSecurityCredential[]> {
-    const where: any = { userId };
-    if (category && category !== "ALL") {
-      where.category = category;
-    }
+    const allDecrypted = await CacheService.fetchOrSetLocal(
+      `kaizu:user:${userId}:security:all`,
+      async () => {
+        const records = await prisma.securityCredential.findMany({
+          where: { userId },
+          orderBy: [{ isPinned: "desc" }, { updatedAt: "desc" }],
+        });
+        return records.map(toDecryptedRecord);
+      },
+      300
+    );
 
-    const records = await prisma.securityCredential.findMany({
-      where,
-      orderBy: [{ isPinned: "desc" }, { updatedAt: "desc" }],
-    });
+    const byCategory =
+      category && category !== "ALL"
+        ? allDecrypted.filter((c) => c.category === category)
+        : allDecrypted;
 
-    const decrypted = records.map(toDecryptedRecord);
     const trimmedSearch = search?.trim().toLowerCase();
-
     if (!trimmedSearch) {
-      return decrypted;
+      return byCategory;
     }
 
-    return decrypted.filter((card) => {
+    return byCategory.filter((card) => {
       const haystacks = [
         card.title,
         card.category,
@@ -163,6 +170,7 @@ export class SecurityService {
       data: dataToUpdate,
     });
 
+    await CacheService.invalidateUserSecurity(userId);
     return toDecryptedRecord(updated);
   }
 
@@ -182,6 +190,7 @@ export class SecurityService {
       where: { id },
     });
 
+    await CacheService.invalidateUserSecurity(userId);
     return true;
   }
 }
