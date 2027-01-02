@@ -69,41 +69,34 @@ function isBooksCategoryName(category: string): boolean {
   return category.trim().toLowerCase() === "books";
 }
 
-const ANIMAL_ASSETS = [
-  "/assets/rooster.png",
-  "/assets/rabbit-carrot.png",
-  "/assets/panda-bamboo.png",
-  "/assets/panda-boat.png",
-  "/assets/goat-leaf.png",
-  "/assets/donkey-flowers.png",
-] as const;
-
 interface CategoryTheme {
   color: string;
   secondary: string;
-  assetIndex: number;
   Icon: React.FC<{ className?: string }>;
 }
 
+const VINTAGE_PAPER_GRAIN_URL =
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.31 0 0 0 0 0.16 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")`;
+
 const CATEGORY_THEMES: Record<string, CategoryTheme> = {
-  Movies: { color: "#C85A32", secondary: "#F4A261", assetIndex: 0, Icon: Film },
-  Anime: { color: "#7C3AED", secondary: "#A78BFA", assetIndex: 3, Icon: Flame },
-  YouTube: { color: "#D6455D", secondary: "#FB7185", assetIndex: 1, Icon: PlayCircle },
-  Books: { color: "#C97A16", secondary: "#F59E0B", assetIndex: 2, Icon: BookOpen },
-  Places: { color: "#0284C7", secondary: "#38BDF8", assetIndex: 3, Icon: MapPin },
-  Shows: { color: "#4F46E5", secondary: "#818CF8", assetIndex: 4, Icon: Tv },
-  Podcasts: { color: "#0D9488", secondary: "#2DD4BF", assetIndex: 5, Icon: Headphones },
-  Articles: { color: "#2563EB", secondary: "#60A5FA", assetIndex: 2, Icon: FileText },
-  Other: { color: "#B5852A", secondary: "#E9C46A", assetIndex: 5, Icon: Bookmark },
+  Movies: { color: "#3B4C7A", secondary: "#637BAE", Icon: Film },
+  Anime: { color: "#7C3AED", secondary: "#A78BFA", Icon: Flame },
+  YouTube: { color: "#DC2626", secondary: "#F87171", Icon: PlayCircle },
+  Books: { color: "#8B5A2B", secondary: "#DFC393", Icon: BookOpen },
+  Places: { color: "#0284C7", secondary: "#38BDF8", Icon: MapPin },
+  Shows: { color: "#4F46E5", secondary: "#818CF8", Icon: Tv },
+  Podcasts: { color: "#0D9488", secondary: "#2DD4BF", Icon: Headphones },
+  Articles: { color: "#2563EB", secondary: "#60A5FA", Icon: FileText },
+  Other: { color: "#475569", secondary: "#94A3B8", Icon: Bookmark },
 };
 
 const FALLBACK_COLORS = [
-  { color: "#C85A32", secondary: "#F4A261" },
+  { color: "#E11D48", secondary: "#FB7185" },
   { color: "#0284C7", secondary: "#38BDF8" },
   { color: "#7C3AED", secondary: "#A78BFA" },
-  { color: "#C97A16", secondary: "#F59E0B" },
+  { color: "#D97706", secondary: "#FBBF24" },
   { color: "#0D9488", secondary: "#2DD4BF" },
-  { color: "#D6455D", secondary: "#FB7185" },
+  { color: "#4F46E5", secondary: "#818CF8" },
 ];
 
 const PRESET_CATEGORIES = Object.keys(CATEGORY_THEMES);
@@ -119,7 +112,7 @@ function getCategoryTheme(category: string): CategoryTheme {
     hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
   }
   const palette = FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
-  return { ...palette, assetIndex: hash % ANIMAL_ASSETS.length, Icon: Bookmark };
+  return { ...palette, Icon: Bookmark };
 }
 
 function normalizeUrl(raw: string): string {
@@ -326,8 +319,8 @@ export const BucketListView: React.FC = () => {
       defaultCat && defaultCat !== "ALL"
         ? defaultCat
         : selectedCategory !== "ALL"
-        ? selectedCategory
-        : "Movies";
+          ? selectedCategory
+          : "Movies";
     const isPreset = PRESET_CATEGORIES.includes(chosenCat);
     setEditingItem(null);
     setFormCategory(isPreset ? chosenCat : "__CUSTOM__");
@@ -465,7 +458,7 @@ export const BucketListView: React.FC = () => {
             bookTagMetaCache = meta;
             setBookMeta(meta);
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       setShowModal(false);
     } catch (err: any) {
@@ -668,11 +661,10 @@ export const BucketListView: React.FC = () => {
                 type="button"
                 onClick={() => setStatusFilter(pill.key as any)}
                 style={active ? { backgroundColor: pill.color, color: "#FFFFFF" } : undefined}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-all text-center ${
-                  active
-                    ? "shadow-2xs"
-                    : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
-                }`}
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-all text-center ${active
+                  ? "shadow-2xs"
+                  : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+                  }`}
               >
                 {pill.label}
               </button>
@@ -686,11 +678,10 @@ export const BucketListView: React.FC = () => {
         <button
           type="button"
           onClick={() => setSelectedCategory("ALL")}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 inline-flex items-center gap-1.5 ${
-            selectedCategory === "ALL"
-              ? "bg-[#2B3440] text-white shadow-2xs"
-              : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
-          }`}
+          className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 inline-flex items-center gap-1.5 ${selectedCategory === "ALL"
+            ? "bg-[#2B3440] text-white shadow-2xs"
+            : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+            }`}
         >
           <LayoutGrid className="h-3.5 w-3.5" />
           <span>All Categories</span>
@@ -708,25 +699,23 @@ export const BucketListView: React.FC = () => {
               style={
                 active
                   ? {
-                      backgroundColor: theme.color,
-                      color: "#FFFFFF",
-                    }
+                    backgroundColor: theme.color,
+                    color: "#FFFFFF",
+                  }
                   : undefined
               }
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 inline-flex items-center gap-1.5 ${
-                active
-                  ? "shadow-xs"
-                  : "bg-[var(--surface-primary)]/85 text-[var(--text-heading)] hover:bg-[var(--surface-primary)]"
-              }`}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 inline-flex items-center gap-1.5 ${active
+                ? "shadow-xs"
+                : "bg-[var(--surface-primary)]/85 text-[var(--text-heading)] hover:bg-[var(--surface-primary)]"
+                }`}
             >
               <span style={!active ? { color: theme.color } : undefined}>
                 <CatIcon className="h-3.5 w-3.5" />
               </span>
               <span>{category}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
-                  active ? "bg-white/25 text-white" : "bg-black/5 dark:bg-white/10 text-[var(--text-muted)]"
-                }`}
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${active ? "bg-white/25 text-white" : "bg-black/5 dark:bg-white/10 text-[var(--text-muted)]"
+                  }`}
               >
                 {count}
               </span>
@@ -744,26 +733,9 @@ export const BucketListView: React.FC = () => {
         <div
           className="rounded-3xl p-7 sm:p-10 text-center space-y-3"
           style={{
-            backgroundColor: "color-mix(in srgb, var(--surface-primary) 91%, #F4A261 9%)",
+            backgroundColor: "color-mix(in srgb, var(--surface-primary) 84%, #637BAE 16%)",
           }}
         >
-          <div className="flex justify-center items-end gap-2.5">
-            <img
-              src="/assets/rooster.png"
-              alt=""
-              className="h-9 w-9 object-contain drop-shadow-xs -rotate-6"
-            />
-            <img
-              src="/assets/panda-boat.png"
-              alt=""
-              className="h-12 w-12 object-contain drop-shadow-xs"
-            />
-            <img
-              src="/assets/rabbit-carrot.png"
-              alt=""
-              className="h-9 w-9 object-contain drop-shadow-xs rotate-6"
-            />
-          </div>
           <div className="font-extrabold text-sm sm:text-base text-[var(--text-heading)]">
             {items.length === 0 ? "Your Bucket List is empty" : "Nothing matched this filter"}
           </div>
@@ -875,11 +847,10 @@ export const BucketListView: React.FC = () => {
                                   ? { backgroundColor: "#2B3440", color: "#FFFFFF" }
                                   : undefined
                               }
-                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all shrink-0 ${
-                                active
-                                  ? "shadow-2xs"
-                                  : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
-                              }`}
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all shrink-0 ${active
+                                ? "shadow-2xs"
+                                : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+                                }`}
                             >
                               {st.label}
                             </button>
@@ -926,11 +897,10 @@ export const BucketListView: React.FC = () => {
                                   ? { backgroundColor: theme.color, color: "#FFFFFF" }
                                   : undefined
                               }
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all inline-flex items-center gap-1 ${
-                                active
-                                  ? "shadow-2xs"
-                                  : "bg-[var(--surface-primary)]/90 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
-                              }`}
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all inline-flex items-center gap-1 ${active
+                                ? "shadow-2xs"
+                                : "bg-[var(--surface-primary)]/90 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+                                }`}
                             >
                               <span>{tagOpt.name}</span>
                               <span className={`text-[10px] ${active ? "opacity-85" : "text-[var(--text-muted)]"}`}>
@@ -981,306 +951,301 @@ export const BucketListView: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-4 sm:gap-5 pt-1">
-                  {catItems.map((item, cardIdx) => {
-                    const cardAsset =
-                      ANIMAL_ASSETS[(theme.assetIndex + cardIdx) % ANIMAL_ASSETS.length];
-                    const displayTitle =
-                      item.title ||
-                      (item.link ? getLinkHostLabel(item.link) : null) ||
-                      (item.description ? item.description.slice(0, 60) : "Saved recommendation");
-                    const isBook = isBooksCategoryName(item.category);
-                    const bookStatus: BookReadingStatus =
-                      item.readingStatus || (item.isCompleted ? "COMPLETED" : "WANT_TO_READ");
-                    const statusBadge = READING_STATUS_META[bookStatus];
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
+                    {catItems.map((item) => {
+                      const displayTitle =
+                        item.title ||
+                        (item.link ? getLinkHostLabel(item.link) : null) ||
+                        (item.description ? item.description.slice(0, 60) : "Saved recommendation");
+                      const isBook = isBooksCategoryName(item.category);
+                      const bookStatus: BookReadingStatus =
+                        item.readingStatus || (item.isCompleted ? "COMPLETED" : "WANT_TO_READ");
+                      const statusBadge = READING_STATUS_META[bookStatus];
 
-                    return (
-                      <div
-                        key={item.id}
-                        className="group relative rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-md"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, var(--surface-primary) 90%, ${theme.secondary} 10%)`,
-                        }}
-                      >
-                        {/* Floating Completed Tag + Glowing Top-Right Checkmark */}
-                        <div className="absolute -top-2.5 right-3 z-20 flex items-center gap-1.5">
-                          {item.isCompleted && (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleCompleted(item)}
-                              title="Completed — tap to undo"
-                              className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-white dark:bg-[#1B2420] text-[#059669] dark:text-[#34D399] shadow-[0_2px_10px_rgba(16,185,129,0.28)] ring-1 ring-[#10B981]/35 cursor-pointer transition-transform hover:scale-105"
-                            >
-                              Completed
-                            </button>
+                      return (
+                        <div
+                          key={item.id}
+                          className={`group relative rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-1.5 transition-all shadow-2xs hover:shadow-md ${isBook ? "border border-[#C8A878]/55 dark:border-[#8B5A2B]/40" : ""
+                            }`}
+                          style={
+                            isBook
+                              ? {
+                                backgroundColor:
+                                  "color-mix(in srgb, var(--surface-primary) 72%, #E8D5B5 28%)",
+                                boxShadow:
+                                  "inset 0 0 26px rgba(139, 90, 43, 0.14), inset 0 1px 0 rgba(255, 252, 242, 0.65)",
+                              }
+                              : {
+                                backgroundColor: `color-mix(in srgb, var(--surface-primary) 83%, ${theme.secondary} 17%)`,
+                              }
+                          }
+                        >
+                          {/* Vintage Aged Paper Grain Overlay (Books only) */}
+                          {isBook && (
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none select-none absolute inset-0 rounded-2xl overflow-hidden opacity-85"
+                              style={{
+                                backgroundImage: `${VINTAGE_PAPER_GRAIN_URL}, radial-gradient(circle at 85% 15%, rgba(255,250,235,0.45) 0%, transparent 55%), radial-gradient(circle at 10% 90%, rgba(168,123,66,0.12) 0%, transparent 60%)`,
+                              }}
+                            />
                           )}
 
-                          <button
-                            type="button"
-                            onClick={() => handleToggleCompleted(item)}
-                            aria-label={item.isCompleted ? "Mark as not done" : "Mark as completed"}
-                            title={item.isCompleted ? "Completed — tap to undo" : "Mark as completed"}
-                            className={`h-7 w-7 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
-                              item.isCompleted
-                                ? "bg-[#10B981] text-white ring-2 ring-white dark:ring-[#121A17] shadow-[0_0_16px_rgba(16,185,129,0.8)]"
-                                : "bg-[var(--surface-primary)] border-2 text-transparent hover:text-[var(--text-muted)] shadow-xs"
-                            }`}
-                            style={!item.isCompleted ? { borderColor: `${theme.color}70` } : undefined}
-                          >
-                            <Check className="h-3.5 w-3.5 stroke-[3]" />
-                          </button>
-                        </div>
+                          <div className="relative z-10 space-y-1.5">
+                            {/* Card Header: Title + Inline Status Badge */}
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="text-[17px] sm:text-xl font-extrabold leading-tight tracking-tight break-words text-[var(--text-heading)] min-w-0 flex-1">
+                                {displayTitle}
+                              </h3>
 
-                        <div className="space-y-2.5 pt-0.5">
-                          {/* Card Title */}
-                          <div className="pr-10 space-y-1.5">
-                            <h3 className="text-sm sm:text-base font-extrabold leading-snug break-words text-[var(--text-heading)]">
-                              {displayTitle}
-                            </h3>
+                              {isBook ? (
+                                <div className="relative shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setOpenStatusMenuId((prev) =>
+                                        prev === item.id ? null : item.id
+                                      );
+                                    }}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-opacity hover:opacity-85 ${statusBadge.bg} ${statusBadge.text}`}
+                                  >
+                                    {bookStatus === "COMPLETED" && (
+                                      <Check className="h-3 w-3 stroke-[2.8]" />
+                                    )}
+                                    <span>{statusBadge.label}</span>
+                                    <ChevronDown className="h-3 w-3" />
+                                  </button>
 
-                            {/* Books-only Reading Status Quick Selector */}
-                            {isBook && (
-                              <div className="relative inline-block">
+                                  {openStatusMenuId === item.id && (
+                                    <div
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="absolute right-0 mt-1 z-30 w-40 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-subtle)] shadow-xl py-1"
+                                    >
+                                      {(Object.keys(READING_STATUS_META) as BookReadingStatus[]).map(
+                                        (statusKey) => {
+                                          const meta = READING_STATUS_META[statusKey];
+                                          const active = bookStatus === statusKey;
+                                          return (
+                                            <button
+                                              key={statusKey}
+                                              type="button"
+                                              onClick={() => handleChangeBookStatus(item, statusKey)}
+                                              className={`w-full px-3 py-1.5 text-left text-[11px] font-bold flex items-center justify-between gap-2 cursor-pointer ${active
+                                                ? "bg-[#8B5A2B]/14 text-[#5C3A18] dark:text-[#F3D5A5]"
+                                                : "text-[var(--text-heading)] hover:bg-[var(--surface-secondary)]"
+                                                }`}
+                                            >
+                                              <span>{meta.label}</span>
+                                              {active && <Check className="h-3 w-3" />}
+                                            </button>
+                                          );
+                                        }
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
                                 <button
                                   type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setOpenStatusMenuId((prev) =>
-                                      prev === item.id ? null : item.id
-                                    );
-                                  }}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer transition-opacity hover:opacity-85 ${statusBadge.bg} ${statusBadge.text}`}
+                                  onClick={() => handleToggleCompleted(item)}
+                                  title={item.isCompleted ? "Completed — tap to undo" : "Mark as completed"}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all shrink-0 ${item.isCompleted
+                                    ? "bg-[#10B981]/18 text-[#047857] dark:text-[#6EE7B7] ring-1 ring-[#10B981]/35 hover:bg-[#10B981]/25"
+                                    : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] hover:text-[var(--text-heading)] shadow-2xs"
+                                    }`}
                                 >
-                                  <span>{statusBadge.label}</span>
-                                  <ChevronDown className="h-2.5 w-2.5" />
+                                  <Check className={`h-3 w-3 stroke-[2.8] ${item.isCompleted ? "" : "opacity-60"}`} />
+                                  <span>{item.isCompleted ? "Completed" : "Mark done"}</span>
                                 </button>
+                              )}
+                            </div>
 
-                                {openStatusMenuId === item.id && (
-                                  <div
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="absolute left-0 mt-1 z-30 w-40 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-subtle)] shadow-xl py-1"
-                                  >
-                                    {(Object.keys(READING_STATUS_META) as BookReadingStatus[]).map(
-                                      (statusKey) => {
-                                        const meta = READING_STATUS_META[statusKey];
-                                        const active = bookStatus === statusKey;
-                                        return (
-                                          <button
-                                            key={statusKey}
-                                            type="button"
-                                            onClick={() => handleChangeBookStatus(item, statusKey)}
-                                            className={`w-full px-3 py-1.5 text-left text-[11px] font-bold flex items-center justify-between gap-2 cursor-pointer ${
-                                              active
-                                                ? "bg-[#C97A16]/12 text-[#9A5D12] dark:text-[#F5C57A]"
-                                                : "text-[var(--text-heading)] hover:bg-[var(--surface-secondary)]"
-                                            }`}
-                                          >
-                                            <span>{meta.label}</span>
-                                            {active && <Check className="h-3 w-3" />}
-                                          </button>
-                                        );
+                            {/* Card Body */}
+                            {item.description && (
+                              <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-snug whitespace-pre-wrap break-words">
+                                {item.description}
+                              </p>
+                            )}
+
+                            {/* Books-only Tags (prominent & clearly visible) */}
+                            {isBook && item.tags && item.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                {item.tags.map((tag) => {
+                                  const isFiltered = bookTagFilter.includes(tag.slug);
+                                  return (
+                                    <button
+                                      key={tag.id}
+                                      type="button"
+                                      onClick={() =>
+                                        setBookTagFilter((prev) =>
+                                          prev.includes(tag.slug)
+                                            ? prev.filter((s) => s !== tag.slug)
+                                            : [...prev, tag.slug]
+                                        )
                                       }
-                                    )}
-                                  </div>
-                                )}
+                                      title={
+                                        isFiltered
+                                          ? `Remove "${tag.name}" filter`
+                                          : `Filter books by "${tag.name}"`
+                                      }
+                                      style={
+                                        isFiltered
+                                          ? {
+                                            backgroundColor: theme.color,
+                                            borderColor: theme.color,
+                                            color: "#FFFFFF",
+                                          }
+                                          : undefined
+                                      }
+                                      className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border-[1.5px] transition-colors cursor-pointer ${isFiltered
+                                        ? "shadow-2xs"
+                                        : "bg-[#8B5A2B]/12 dark:bg-[#DFC393]/15 text-[#5C3A18] dark:text-[#F3D5A5] border-[#8B5A2B]/55 hover:bg-[#8B5A2B]/20"
+                                        }`}
+                                    >
+                                      {tag.name}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {item.link && (
+                              <div className="pt-0.5">
+                                <a
+                                  href={normalizeUrl(item.link)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[var(--surface-primary)]/90 hover:bg-[var(--surface-primary)] shadow-2xs transition-all max-w-full"
+                                  style={{ color: theme.color }}
+                                >
+                                  <ExternalLink className="h-3 w-3 shrink-0" />
+                                  <span className="truncate">{getLinkHostLabel(item.link)}</span>
+                                </a>
                               </div>
                             )}
                           </div>
 
-                          {/* Card Body + Cute Character Artwork */}
-                          <div className="flex items-end justify-between gap-2.5">
-                            <div className="min-w-0 flex-1 space-y-2">
-                              {item.description && (
-                                <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap break-words">
-                                  {item.description}
-                                </p>
-                              )}
-
-                              {/* Books-only Tags */}
-                              {isBook && item.tags && item.tags.length > 0 && (
-                                <div className="flex flex-wrap gap-1">
-                                  {item.tags.map((tag) => {
-                                    const isFiltered = bookTagFilter.includes(tag.slug);
-                                    return (
-                                      <button
-                                        key={tag.id}
-                                        type="button"
-                                        onClick={() =>
-                                          setBookTagFilter((prev) =>
-                                            prev.includes(tag.slug)
-                                              ? prev.filter((s) => s !== tag.slug)
-                                              : [...prev, tag.slug]
-                                          )
-                                        }
-                                        title={
-                                          isFiltered
-                                            ? `Remove "${tag.name}" filter`
-                                            : `Filter books by "${tag.name}"`
-                                        }
-                                        style={
-                                          isFiltered
-                                            ? { backgroundColor: theme.color, color: "#FFFFFF" }
-                                            : undefined
-                                        }
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
-                                          isFiltered
-                                            ? "shadow-2xs"
-                                            : "bg-[var(--surface-primary)]/85 text-[#9A5D12] dark:text-[#F5C57A] hover:bg-[var(--surface-primary)]"
-                                        }`}
-                                      >
-                                        {tag.name}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {item.link && (
-                                <div>
-                                  <a
-                                    href={normalizeUrl(item.link)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--surface-primary)]/90 hover:bg-[var(--surface-primary)] shadow-2xs transition-all max-w-full"
-                                    style={{ color: theme.color }}
-                                  >
-                                    <ExternalLink className="h-3 w-3 shrink-0" />
-                                    <span className="truncate">{getLinkHostLabel(item.link)}</span>
-                                  </a>
-                                </div>
-                              )}
-                            </div>
-
-                            <img
-                              src={cardAsset}
-                              alt=""
-                              aria-hidden="true"
-                              loading="lazy"
-                              className="pointer-events-none select-none h-10 w-10 sm:h-11 sm:w-11 object-contain shrink-0 drop-shadow-2xs group-hover:scale-105 transition-transform"
-                            />
-                          </div>
-                        </div>
-
-                        {/* Comments Footer + Subtle Edit/Delete Controls */}
-                        <div className="pt-2 border-t border-black/5 dark:border-white/10 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedCommentsId((prev) =>
-                                    prev === item.id ? null : item.id
-                                  )
-                                }
-                                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
-                              >
-                                <MessageCircle className="h-3.5 w-3.5" style={{ color: theme.color }} />
-                                <span>
-                                  {item.comments.length > 0
-                                    ? `${item.comments.length} comment${item.comments.length > 1 ? "s" : ""}`
-                                    : "Add comment"}
-                                </span>
-                              </button>
-
-                              {item.comments.length > 0 && expandedCommentsId !== item.id && (
+                          {/* Compact Comments Footer + Edit/Delete Controls */}
+                          <div className="relative z-10 pt-1 border-t border-black/5 dark:border-white/10 space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => setExpandedCommentsId(item.id)}
-                                  className="text-[11px] font-bold cursor-pointer hover:underline"
-                                  style={{ color: theme.color }}
+                                  onClick={() =>
+                                    setExpandedCommentsId((prev) =>
+                                      prev === item.id ? null : item.id
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
                                 >
-                                  + Reply
+                                  <MessageCircle className="h-3 w-3" style={{ color: theme.color }} />
+                                  <span>
+                                    {item.comments.length > 0
+                                      ? `${item.comments.length} comment${item.comments.length > 1 ? "s" : ""}`
+                                      : "Add comment"}
+                                  </span>
                                 </button>
-                              )}
-                            </div>
 
-                            <div className="flex items-center gap-0.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => openEditModal(item)}
-                                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
-                                title="Edit item"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteItem(item.id)}
-                                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
-                                title="Delete item"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {item.comments.length > 0 && (
-                            <div className="space-y-1.5">
-                              {item.comments.map((comment) => (
-                                <div
-                                  key={comment.id}
-                                  className="group/c flex items-start justify-between gap-2 rounded-xl bg-[var(--surface-primary)]/75 px-2.5 py-1.5 text-xs"
-                                >
-                                  <div className="min-w-0 flex-1">
-                                    <p className="text-[var(--text-heading)] leading-snug break-words">
-                                      {comment.content}
-                                    </p>
-                                    <span className="text-[10px] text-[var(--text-muted)]">
-                                      {new Date(comment.createdAt).toLocaleDateString("en-US", {
-                                        month: "short",
-                                        day: "numeric",
-                                      })}
-                                    </span>
-                                  </div>
+                                {item.comments.length > 0 && expandedCommentsId !== item.id && (
                                   <button
                                     type="button"
-                                    onClick={() => handleDeleteComment(item.id, comment.id)}
-                                    className="p-1 rounded-full text-[var(--text-muted)] hover:text-[#E46458] cursor-pointer sm:opacity-60 group-hover/c:opacity-100 shrink-0"
-                                    title="Delete comment"
+                                    onClick={() => setExpandedCommentsId(item.id)}
+                                    className="text-[11px] font-bold cursor-pointer hover:underline"
+                                    style={{ color: theme.color }}
                                   >
-                                    <X className="h-3 w-3" />
+                                    + Reply
                                   </button>
-                                </div>
-                              ))}
-                            </div>
-                          )}
+                                )}
+                              </div>
 
-                          {expandedCommentsId === item.id && (
-                            <form
-                              onSubmit={(e) => handleAddComment(item.id, e)}
-                              className="flex items-center gap-1.5 pt-0.5"
-                            >
-                              <input
-                                type="text"
-                                placeholder="Write a comment or note..."
-                                value={commentDrafts[item.id] || ""}
-                                onChange={(e) =>
-                                  setCommentDrafts((prev) => ({
-                                    ...prev,
-                                    [item.id]: e.target.value,
-                                  }))
-                                }
-                                className="paper-input flex-1 rounded-full px-3 py-1.5 text-xs bg-[var(--surface-primary)]/95 min-w-0"
-                              />
-                              <button
-                                type="submit"
-                                disabled={
-                                  postingCommentId === item.id ||
-                                  !(commentDrafts[item.id] || "").trim()
-                                }
-                                style={{ backgroundColor: theme.color }}
-                                className="h-8 w-8 rounded-full flex items-center justify-center text-white shadow-2xs disabled:opacity-45 cursor-pointer shrink-0 transition-opacity"
-                                title="Post comment"
+                              <div className="flex items-center gap-0.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditModal(item)}
+                                  className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
+                                  title="Edit item"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteItem(item.id)}
+                                  className="p-1 rounded-full text-[var(--text-muted)] hover:text-[#E11D48] hover:bg-[#E11D48]/10 cursor-pointer transition-colors"
+                                  title="Delete item"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {item.comments.length > 0 && (
+                              <div className="space-y-1">
+                                {item.comments.map((comment) => (
+                                  <div
+                                    key={comment.id}
+                                    className="group/c flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-primary)]/75 px-2 py-0.5 text-[11px]"
+                                  >
+                                    <p className="text-[var(--text-heading)] leading-snug break-words min-w-0 flex-1">
+                                      {comment.content}
+                                    </p>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <span className="text-[10px] text-[var(--text-muted)]">
+                                        {new Date(comment.createdAt).toLocaleDateString("en-US", {
+                                          month: "short",
+                                          day: "numeric",
+                                        })}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteComment(item.id, comment.id)}
+                                        className="p-0.5 rounded-full text-[var(--text-muted)] hover:text-[#E11D48] cursor-pointer sm:opacity-60 group-hover/c:opacity-100"
+                                        title="Delete comment"
+                                      >
+                                        <X className="h-3 w-3" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {expandedCommentsId === item.id && (
+                              <form
+                                onSubmit={(e) => handleAddComment(item.id, e)}
+                                className="flex items-center gap-1.5 pt-0.5"
                               >
-                                <Send className="h-3.5 w-3.5" />
-                              </button>
-                            </form>
-                          )}
+                                <input
+                                  type="text"
+                                  placeholder="Write a comment or note..."
+                                  value={commentDrafts[item.id] || ""}
+                                  onChange={(e) =>
+                                    setCommentDrafts((prev) => ({
+                                      ...prev,
+                                      [item.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="paper-input flex-1 rounded-full px-3 py-1.5 text-xs bg-[var(--surface-primary)]/95 min-w-0"
+                                />
+                                <button
+                                  type="submit"
+                                  disabled={
+                                    postingCommentId === item.id ||
+                                    !(commentDrafts[item.id] || "").trim()
+                                  }
+                                  style={{ backgroundColor: theme.color }}
+                                  className="h-8 w-8 rounded-full flex items-center justify-center text-white shadow-2xs disabled:opacity-45 cursor-pointer shrink-0 transition-opacity"
+                                  title="Post comment"
+                                >
+                                  <Send className="h-3.5 w-3.5" />
+                                </button>
+                              </form>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
                 )}
               </section>
             );
@@ -1358,17 +1323,16 @@ export const BucketListView: React.FC = () => {
                               style={
                                 active
                                   ? {
-                                      backgroundColor: t.color,
-                                      color: "#FFFFFF",
-                                      borderColor: t.color,
-                                    }
+                                    backgroundColor: t.color,
+                                    color: "#FFFFFF",
+                                    borderColor: t.color,
+                                  }
                                   : undefined
                               }
-                              className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer border transition-all inline-flex items-center gap-1 ${
-                                active
-                                  ? "shadow-2xs"
-                                  : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] border-[var(--border-subtle)]"
-                              }`}
+                              className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer border transition-all inline-flex items-center gap-1 ${active
+                                ? "shadow-2xs"
+                                : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] border-[var(--border-subtle)]"
+                                }`}
                             >
                               <span style={!active ? { color: t.color } : undefined}>
                                 <CatIcon className="h-3 w-3" />
@@ -1380,11 +1344,10 @@ export const BucketListView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setFormCategory("__CUSTOM__")}
-                          className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer border transition-all ${
-                            formCategory === "__CUSTOM__"
-                              ? "bg-[#2B3440] border-[#2B3440] text-white"
-                              : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] border-[var(--border-subtle)]"
-                          }`}
+                          className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer border transition-all ${formCategory === "__CUSTOM__"
+                            ? "bg-[#2B3440] border-[#2B3440] text-white"
+                            : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] border-[var(--border-subtle)]"
+                            }`}
                         >
                           + Custom
                         </button>
@@ -1492,8 +1455,8 @@ export const BucketListView: React.FC = () => {
                               checked
                                 ? "COMPLETED"
                                 : formReadingStatus === "COMPLETED"
-                                ? "WANT_TO_READ"
-                                : formReadingStatus
+                                  ? "WANT_TO_READ"
+                                  : formReadingStatus
                             );
                           }
                         }}
