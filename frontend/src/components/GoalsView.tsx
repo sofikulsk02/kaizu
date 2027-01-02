@@ -4,6 +4,17 @@ import React, { useState, useRef } from "react";
 import { Goal, Api } from "../lib/api";
 import { Target, Plus, ArrowRight, Trash2, GripVertical, Search } from "lucide-react";
 
+const GOAL_BIRDS = [
+  "/assets/bird-flamingo.png",
+  "/assets/bird-dance.png",
+  "/assets/bird-toucan-watercolor.png",
+  "/assets/bird-heron.png",
+  "/assets/bird-parrot.png",
+  "/assets/bird-pelican.png",
+  "/assets/bird-ostrich.png",
+  "/assets/bird-crow.png",
+] as const;
+
 const GOAL_CARD_ACCENTS = [
   {
     style: {
@@ -303,6 +314,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             const isBeingDragged = draggedId === goal.id;
             const isDropTarget = dragOverId === goal.id;
             const accent = GOAL_CARD_ACCENTS[idx % GOAL_CARD_ACCENTS.length];
+            const goalBird = GOAL_BIRDS[idx % GOAL_BIRDS.length];
 
             return (
               <div
@@ -367,6 +379,12 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         {goal.title}
                       </h2>
                     </div>
+                    <img
+                      src={goalBird}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none select-none h-7 w-7 sm:h-8 sm:w-8 object-contain shrink-0 opacity-90 group-hover:scale-105 transition-transform"
+                    />
                   </div>
 
                   {goal.description && (

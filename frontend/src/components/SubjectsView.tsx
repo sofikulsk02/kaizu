@@ -4,6 +4,17 @@ import React, { useState, useRef } from "react";
 import { Subject } from "../lib/api";
 import { BookOpen, Plus, Search, ArrowRight, Layers, GripVertical } from "lucide-react";
 
+const SUBJECT_BIRDS = [
+  "/assets/bird-parrot.png",
+  "/assets/bird-toucan-watercolor.png",
+  "/assets/bird-heron.png",
+  "/assets/bird-pelican.png",
+  "/assets/bird-flamingo.png",
+  "/assets/bird-dance.png",
+  "/assets/bird-ostrich.png",
+  "/assets/bird-crow.png",
+] as const;
+
 const SUBJECT_CARD_THEMES = [
   {
     avatarBg: "bg-[#225447]",
@@ -323,6 +334,12 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                         <span>{subject.chapterCount || 0} ch</span>
                       </span>
                     </div>
+                    <img
+                      src={SUBJECT_BIRDS[idx % SUBJECT_BIRDS.length]}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none select-none h-7 w-7 sm:h-8 sm:w-8 object-contain shrink-0 opacity-90 group-hover:scale-105 transition-transform"
+                    />
                   </div>
 
                   <div>

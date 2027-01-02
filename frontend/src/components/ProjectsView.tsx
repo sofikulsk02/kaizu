@@ -302,7 +302,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
               </div>
             </div>
             <img
-              src="/assets/panda-boat.png"
+              src="/assets/bird-heron.png"
               alt=""
               aria-hidden="true"
               className="pointer-events-none select-none h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
@@ -326,7 +326,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
               </div>
             </div>
             <img
-              src="/assets/donkey-flowers.png"
+              src="/assets/bird-parrot.png"
               alt=""
               aria-hidden="true"
               className="pointer-events-none select-none h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
@@ -350,7 +350,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
               </div>
             </div>
             <img
-              src="/assets/goat-leaf.png"
+              src="/assets/bird-flamingo.png"
               alt=""
               aria-hidden="true"
               className="pointer-events-none select-none h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
@@ -443,6 +443,16 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
             const isBeingDragged = draggedId === project.id;
             const isDropTarget = dragOverId === project.id;
             const trees = ["/trees/trees-moon-hill.png", "/trees/trees-trio.png", "/trees/tree-oak.png", "/trees/trees-forest-line.png"];
+            const projectBirds = [
+              "/assets/bird-toucan-watercolor.png",
+              "/assets/bird-pelican.png",
+              "/assets/bird-dance.png",
+              "/assets/bird-ostrich.png",
+              "/assets/bird-crow.png",
+              "/assets/bird-parrot.png",
+              "/assets/bird-heron.png",
+              "/assets/bird-flamingo.png",
+            ];
             const tintColors = ["#225447", "#2C6E7E", "#E46458", "#C87638", "#4A7C51"];
             const tint = tintColors[idx % tintColors.length];
 
@@ -498,6 +508,12 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
                         </span>
                       )}
                     </div>
+                    <img
+                      src={projectBirds[idx % projectBirds.length]}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none select-none h-7 w-7 sm:h-8 sm:w-8 object-contain shrink-0 opacity-90 group-hover:scale-105 transition-transform"
+                    />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">

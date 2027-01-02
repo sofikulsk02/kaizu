@@ -640,10 +640,10 @@ export const BudgetView: React.FC = () => {
                 }}
               >
                 <img
-                  src="/assets/panda-boat.png"
+                  src="/assets/wallet-coins.png"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-3 h-11 w-11 object-contain opacity-85 group-hover:scale-105 transition-transform"
+                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-3 h-11 w-11 object-contain opacity-90 group-hover:scale-105 transition-transform"
                 />
 
                 <div className="relative z-10 space-y-1.5 sm:space-y-2">
@@ -717,10 +717,10 @@ export const BudgetView: React.FC = () => {
                 }}
               >
                 <img
-                  src="/assets/panda-bamboo.png"
+                  src="/assets/wallet-plant.png"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-3 h-11 w-11 object-contain opacity-85 group-hover:scale-105 transition-transform"
+                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-3 h-11 w-11 object-contain opacity-90 group-hover:scale-105 transition-transform"
                 />
 
                 <div className="relative z-10 space-y-1.5 sm:space-y-2">
@@ -794,10 +794,10 @@ export const BudgetView: React.FC = () => {
           }}
         >
           <img
-            src="/assets/panda-bamboo.png"
+            src="/assets/cards-plant.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-90"
           />
           <div className="relative z-10 flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
@@ -827,10 +827,10 @@ export const BudgetView: React.FC = () => {
           }}
         >
           <img
-            src="/assets/rabbit-carrot.png"
+            src="/assets/cards-wallet.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-90"
           />
           <div className="relative z-10 flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
@@ -883,10 +883,10 @@ export const BudgetView: React.FC = () => {
           }}
         >
           <img
-            src="/assets/goat-leaf.png"
+            src="/assets/wallet-plant.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-90"
           />
           <div className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
             Saved (Mo)
@@ -908,10 +908,10 @@ export const BudgetView: React.FC = () => {
           }}
         >
           <img
-            src="/assets/rooster.png"
+            src="/assets/wallet-coins.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-90"
           />
           <div className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
             Income
@@ -957,7 +957,13 @@ export const BudgetView: React.FC = () => {
           </div>
 
           {!summary || summary.categoryBreakdown.length === 0 ? (
-            <div className="rounded-2xl bg-[var(--surface-primary)]/65 p-5 text-center space-y-1.5">
+            <div className="rounded-2xl bg-[var(--surface-primary)]/65 p-5 text-center space-y-2">
+              <img
+                src="/assets/wallet-coins.png"
+                alt=""
+                aria-hidden="true"
+                className="mx-auto h-11 w-11 object-contain opacity-90"
+              />
               <p className="text-xs font-bold text-[var(--text-heading)]">No expenses logged yet</p>
               <p className="text-[11px] text-[var(--text-muted)]">
                 Log your daily or monthly expenses to see category splits automatically.
@@ -1167,10 +1173,10 @@ export const BudgetView: React.FC = () => {
               }}
             >
               <img
-                src="/assets/panda-bamboo.png"
+                src="/assets/wallet-plant.png"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-85"
+                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-90"
               />
               <span className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block truncate">
                 Saved Funds
@@ -1188,10 +1194,10 @@ export const BudgetView: React.FC = () => {
               }}
             >
               <img
-                src="/assets/panda-boat.png"
+                src="/assets/cards-plant.png"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-85"
+                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-90"
               />
               <span className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block truncate">
                 Total Target
@@ -1209,10 +1215,10 @@ export const BudgetView: React.FC = () => {
               }}
             >
               <img
-                src="/assets/donkey-flowers.png"
+                src="/assets/wallet-coins.png"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-85"
+                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-90"
               />
               <span className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block truncate">
                 Funded

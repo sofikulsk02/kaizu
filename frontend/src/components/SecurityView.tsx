@@ -303,10 +303,20 @@ export const SecurityView: React.FC = () => {
     General: "#225447",
   };
 
+  const CATEGORY_CARD_ART: Record<string, string> = {
+    Database: "/assets/card-dark.png",
+    Cloud: "/assets/cards-plant.png",
+    Hosting: "/assets/card-dark.png",
+    "API Key": "/assets/cards-wallet.png",
+    Account: "/assets/cards-plant.png",
+    General: "/assets/cards-wallet.png",
+  };
+
   const renderCard = (card: SecurityCredential) => {
     const pwdKey = `${card.id}:password`;
     const isPwdVisible = !!revealedIds[pwdKey];
     const tint = CATEGORY_TINTS[card.category] || "#225447";
+    const cardArt = CATEGORY_CARD_ART[card.category] || "/assets/card-dark.png";
     const hasDetails = Boolean(
       card.account ||
         card.password ||
@@ -585,18 +595,26 @@ export const SecurityView: React.FC = () => {
         </div>
 
         {/* Footer timestamp */}
-        <div className="pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+        <div className="pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
           <span className="inline-flex items-center space-x-1 font-medium">
             <Lock className="h-3 w-3 text-[var(--forest-green)]" />
             <span>Encrypted at rest</span>
           </span>
-          <span>
-            Updated{" "}
-            {new Date(card.updatedAt).toLocaleDateString(undefined, {
-              month: "short",
-              day: "numeric",
-            })}
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span>
+              Updated{" "}
+              {new Date(card.updatedAt).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
+            <img
+              src={cardArt}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none h-6 w-auto object-contain opacity-90"
+            />
+          </div>
         </div>
       </div>
     );
@@ -701,12 +719,26 @@ export const SecurityView: React.FC = () => {
         </div>
       ) : filteredCredentials.length === 0 ? (
         <div className="paper-card p-10 text-center bg-[var(--surface-primary)] border border-dashed border-[var(--border-strong)] space-y-3">
-          <img
-            src="/trees/trees-trio.png"
-            alt=""
-            aria-hidden="true"
-            className="mx-auto h-24 w-auto object-contain opacity-85"
-          />
+          <div className="flex items-end justify-center gap-3">
+            <img
+              src="/assets/cards-plant.png"
+              alt=""
+              aria-hidden="true"
+              className="h-12 w-auto object-contain opacity-90"
+            />
+            <img
+              src="/trees/trees-trio.png"
+              alt=""
+              aria-hidden="true"
+              className="h-20 w-auto object-contain opacity-85"
+            />
+            <img
+              src="/assets/card-dark.png"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-auto object-contain opacity-90"
+            />
+          </div>
           <div className="text-sm font-bold text-[var(--text-heading)]">
             {credentials.length === 0
               ? "No credential cards saved yet"
