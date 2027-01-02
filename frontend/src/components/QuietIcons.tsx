@@ -194,6 +194,26 @@ export const NavBudgetSvg: React.FC<IconProps> = ({ className = "h-4 w-4" }) => 
   </svg>
 );
 
+export const NavBucketListSvg: React.FC<IconProps> = ({ className = "h-4 w-4" }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M6.5 4.5H17.5C18.33 4.5 19 5.17 19 6V19.5L12 15.8L5 19.5V6C5 5.17 5.67 4.5 6.5 4.5Z"
+      fill="currentColor"
+      fillOpacity="0.14"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M9.5 9.8L11.2 11.4L14.8 8"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const NavActivitySvg: React.FC<IconProps> = ({ className = "h-4 w-4" }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path

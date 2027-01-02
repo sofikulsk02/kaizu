@@ -12,6 +12,7 @@ import thoughtRoutes from "../modules/thoughts";
 import dailyTaskRoutes from "../modules/dailyTasks";
 import securityRoutes from "../modules/security";
 import budgetRoutes from "../modules/budget";
+import bucketListRoutes from "../modules/bucketList";
 
 const router = Router();
 
@@ -50,6 +51,7 @@ router.use("/api/thoughts", thoughtRoutes);
 router.use("/api/daily-tasks", dailyTaskRoutes);
 router.use("/api/security", securityRoutes);
 router.use("/api/budget", budgetRoutes);
+router.use("/api/bucket-list", bucketListRoutes);
 
 export default router;
 

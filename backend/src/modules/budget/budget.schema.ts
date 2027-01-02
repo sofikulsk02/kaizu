@@ -1,6 +1,8 @@
 import { BadRequestError } from "../../core/ApiError";
 
 export type BudgetEntryType = "EXPENSE" | "SAVING" | "INCOME";
+export type BudgetVaultType = "LIQUID" | "EMERGENCY";
+export type BudgetVaultAction = "ADD" | "DEDUCT";
 
 const ALLOWED_CURRENCIES = new Set(["₹", "$", "€", "£", "¥"]);
 
@@ -67,7 +69,15 @@ export function validateUpdateBudgetProfile(body: any) {
   if (!body || typeof body !== "object") {
     throw new BadRequestError("Invalid request body");
   }
-  const dto: { currency?: string; monthlyBudget?: number; monthlyIncome?: number } = {};
+  const dto: {
+    currency?: string;
+    monthlyBudget?: number;
+    monthlyIncome?: number;
+    emergencyBalance?: number;
+    liquidBalance?: number;
+    emergencyTarget?: number;
+    liquidTarget?: number;
+  } = {};
 
   if (body.currency !== undefined) {
     if (typeof body.currency !== "string" || !ALLOWED_CURRENCIES.has(body.currency.trim())) {
@@ -81,8 +91,79 @@ export function validateUpdateBudgetProfile(body: any) {
   if (body.monthlyIncome !== undefined) {
     dto.monthlyIncome = validateNonNegativeNumber(body.monthlyIncome, "monthlyIncome");
   }
+  if (body.emergencyBalance !== undefined) {
+    dto.emergencyBalance = validateNonNegativeNumber(body.emergencyBalance, "emergencyBalance");
+  }
+  if (body.liquidBalance !== undefined) {
+    dto.liquidBalance = validateNonNegativeNumber(body.liquidBalance, "liquidBalance");
+  }
+  if (body.emergencyTarget !== undefined) {
+    dto.emergencyTarget = validateNonNegativeNumber(body.emergencyTarget, "emergencyTarget");
+  }
+  if (body.liquidTarget !== undefined) {
+    dto.liquidTarget = validateNonNegativeNumber(body.liquidTarget, "liquidTarget");
+  }
 
   return dto;
+}
+
+export function validateAdjustVault(body: any) {
+  if (!body || typeof body !== "object") {
+    throw new BadRequestError("Invalid request body");
+  }
+  if (body.vaultType !== "LIQUID" && body.vaultType !== "EMERGENCY") {
+    throw new BadRequestError("vaultType must be LIQUID or EMERGENCY");
+  }
+  if (body.action !== "ADD" && body.action !== "DEDUCT") {
+    throw new BadRequestError("action must be ADD or DEDUCT");
+  }
+  const amount = validatePositiveNumber(body.amount, "amount");
+  const entryDate =
+    body.entryDate && typeof body.entryDate === "string"
+      ? validateEntryDate(body.entryDate)
+      : getTodayDateString();
+  const note =
+    typeof body.note === "string" && body.note.trim() ? body.note.trim().slice(0, 500) : null;
+  const logTransaction = body.logTransaction === true;
+
+  return {
+    vaultType: body.vaultType as BudgetVaultType,
+    action: body.action as BudgetVaultAction,
+    amount,
+    entryDate,
+    note,
+    logTransaction,
+  };
+}
+
+export function validateTransferVault(body: any) {
+  if (!body || typeof body !== "object") {
+    throw new BadRequestError("Invalid request body");
+  }
+  if (body.fromVault !== "LIQUID" && body.fromVault !== "EMERGENCY") {
+    throw new BadRequestError("fromVault must be LIQUID or EMERGENCY");
+  }
+  if (body.toVault !== "LIQUID" && body.toVault !== "EMERGENCY") {
+    throw new BadRequestError("toVault must be LIQUID or EMERGENCY");
+  }
+  if (body.fromVault === body.toVault) {
+    throw new BadRequestError("Source and destination vaults must be different");
+  }
+  const amount = validatePositiveNumber(body.amount, "amount");
+  const entryDate =
+    body.entryDate && typeof body.entryDate === "string"
+      ? validateEntryDate(body.entryDate)
+      : getTodayDateString();
+  const note =
+    typeof body.note === "string" && body.note.trim() ? body.note.trim().slice(0, 500) : null;
+
+  return {
+    fromVault: body.fromVault as BudgetVaultType,
+    toVault: body.toVault as BudgetVaultType,
+    amount,
+    entryDate,
+    note,
+  };
 }
 
 export function validateCreateBudgetGoal(body: any) {

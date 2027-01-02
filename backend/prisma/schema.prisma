@@ -68,6 +68,8 @@ model User {
   budgetProfile          BudgetProfile?
   budgetGoals            BudgetGoal[]
   budgetTransactions     BudgetTransaction[]
+  budgetVaultEntries     BudgetVaultEntry[]
+  bucketItems            BucketItem[]
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
@@ -543,16 +545,83 @@ enum BudgetEntryType {
 }
 
 model BudgetProfile {
-  id            String @id @default(uuid()) @db.Uuid()
-  userId        String @unique @db.Uuid()
-  currency      String @default("₹") @db.VarChar(8)
-  monthlyBudget Float  @default(0)
-  monthlyIncome Float  @default(0)
+  id               String @id @default(uuid()) @db.Uuid()
+  userId           String @unique @db.Uuid()
+  currency         String @default("₹") @db.VarChar(8)
+  monthlyBudget    Float  @default(0)
+  monthlyIncome    Float  @default(0)
+  emergencyBalance Float  @default(0)
+  liquidBalance    Float  @default(0)
+  emergencyTarget  Float  @default(0)
+  liquidTarget     Float  @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
+}
+
+enum BudgetVaultType {
+  LIQUID
+  EMERGENCY
+}
+
+enum BudgetVaultAction {
+  ADD
+  DEDUCT
+}
+
+model BudgetVaultEntry {
+  id        String            @id @default(uuid()) @db.Uuid()
+  userId    String            @db.Uuid()
+  vaultType BudgetVaultType
+  action    BudgetVaultAction
+  amount    Float
+  entryDate String            @db.VarChar(10)
+  note      String?           @db.VarChar(500)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([userId, createdAt])
+  @@index([userId, vaultType])
+}
+
+// ==========================================
+// Bucket List & Recommendations
+// ==========================================
+
+model BucketItem {
+  id          String    @id @default(uuid()) @db.Uuid()
+  userId      String    @db.Uuid()
+  category    String    @default("Movies") @db.VarChar(80)
+  title       String?   @db.VarChar(255)
+  link        String?   @db.Text
+  description String?   @db.Text
+  isCompleted Boolean   @default(false)
+  completedAt DateTime? @db.Timestamp(6)
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments BucketItemComment[]
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([userId, category])
+  @@index([userId, isCompleted, updatedAt])
+}
+
+model BucketItemComment {
+  id           String @id @default(uuid()) @db.Uuid()
+  bucketItemId String @db.Uuid()
+  content      String @db.Text
+
+  bucketItem BucketItem @relation(fields: [bucketItemId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([bucketItemId, createdAt])
 }
 
 model BudgetGoal {

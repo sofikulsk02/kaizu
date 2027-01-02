@@ -296,7 +296,7 @@ export const SecurityView: React.FC = () => {
 
   const CATEGORY_TINTS: Record<string, string> = {
     Database: "#2C6E7E",
-    Cloud: "#E46458",
+    Cloud: "#1F7A8C",
     Hosting: "#225447",
     "API Key": "#C87638",
     Account: "#4A7C51",
@@ -307,44 +307,54 @@ export const SecurityView: React.FC = () => {
     const pwdKey = `${card.id}:password`;
     const isPwdVisible = !!revealedIds[pwdKey];
     const tint = CATEGORY_TINTS[card.category] || "#225447";
+    const hasDetails = Boolean(
+      card.account ||
+        card.password ||
+        card.url ||
+        (card.fields && card.fields.length > 0) ||
+        card.notes
+    );
 
     return (
       <div
         key={card.id}
         style={{
-          background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, ${tint} 10%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${tint} 18%) 100%)`,
+          background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 91%, ${tint} 9%) 0%, color-mix(in srgb, var(--surface-primary) 82%, ${tint} 18%) 100%)`,
         }}
-        className="paper-card relative overflow-hidden p-5 hover:-translate-y-0.5 transition-all flex flex-col justify-between space-y-4"
+        className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3.5"
       >
-        <img
-          src="/trees/tree-oak.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute right-2 bottom-8 h-20 w-auto object-contain opacity-40 [mask-image:radial-gradient(circle_at_bottom_right,black_40%,transparent_92%)]"
-        />
         {/* Card Header */}
-        <div className="relative z-10 space-y-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-2">
-                <h3 className="text-base font-extrabold text-[var(--text-heading)] break-words">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--surface-primary)]/90 shadow-2xs shrink-0"
+                style={{ color: tint }}
+              >
+                <KeyRound className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] leading-tight break-words">
                   {card.title}
                 </h3>
-                <span className="inline-flex items-center rounded-md bg-[var(--pale-sage)] px-2 py-0.5 text-[10px] font-bold text-[var(--forest-green)] border border-[var(--border-default)]">
+                <span
+                  className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold mt-1"
+                  style={{ backgroundColor: `${tint}1A`, color: tint }}
+                >
                   {card.category}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center space-x-1 shrink-0">
+            <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => handleTogglePin(card)}
                 title={card.isPinned ? "Unpin card" : "Pin card"}
-                className={`p-1.5 rounded-lg transition cursor-pointer ${
+                className={`p-1.5 rounded-full transition cursor-pointer ${
                   card.isPinned
-                    ? "bg-[var(--pale-sage)] text-[var(--forest-green)]"
-                    : "text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-heading)]"
+                    ? "bg-[var(--surface-primary)]/90 text-[var(--forest-green)] shadow-2xs"
+                    : "text-[var(--text-muted)] hover:bg-[var(--surface-primary)]/85 hover:text-[var(--text-heading)]"
                 }`}
               >
                 {card.isPinned ? <Pin className="h-3.5 w-3.5" /> : <PinOff className="h-3.5 w-3.5" />}
@@ -352,8 +362,17 @@ export const SecurityView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleOpenEdit(card)}
-                title="Edit card"
-                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-heading)] transition cursor-pointer"
+                disabled={Boolean(card.decryptionFailed)}
+                title={
+                  card.decryptionFailed
+                    ? "Cannot edit while locked with a different vault key"
+                    : "Edit card"
+                }
+                className={`p-1.5 rounded-full transition ${
+                  card.decryptionFailed
+                    ? "text-[var(--text-muted)] opacity-40 cursor-not-allowed"
+                    : "text-[var(--text-muted)] hover:bg-[var(--surface-primary)]/85 hover:text-[var(--text-heading)] cursor-pointer"
+                }`}
               >
                 <Edit3 className="h-3.5 w-3.5" />
               </button>
@@ -361,7 +380,7 @@ export const SecurityView: React.FC = () => {
                 type="button"
                 onClick={() => setDeletingCard(card)}
                 title="Delete card"
-                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                className="p-1.5 rounded-full text-[var(--text-muted)] hover:bg-[#E46458]/12 hover:text-[#E46458] transition cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -369,9 +388,32 @@ export const SecurityView: React.FC = () => {
           </div>
 
           {/* Structured Credential Fields */}
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2">
+            {card.decryptionFailed ? (
+              <div className="rounded-2xl bg-[#C87638]/14 px-3.5 py-3 text-xs text-[#8F4D1A] dark:text-[#F2BA85] space-y-1">
+                <div className="font-bold flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                  <span>Encrypted with a different vault key</span>
+                </div>
+                <p className="text-[11px] opacity-90 leading-relaxed">
+                  Your credentials are still saved in the database, but this card was encrypted using another environment&apos;s{" "}
+                  <code className="font-mono font-bold">VAULT_ENCRYPTION_KEY</code> /{" "}
+                  <code className="font-mono font-bold">JWT_SECRET</code> (e.g. Render). Set the same key in{" "}
+                  <code className="font-mono">backend/.env</code> to unlock it locally.
+                </p>
+              </div>
+            ) : !hasDetails ? (
+              <button
+                type="button"
+                onClick={() => handleOpenEdit(card)}
+                className="w-full text-left rounded-2xl bg-[var(--surface-primary)]/70 hover:bg-[var(--surface-primary)]/90 px-3.5 py-2.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-heading)] transition-colors cursor-pointer"
+              >
+                No credentials stored yet — tap to add account, key, or notes
+              </button>
+            ) : null}
+
             {card.account && (
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-secondary)] px-3 py-2 border border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--surface-primary)]/75 px-3.5 py-2.5">
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Account / Email
@@ -384,7 +426,7 @@ export const SecurityView: React.FC = () => {
                   type="button"
                   onClick={() => handleCopy(`${card.id}:account`, card.account)}
                   title="Copy account"
-                  className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)] cursor-pointer shrink-0"
+                  className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)] cursor-pointer shrink-0"
                 >
                   {copiedKey === `${card.id}:account` ? (
                     <Check className="h-3.5 w-3.5 text-[var(--forest-green)]" />
@@ -396,7 +438,7 @@ export const SecurityView: React.FC = () => {
             )}
 
             {card.password && (
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-secondary)] px-3 py-2 border border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--surface-primary)]/75 px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Password / Secret
@@ -410,7 +452,7 @@ export const SecurityView: React.FC = () => {
                     type="button"
                     onClick={() => toggleReveal(pwdKey)}
                     title={isPwdVisible ? "Hide secret" : "Reveal secret"}
-                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)] cursor-pointer"
+                    className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)] cursor-pointer"
                   >
                     {isPwdVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
@@ -418,7 +460,7 @@ export const SecurityView: React.FC = () => {
                     type="button"
                     onClick={() => handleCopy(pwdKey, card.password)}
                     title="Copy password"
-                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)] cursor-pointer"
+                    className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)] cursor-pointer"
                   >
                     {copiedKey === pwdKey ? (
                       <Check className="h-3.5 w-3.5 text-[var(--forest-green)]" />
@@ -431,7 +473,7 @@ export const SecurityView: React.FC = () => {
             )}
 
             {card.url && (
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-secondary)] px-3 py-2 border border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--surface-primary)]/75 px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     URL / Endpoint
@@ -447,7 +489,7 @@ export const SecurityView: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Open URL"
-                      className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)]"
+                      className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)]"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -456,7 +498,7 @@ export const SecurityView: React.FC = () => {
                     type="button"
                     onClick={() => handleCopy(`${card.id}:url`, card.url)}
                     title="Copy URL"
-                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)] cursor-pointer"
+                    className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--forest-green)] hover:bg-[var(--surface-primary)] cursor-pointer"
                   >
                     {copiedKey === `${card.id}:url` ? (
                       <Check className="h-3.5 w-3.5 text-[var(--forest-green)]" />
@@ -470,7 +512,7 @@ export const SecurityView: React.FC = () => {
 
             {/* Custom Detail Rows */}
             {card.fields && card.fields.length > 0 && (
-              <div className="space-y-1.5 pt-1">
+              <div className="space-y-1.5">
                 {card.fields.map((field, idx) => {
                   const fieldKey = `${card.id}:field:${idx}`;
                   const isSecret = Boolean(field.isSecret);
@@ -478,7 +520,7 @@ export const SecurityView: React.FC = () => {
                   return (
                     <div
                       key={fieldKey}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-secondary)]/70 px-3 py-1.5 border border-[var(--border-subtle)]"
+                      className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--surface-primary)]/70 px-3.5 py-2"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -499,7 +541,7 @@ export const SecurityView: React.FC = () => {
                               type="button"
                               onClick={() => toggleReveal(fieldKey)}
                               title={isVisible ? "Hide" : "Reveal"}
-                              className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
+                              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
                             >
                               {isVisible ? (
                                 <EyeOff className="h-3.5 w-3.5" />
@@ -512,7 +554,7 @@ export const SecurityView: React.FC = () => {
                             type="button"
                             onClick={() => handleCopy(fieldKey, field.value)}
                             title={`Copy ${field.label}`}
-                            className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--forest-green)] cursor-pointer"
+                            className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--forest-green)] cursor-pointer"
                           >
                             {copiedKey === fieldKey ? (
                               <Check className="h-3.5 w-3.5 text-[var(--forest-green)]" />
@@ -530,7 +572,7 @@ export const SecurityView: React.FC = () => {
 
             {/* Notes */}
             {card.notes && (
-              <div className="rounded-lg bg-[var(--surface-inset)]/60 px-3 py-2 border border-[var(--border-subtle)]">
+              <div className="rounded-2xl bg-[var(--surface-primary)]/65 px-3.5 py-2.5">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-0.5">
                   Details / Notes
                 </div>
@@ -543,8 +585,8 @@ export const SecurityView: React.FC = () => {
         </div>
 
         {/* Footer timestamp */}
-        <div className="relative z-10 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-          <span className="inline-flex items-center space-x-1">
+        <div className="pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+          <span className="inline-flex items-center space-x-1 font-medium">
             <Lock className="h-3 w-3 text-[var(--forest-green)]" />
             <span>Encrypted at rest</span>
           </span>
@@ -593,44 +635,49 @@ export const SecurityView: React.FC = () => {
       </div>
 
       {/* Search + Category Filters */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)] pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by service, account, URL, or notes..."
-            className="w-full rounded-xl bg-[var(--surface-primary)] border border-[var(--border-default)] pl-10 pr-4 py-2.5 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--forest-green)]"
+            className="paper-input w-full rounded-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-[var(--surface-primary)]/90"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:pb-0">
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
               selectedCategory === "ALL"
-                ? "bg-[var(--forest-green)] text-white border-[var(--forest-green)]"
-                : "bg-[var(--surface-primary)] text-[var(--text-muted)] border-[var(--border-default)] hover:text-[var(--text-heading)]"
+                ? "bg-[#225447] text-white shadow-2xs"
+                : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
             }`}
           >
             All
           </button>
-          {availableCategories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer shrink-0 ${
-                selectedCategory === cat
-                  ? "bg-[var(--forest-green)] text-white border-[var(--forest-green)]"
-                  : "bg-[var(--surface-primary)] text-[var(--text-muted)] border-[var(--border-default)] hover:text-[var(--text-heading)]"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          {availableCategories.map((cat) => {
+            const catTint = CATEGORY_TINTS[cat] || "#225447";
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(active ? "ALL" : cat)}
+                style={active ? { backgroundColor: catTint, color: "#FFFFFF" } : undefined}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
+                  active
+                    ? "shadow-2xs"
+                    : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
         </div>
       </div>
 

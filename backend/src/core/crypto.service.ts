@@ -1,11 +1,19 @@
 import crypto from "crypto";
-import { vaultEncryptionKey } from "../config";
+import { jwtSecret, vaultEncryptionKey } from "../config";
 
 const ALGORITHM = "aes-256-gcm";
 const PREFIX = "enc:v1:";
 
-function getDerivedKey(): Buffer {
-  return crypto.createHash("sha256").update(vaultEncryptionKey).digest();
+function deriveKey(secret: string): Buffer {
+  return crypto.createHash("sha256").update(secret).digest();
+}
+
+function getCandidateDecryptKeys(): Buffer[] {
+  const keys = [deriveKey(vaultEncryptionKey)];
+  if (jwtSecret && jwtSecret !== vaultEncryptionKey) {
+    keys.push(deriveKey(jwtSecret));
+  }
+  return keys;
 }
 
 export class CryptoService {
@@ -19,7 +27,7 @@ export class CryptoService {
     }
 
     const iv = crypto.randomBytes(12);
-    const key = getDerivedKey();
+    const key = deriveKey(vaultEncryptionKey);
     const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
 
     const encrypted = Buffer.concat([
@@ -50,22 +58,25 @@ export class CryptoService {
       return null;
     }
 
-    try {
-      const iv = Buffer.from(parts[0], "base64");
-      const authTag = Buffer.from(parts[1], "base64");
-      const encrypted = Buffer.from(parts[2], "base64");
+    const iv = Buffer.from(parts[0], "base64");
+    const authTag = Buffer.from(parts[1], "base64");
+    const encrypted = Buffer.from(parts[2], "base64");
 
-      const key = getDerivedKey();
-      const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
-      decipher.setAuthTag(authTag);
+    for (const key of getCandidateDecryptKeys()) {
+      try {
+        const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
+        decipher.setAuthTag(authTag);
 
-      const decrypted = Buffer.concat([
-        decipher.update(encrypted),
-        decipher.final(),
-      ]);
-      return decrypted.toString("utf8");
-    } catch {
-      return null;
+        const decrypted = Buffer.concat([
+          decipher.update(encrypted),
+          decipher.final(),
+        ]);
+        return decrypted.toString("utf8");
+      } catch {
+        // Try next candidate key
+      }
     }
+
+    return null;
   }
 }

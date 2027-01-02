@@ -6,11 +6,14 @@ import {
   BudgetOverview,
   BudgetGoal,
   BudgetEntryType,
+  BudgetVaultType,
+  BudgetVaultAction,
 } from "../lib/api";
 import {
   Wallet,
   PiggyBank,
   Plus,
+  Minus,
   Pencil,
   Trash2,
   ChevronLeft,
@@ -22,7 +25,11 @@ import {
   TrendingUp,
   SlidersHorizontal,
   Search,
-  Calendar,
+  ShieldCheck,
+  Droplets,
+  ArrowLeftRight,
+  History,
+  AlertTriangle,
 } from "lucide-react";
 import { Portal } from "./Portal";
 
@@ -76,6 +83,7 @@ function formatMoney(amount: number, currency: string): string {
 }
 
 export const BudgetView: React.FC = () => {
+  const [activeBudgetTab, setActiveBudgetTab] = useState<"overview" | "goals">("overview");
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonth);
   const [overview, setOverview] = useState<BudgetOverview | null>(
     () => budgetSessionCache.get(getCurrentMonth()) || null
@@ -92,7 +100,30 @@ export const BudgetView: React.FC = () => {
   const [settingsCurrency, setSettingsCurrency] = useState("₹");
   const [settingsBudget, setSettingsBudget] = useState("");
   const [settingsIncome, setSettingsIncome] = useState("");
+  const [settingsLiquidTarget, setSettingsLiquidTarget] = useState("");
+  const [settingsEmergencyTarget, setSettingsEmergencyTarget] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
+
+  // Global Vault Adjust / Transfer / History State
+  const [vaultModal, setVaultModal] = useState<{
+    vaultType: BudgetVaultType;
+    action: BudgetVaultAction;
+  } | null>(null);
+  const [vaultAmount, setVaultAmount] = useState("");
+  const [vaultDate, setVaultDate] = useState(getTodayDate);
+  const [vaultNote, setVaultNote] = useState("");
+  const [vaultLogTx, setVaultLogTx] = useState(false);
+  const [savingVault, setSavingVault] = useState(false);
+  const [vaultError, setVaultError] = useState<string | null>(null);
+
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferFrom, setTransferFrom] = useState<BudgetVaultType>("LIQUID");
+  const [transferAmount, setTransferAmount] = useState("");
+  const [transferNote, setTransferNote] = useState("");
+  const [savingTransfer, setSavingTransfer] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
+
+  const [showVaultHistory, setShowVaultHistory] = useState(false);
 
   // Create / Edit Savings Goal Modal
   const [showGoalModal, setShowGoalModal] = useState(false);
@@ -160,7 +191,13 @@ export const BudgetView: React.FC = () => {
   const currency = overview?.profile.currency || "₹";
   const goals = overview?.goals || [];
   const transactions = overview?.transactions || [];
+  const vaultEntries = overview?.vaultEntries || [];
   const summary = overview?.summary;
+  const liquidBalance = overview?.profile.liquidBalance ?? 0;
+  const emergencyBalance = overview?.profile.emergencyBalance ?? 0;
+  const liquidTarget = overview?.profile.liquidTarget ?? 0;
+  const emergencyTarget = overview?.profile.emergencyTarget ?? 0;
+  const totalVaultReserve = Math.round((liquidBalance + emergencyBalance) * 100) / 100;
 
   const filteredTransactions = useMemo(() => {
     const q = txSearch.trim().toLowerCase();
@@ -181,6 +218,12 @@ export const BudgetView: React.FC = () => {
     setSettingsCurrency(currency);
     setSettingsBudget(overview?.profile.monthlyBudget ? String(overview.profile.monthlyBudget) : "");
     setSettingsIncome(overview?.profile.monthlyIncome ? String(overview.profile.monthlyIncome) : "");
+    setSettingsLiquidTarget(
+      overview?.profile.liquidTarget ? String(overview.profile.liquidTarget) : ""
+    );
+    setSettingsEmergencyTarget(
+      overview?.profile.emergencyTarget ? String(overview.profile.emergencyTarget) : ""
+    );
     setShowSettingsModal(true);
   };
 
@@ -192,6 +235,8 @@ export const BudgetView: React.FC = () => {
         currency: settingsCurrency,
         monthlyBudget: settingsBudget ? Number(settingsBudget) : 0,
         monthlyIncome: settingsIncome ? Number(settingsIncome) : 0,
+        liquidTarget: settingsLiquidTarget ? Number(settingsLiquidTarget) : 0,
+        emergencyTarget: settingsEmergencyTarget ? Number(settingsEmergencyTarget) : 0,
       });
       setShowSettingsModal(false);
       await loadOverview(selectedMonth);
@@ -199,6 +244,79 @@ export const BudgetView: React.FC = () => {
       setError(err.message || "Failed to save budget settings");
     } finally {
       setSavingSettings(false);
+    }
+  };
+
+  const openVaultAdjust = (vaultType: BudgetVaultType, action: BudgetVaultAction) => {
+    setVaultModal({ vaultType, action });
+    setVaultAmount("");
+    setVaultDate(getTodayDate());
+    setVaultNote("");
+    setVaultLogTx(false);
+    setVaultError(null);
+  };
+
+  const handleSaveVaultAdjust = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!vaultModal || !vaultAmount || Number(vaultAmount) <= 0) return;
+    setSavingVault(true);
+    setVaultError(null);
+    try {
+      await Api.adjustBudgetVault({
+        vaultType: vaultModal.vaultType,
+        action: vaultModal.action,
+        amount: Number(vaultAmount),
+        entryDate: vaultDate,
+        note: vaultNote.trim() || null,
+        logTransaction: vaultLogTx,
+      });
+      setVaultModal(null);
+      await loadOverview(selectedMonth);
+    } catch (err: any) {
+      setVaultError(err.message || "Failed to update vault");
+    } finally {
+      setSavingVault(false);
+    }
+  };
+
+  const openTransfer = (from: BudgetVaultType = "LIQUID") => {
+    setTransferFrom(from);
+    setTransferAmount("");
+    setTransferNote("");
+    setTransferError(null);
+    setShowTransferModal(true);
+  };
+
+  const handleTransferVault = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!transferAmount || Number(transferAmount) <= 0) return;
+    setSavingTransfer(true);
+    setTransferError(null);
+    try {
+      const toVault: BudgetVaultType = transferFrom === "LIQUID" ? "EMERGENCY" : "LIQUID";
+      await Api.transferBudgetVault({
+        fromVault: transferFrom,
+        toVault,
+        amount: Number(transferAmount),
+        entryDate: getTodayDate(),
+        note: transferNote.trim() || null,
+      });
+      setShowTransferModal(false);
+      await loadOverview(selectedMonth);
+    } catch (err: any) {
+      setTransferError(err.message || "Failed to transfer between vaults");
+    } finally {
+      setSavingTransfer(false);
+    }
+  };
+
+  const handleDeleteVaultEntry = async (id: string) => {
+    if (!confirm("Delete this vault entry and revert its balance change?")) return;
+    try {
+      await Api.deleteBudgetVaultEntry(id);
+      await loadOverview(selectedMonth);
+    } catch (err: any) {
+      setError(err.message || "Failed to delete vault entry");
     }
   };
 
@@ -432,17 +550,256 @@ export const BudgetView: React.FC = () => {
         </div>
       )}
 
+      {/* Always-visible Budget Sub-tabs: Budget Overview vs Savings Goals */}
+      <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-primary)]/75 p-1 shadow-2xs w-full sm:w-auto">
+        <button
+          type="button"
+          onClick={() => setActiveBudgetTab("overview")}
+          className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+            activeBudgetTab === "overview"
+              ? "bg-[#225447] text-white shadow-2xs"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+          }`}
+        >
+          <Wallet className="h-3.5 w-3.5 shrink-0" />
+          <span>Budget &amp; Vaults</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveBudgetTab("goals")}
+          className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+            activeBudgetTab === "goals"
+              ? "bg-[#225447] text-white shadow-2xs"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+          }`}
+        >
+          <PiggyBank className="h-3.5 w-3.5 shrink-0" />
+          <span>Savings Goals</span>
+          <span
+            className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+              activeBudgetTab === "goals"
+                ? "bg-white/20 text-white"
+                : "bg-[#225447]/12 text-[#1A4237] dark:text-[#82C9B5]"
+            }`}
+          >
+            {goals.length}
+          </span>
+        </button>
+      </div>
+
+      {activeBudgetTab === "overview" && (
+        <>
+      {/* SECTION 0: GLOBAL MONEY VAULTS (Persistent, never resets monthly) */}
+      <div className="space-y-2.5 sm:space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] flex items-center gap-1.5 truncate">
+              <ShieldCheck className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[#225447] dark:text-[#82C9B5] shrink-0" />
+              <span>Global Vaults</span>
+            </h2>
+            <span className="hidden xs:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#225447]/10 text-[#1A4237] dark:text-[#82C9B5] shrink-0">
+              {formatMoney(totalVaultReserve, currency)} total
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => openTransfer("LIQUID")}
+              className="rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-bold bg-[var(--surface-primary)]/85 hover:bg-[var(--surface-primary)] text-[var(--text-heading)] inline-flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+              title="Move money between Liquid & Emergency vaults"
+            >
+              <ArrowLeftRight className="h-3 w-3 text-[#2C6E7E]" />
+              <span>Transfer</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowVaultHistory(true)}
+              className="rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-bold bg-[var(--surface-primary)]/85 hover:bg-[var(--surface-primary)] text-[var(--text-secondary)] hover:text-[var(--text-heading)] inline-flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+              title="View global vault log"
+            >
+              <History className="h-3 w-3" />
+              <span>Log{vaultEntries.length > 0 ? ` (${vaultEntries.length})` : ""}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:gap-4">
+          {/* LIQUID GLOBAL VAULT */}
+          {(() => {
+            const liquidPct =
+              liquidTarget > 0 ? Math.min(100, Math.round((liquidBalance / liquidTarget) * 100)) : 0;
+            return (
+              <div
+                className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-3.5 shadow-2xs hover:shadow-md transition-all"
+                style={{
+                  background:
+                    "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #2C6E7E 10%) 0%, color-mix(in srgb, var(--surface-primary) 80%, #2C6E7E 20%) 100%)",
+                }}
+              >
+                <img
+                  src="/assets/panda-boat.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-3 h-11 w-11 object-contain opacity-85 group-hover:scale-105 transition-transform"
+                />
+
+                <div className="relative z-10 space-y-1.5 sm:space-y-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#1F5563] dark:text-[#86C9D9] truncate">
+                      <Droplets className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">Liquid Vault</span>
+                    </span>
+                    <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-[var(--surface-primary)]/85 text-[#1F5563] dark:text-[#86C9D9] shrink-0">
+                      Global
+                    </span>
+                  </div>
+
+                  <div className="text-xl sm:text-3xl font-extrabold text-[var(--text-heading)] tracking-tight truncate">
+                    {formatMoney(liquidBalance, currency)}
+                  </div>
+
+                  {liquidTarget > 0 ? (
+                    <div className="space-y-1">
+                      <div className="h-1.5 w-full rounded-full bg-[var(--surface-primary)]/75 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#2C6E7E] transition-all duration-500"
+                          style={{ width: `${liquidPct}%` }}
+                        />
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-muted)] truncate">
+                        {liquidPct}% of {formatMoney(liquidTarget, currency)}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">
+                      Use first before touching emergency
+                    </p>
+                  )}
+                </div>
+
+                <div className="relative z-10 grid grid-cols-2 gap-1.5 sm:flex sm:items-center sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openVaultAdjust("LIQUID", "ADD")}
+                    className="rounded-full px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-[#2C6E7E] text-white hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1 shadow-2xs"
+                  >
+                    <Plus className="h-3 w-3 shrink-0" />
+                    <span>Add</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openVaultAdjust("LIQUID", "DEDUCT")}
+                    className="rounded-full px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-[var(--surface-primary)]/90 text-[var(--text-heading)] hover:bg-[var(--surface-primary)] active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1 shadow-2xs"
+                  >
+                    <Minus className="h-3 w-3 shrink-0" />
+                    <span>Use</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* EMERGENCY FUND GLOBAL VAULT */}
+          {(() => {
+            const emergencyPct =
+              emergencyTarget > 0
+                ? Math.min(100, Math.round((emergencyBalance / emergencyTarget) * 100))
+                : 0;
+            return (
+              <div
+                className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-3.5 shadow-2xs hover:shadow-md transition-all"
+                style={{
+                  background:
+                    "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 0%, color-mix(in srgb, var(--surface-primary) 79%, #225447 21%) 100%)",
+                }}
+              >
+                <img
+                  src="/assets/panda-bamboo.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none hidden sm:block absolute right-3 bottom-3 h-11 w-11 object-contain opacity-85 group-hover:scale-105 transition-transform"
+                />
+
+                <div className="relative z-10 space-y-1.5 sm:space-y-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#1A4237] dark:text-[#82C9B5] truncate">
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">Emergency</span>
+                    </span>
+                    <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-[var(--surface-primary)]/85 text-[#1A4237] dark:text-[#82C9B5] shrink-0">
+                      Locked
+                    </span>
+                  </div>
+
+                  <div className="text-xl sm:text-3xl font-extrabold text-[var(--text-heading)] tracking-tight truncate">
+                    {formatMoney(emergencyBalance, currency)}
+                  </div>
+
+                  {emergencyTarget > 0 ? (
+                    <div className="space-y-1">
+                      <div className="h-1.5 w-full rounded-full bg-[var(--surface-primary)]/75 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#225447] transition-all duration-500"
+                          style={{ width: `${emergencyPct}%` }}
+                        />
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-muted)] truncate">
+                        {emergencyPct}% of {formatMoney(emergencyTarget, currency)}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">
+                      Protected — touch only in emergencies
+                    </p>
+                  )}
+                </div>
+
+                <div className="relative z-10 grid grid-cols-2 gap-1.5 sm:flex sm:items-center sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openVaultAdjust("EMERGENCY", "ADD")}
+                    className="rounded-full px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-[#225447] text-white hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1 shadow-2xs"
+                  >
+                    <Plus className="h-3 w-3 shrink-0" />
+                    <span>Add</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openVaultAdjust("EMERGENCY", "DEDUCT")}
+                    className="rounded-full px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-[var(--surface-primary)]/90 text-[#B83227] dark:text-[#F59B92] hover:bg-[var(--surface-primary)] active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1 shadow-2xs"
+                  >
+                    <Minus className="h-3 w-3 shrink-0" />
+                    <span>Deduct</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      </div>
+
       {/* 4 Standalone Simple KPI Cards (2x2 on mobile, no outer nested box) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
-        {/* Card 1: Saved Across Goals */}
-        <div
-          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+        {/* Card 1: Saved Across Goals (Click to jump to Savings Goals tab) */}
+        <button
+          type="button"
+          onClick={() => setActiveBudgetTab("goals")}
+          className="relative overflow-hidden text-left rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs hover:shadow-md transition-all cursor-pointer"
           style={{
             background:
               "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%), color-mix(in srgb, var(--surface-primary) 82%, #225447 18%))",
           }}
         >
-          <div className="flex items-center justify-between gap-1">
+          <img
+            src="/assets/panda-bamboo.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
               Goal Savings
             </span>
@@ -450,17 +807,17 @@ export const BudgetView: React.FC = () => {
               {overallGoalPct}%
             </span>
           </div>
-          <div className="text-lg sm:text-2xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] truncate">
+          <div className="relative z-10 text-lg sm:text-2xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] truncate pr-8">
             {formatMoney(totalSaved, currency)}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)] truncate">
-            of {formatMoney(totalTarget, currency)}
+          <div className="relative z-10 text-[11px] text-[var(--text-muted)] truncate pr-8">
+            of {formatMoney(totalTarget, currency)} · View →
           </div>
-        </div>
+        </button>
 
         {/* Card 2: Monthly Spending */}
         <div
-          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
           style={{
             background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, ${
               isOverBudget ? "#E46458" : "#2C6E7E"
@@ -469,7 +826,13 @@ export const BudgetView: React.FC = () => {
             } 18%))`,
           }}
         >
-          <div className="flex items-center justify-between gap-1">
+          <img
+            src="/assets/rabbit-carrot.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
               Spent
             </span>
@@ -486,7 +849,7 @@ export const BudgetView: React.FC = () => {
             )}
           </div>
           <div
-            className={`text-lg sm:text-2xl font-extrabold truncate ${
+            className={`relative z-10 text-lg sm:text-2xl font-extrabold truncate pr-8 ${
               isOverBudget
                 ? "text-[#B83227] dark:text-[#F59B92]"
                 : "text-[#1F5563] dark:text-[#86C9D9]"
@@ -495,7 +858,7 @@ export const BudgetView: React.FC = () => {
             {formatMoney(monthlySpent, currency)}
           </div>
           {monthlyBudgetCap > 0 ? (
-            <div className="text-[11px] text-[var(--text-muted)] truncate">
+            <div className="relative z-10 text-[11px] text-[var(--text-muted)] truncate pr-8">
               {isOverBudget
                 ? `Over ${formatMoney(monthlySpent - monthlyBudgetCap, currency)}`
                 : `${formatMoney(monthlyBudgetCap - monthlySpent, currency)} left`}
@@ -504,7 +867,7 @@ export const BudgetView: React.FC = () => {
             <button
               type="button"
               onClick={openSettings}
-              className="text-[11px] font-bold text-[#2C6E7E] hover:underline cursor-pointer truncate block"
+              className="relative z-10 text-[11px] font-bold text-[#2C6E7E] hover:underline cursor-pointer truncate block"
             >
               + Set limit
             </button>
@@ -513,35 +876,47 @@ export const BudgetView: React.FC = () => {
 
         {/* Card 3: Added to Savings This Month */}
         <div
-          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
           style={{
             background:
               "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%), color-mix(in srgb, var(--surface-primary) 82%, #4A7C51 18%))",
           }}
         >
-          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+          <img
+            src="/assets/goat-leaf.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+          />
+          <div className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
             Saved (Mo)
           </div>
-          <div className="text-lg sm:text-2xl font-extrabold text-[#2D5933] dark:text-[#8FD199] truncate">
+          <div className="relative z-10 text-lg sm:text-2xl font-extrabold text-[#2D5933] dark:text-[#8FD199] truncate pr-8">
             {formatMoney(summary?.monthlySaved || 0, currency)}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)] truncate">
+          <div className="relative z-10 text-[11px] text-[var(--text-muted)] truncate pr-8">
             This month
           </div>
         </div>
 
         {/* Card 4: Monthly Income */}
         <div
-          className="rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 space-y-1.5 shadow-2xs"
           style={{
             background:
               "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #C87638 12%), color-mix(in srgb, var(--surface-primary) 82%, #C87638 18%))",
           }}
         >
-          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+          <img
+            src="/assets/rooster.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-8 w-8 sm:h-9 sm:w-9 object-contain opacity-85"
+          />
+          <div className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
             Income
           </div>
-          <div className="text-lg sm:text-2xl font-extrabold text-[#8F4D1A] dark:text-[#F2BA85] truncate">
+          <div className="relative z-10 text-lg sm:text-2xl font-extrabold text-[#8F4D1A] dark:text-[#F2BA85] truncate pr-8">
             {formatMoney(
               (summary?.monthlyIncomeActual || 0) > 0
                 ? summary!.monthlyIncomeActual
@@ -549,7 +924,7 @@ export const BudgetView: React.FC = () => {
               currency
             )}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)] truncate">
+          <div className="relative z-10 text-[11px] text-[var(--text-muted)] truncate pr-8">
             {(summary?.monthlyIncomeActual || 0) > 0
               ? "This month"
               : overview?.profile.monthlyIncome
@@ -557,182 +932,6 @@ export const BudgetView: React.FC = () => {
               : "Not set"}
           </div>
         </div>
-      </div>
-
-      {/* SECTION 1: SAVINGS GOALS / BUCKETS (2-column on mobile) */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] flex items-center gap-2 truncate">
-              <PiggyBank className="h-4 w-4 sm:h-5 sm:w-5 text-[#225447] dark:text-[#82C9B5] shrink-0" />
-              <span>Savings Goals</span>
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={openCreateGoal}
-            className="paper-btn-primary rounded-full px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Goal</span>
-          </button>
-        </div>
-
-        {loading && goals.length === 0 ? (
-          <div className="rounded-3xl bg-[var(--surface-primary)]/70 p-8 text-center text-xs text-[var(--text-muted)] animate-pulse">
-            Loading your budget &amp; savings...
-          </div>
-        ) : goals.length === 0 ? (
-          <div
-            className="rounded-3xl p-7 text-center space-y-3"
-            style={{
-              background:
-                "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%), color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%))",
-            }}
-          >
-            <div className="flex justify-center">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#225447]/15 text-[#225447] dark:text-[#82C9B5]">
-                <PiggyBank className="h-5 w-5" />
-              </span>
-            </div>
-            <div className="font-extrabold text-sm text-[var(--text-heading)]">
-              No savings goals yet
-            </div>
-            <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
-              Add a target like &quot;MacBook Pro&quot; to track how much you&apos;ve saved.
-            </p>
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={openCreateGoal}
-                className="paper-btn-primary rounded-full px-5 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add First Goal</span>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
-            {goals.map((g, idx) => {
-              const accent = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
-              const pct =
-                g.targetAmount > 0
-                  ? Math.min(100, Math.round((g.savedAmount / g.targetAmount) * 100))
-                  : 0;
-              const remaining = Math.max(0, Math.round((g.targetAmount - g.savedAmount) * 100) / 100);
-              const isFunded = g.savedAmount >= g.targetAmount;
-              const monthsLeft =
-                !isFunded && g.monthlyTarget && g.monthlyTarget > 0
-                  ? Math.ceil(remaining / g.monthlyTarget)
-                  : null;
-
-              return (
-                <div
-                  key={g.id}
-                  className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
-                  style={{
-                    background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 91%, ${accent} 9%) 0%, color-mix(in srgb, var(--surface-primary) 83%, ${accent} 17%) 100%)`,
-                  }}
-                >
-                  <img
-                    src={TREE_ASSETS[idx % TREE_ASSETS.length]}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-12 h-24 w-auto object-contain opacity-25 group-hover:opacity-40 transition-opacity"
-                  />
-
-                  <div className="relative z-10 space-y-2">
-                    <div className="flex items-center justify-between gap-1">
-                      <span
-                        className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-primary)]/85 truncate max-w-[90px]"
-                        style={{ color: accent }}
-                      >
-                        {g.category}
-                      </span>
-
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => openEditGoal(g)}
-                          className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
-                          title="Edit goal"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteGoal(g.id, g.title)}
-                          className="p-1 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
-                          title="Delete goal"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] line-clamp-1">
-                      {g.title}
-                    </h3>
-
-                    {/* Saved vs Budget */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-baseline justify-between gap-1 flex-wrap">
-                        <span className="text-base sm:text-xl font-extrabold text-[var(--text-heading)]">
-                          {formatMoney(g.savedAmount, currency)}
-                        </span>
-                        <span className="text-[11px] font-bold text-[var(--text-muted)]">
-                          / {formatMoney(g.targetAmount, currency)}
-                        </span>
-                      </div>
-
-                      <div className="h-2 w-full rounded-full bg-[var(--surface-primary)]/75 overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{
-                            width: `${pct}%`,
-                            backgroundColor: isFunded ? "#4A7C51" : accent,
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)]">
-                        <span>{isFunded ? "Funded!" : `${pct}% saved`}</span>
-                        {g.targetDate && (
-                          <span className="hidden sm:inline text-[var(--text-muted)]">
-                            {new Date(g.targetDate).toLocaleDateString("en-US", {
-                              month: "short",
-                              year: "2-digit",
-                            })}
-                          </span>
-                        )}
-                      </div>
-
-                      {monthsLeft !== null && (
-                        <div className="hidden sm:block text-[11px] text-[var(--text-muted)]">
-                          ~{monthsLeft} mo{monthsLeft > 1 ? "s" : ""} at {formatMoney(g.monthlyTarget!, currency)}/mo
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => openContribute(g)}
-                      className="w-full sm:w-auto rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-bold text-white shadow-2xs hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1"
-                      style={{ backgroundColor: accent }}
-                    >
-                      <Plus className="h-3 w-3" />
-                      <span>Save</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* SECTION 2: MONTHLY SPENDING BREAKDOWN & LEDGER */}
@@ -952,6 +1151,260 @@ export const BudgetView: React.FC = () => {
           )}
         </div>
       </div>
+        </>
+      )}
+
+      {/* TAB 2: SAVINGS GOALS / GOAL FUNDS */}
+      {activeBudgetTab === "goals" && (
+        <div className="space-y-4">
+          {/* Goal Funds Summary Strip */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+            <div
+              className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3 sm:p-4 space-y-1 shadow-2xs"
+              style={{
+                background:
+                  "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%), color-mix(in srgb, var(--surface-primary) 82%, #225447 18%))",
+              }}
+            >
+              <img
+                src="/assets/panda-bamboo.png"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-85"
+              />
+              <span className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block truncate">
+                Saved Funds
+              </span>
+              <div className="relative z-10 text-base sm:text-2xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] truncate sm:pr-8">
+                {formatMoney(totalSaved, currency)}
+              </div>
+            </div>
+
+            <div
+              className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3 sm:p-4 space-y-1 shadow-2xs"
+              style={{
+                background:
+                  "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #2C6E7E 12%), color-mix(in srgb, var(--surface-primary) 82%, #2C6E7E 18%))",
+              }}
+            >
+              <img
+                src="/assets/panda-boat.png"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-85"
+              />
+              <span className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block truncate">
+                Total Target
+              </span>
+              <div className="relative z-10 text-base sm:text-2xl font-extrabold text-[#1F5563] dark:text-[#86C9D9] truncate sm:pr-8">
+                {formatMoney(totalTarget, currency)}
+              </div>
+            </div>
+
+            <div
+              className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-3 sm:p-4 space-y-1 shadow-2xs"
+              style={{
+                background:
+                  "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%), color-mix(in srgb, var(--surface-primary) 82%, #4A7C51 18%))",
+              }}
+            >
+              <img
+                src="/assets/donkey-flowers.png"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-2 h-8 w-8 object-contain opacity-85"
+              />
+              <span className="relative z-10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block truncate">
+                Funded
+              </span>
+              <div className="relative z-10 text-base sm:text-2xl font-extrabold text-[#2D5933] dark:text-[#8FD199] truncate sm:pr-8">
+                {overallGoalPct}%
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-heading)] flex items-center gap-2 truncate">
+                  <PiggyBank className="h-4 w-4 sm:h-5 sm:w-5 text-[#225447] dark:text-[#82C9B5] shrink-0" />
+                  <span>Savings Goals</span>
+                </h2>
+                <p className="hidden sm:block text-xs text-[var(--text-muted)]">
+                  Dedicated goal funds you are building over time.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={openCreateGoal}
+                className="paper-btn-primary rounded-full px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Goal</span>
+              </button>
+            </div>
+
+            {loading && goals.length === 0 ? (
+              <div className="rounded-3xl bg-[var(--surface-primary)]/70 p-8 text-center text-xs text-[var(--text-muted)] animate-pulse">
+                Loading your goal funds...
+              </div>
+            ) : goals.length === 0 ? (
+              <div
+                className="rounded-3xl p-7 text-center space-y-3"
+                style={{
+                  background:
+                    "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%), color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%))",
+                }}
+              >
+                <div className="flex justify-center">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#225447]/15 text-[#225447] dark:text-[#82C9B5]">
+                    <PiggyBank className="h-5 w-5" />
+                  </span>
+                </div>
+                <div className="font-extrabold text-sm text-[var(--text-heading)]">
+                  No savings goals yet
+                </div>
+                <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
+                  Add a target like &quot;MacBook Pro&quot; to track how much you&apos;ve saved.
+                </p>
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={openCreateGoal}
+                    className="paper-btn-primary rounded-full px-5 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add First Goal</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
+                {goals.map((g, idx) => {
+                  const accent = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
+                  const pct =
+                    g.targetAmount > 0
+                      ? Math.min(100, Math.round((g.savedAmount / g.targetAmount) * 100))
+                      : 0;
+                  const remaining = Math.max(
+                    0,
+                    Math.round((g.targetAmount - g.savedAmount) * 100) / 100
+                  );
+                  const isFunded = g.savedAmount >= g.targetAmount;
+                  const monthsLeft =
+                    !isFunded && g.monthlyTarget && g.monthlyTarget > 0
+                      ? Math.ceil(remaining / g.monthlyTarget)
+                      : null;
+
+                  return (
+                    <div
+                      key={g.id}
+                      className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                      style={{
+                        background: `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 91%, ${accent} 9%) 0%, color-mix(in srgb, var(--surface-primary) 83%, ${accent} 17%) 100%)`,
+                      }}
+                    >
+                      <img
+                        src={TREE_ASSETS[idx % TREE_ASSETS.length]}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none select-none hidden sm:block absolute right-2 bottom-12 h-24 w-auto object-contain opacity-25 group-hover:opacity-40 transition-opacity"
+                      />
+
+                      <div className="relative z-10 space-y-2">
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-primary)]/85 truncate max-w-[90px]"
+                            style={{ color: accent }}
+                          >
+                            {g.category}
+                          </span>
+
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => openEditGoal(g)}
+                              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
+                              title="Edit goal"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteGoal(g.id, g.title)}
+                              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
+                              title="Delete goal"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-heading)] line-clamp-1">
+                          {g.title}
+                        </h3>
+
+                        {/* Saved vs Budget */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-baseline justify-between gap-1 flex-wrap">
+                            <span className="text-base sm:text-xl font-extrabold text-[var(--text-heading)]">
+                              {formatMoney(g.savedAmount, currency)}
+                            </span>
+                            <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                              / {formatMoney(g.targetAmount, currency)}
+                            </span>
+                          </div>
+
+                          <div className="h-2 w-full rounded-full bg-[var(--surface-primary)]/75 overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
+                              style={{
+                                width: `${pct}%`,
+                                backgroundColor: isFunded ? "#4A7C51" : accent,
+                              }}
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)]">
+                            <span>{isFunded ? "Funded!" : `${pct}% saved`}</span>
+                            {g.targetDate && (
+                              <span className="hidden sm:inline text-[var(--text-muted)]">
+                                {new Date(g.targetDate).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  year: "2-digit",
+                                })}
+                              </span>
+                            )}
+                          </div>
+
+                          {monthsLeft !== null && (
+                            <div className="hidden sm:block text-[11px] text-[var(--text-muted)]">
+                              ~{monthsLeft} mo{monthsLeft > 1 ? "s" : ""} at {formatMoney(g.monthlyTarget!, currency)}/mo
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => openContribute(g)}
+                          className="w-full sm:w-auto rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-bold text-white shadow-2xs hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-1"
+                          style={{ backgroundColor: accent }}
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>Save</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* MODAL: BUDGET SETTINGS */}
       {showSettingsModal && (
@@ -1011,34 +1464,68 @@ export const BudgetView: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
-                    Monthly Spending Limit ({settingsCurrency})
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="e.g. 25000"
-                    value={settingsBudget}
-                    onChange={(e) => setSettingsBudget(e.target.value)}
-                    className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                      Monthly Spend Limit ({settingsCurrency})
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="e.g. 25000"
+                      value={settingsBudget}
+                      onChange={(e) => setSettingsBudget(e.target.value)}
+                      className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                      Base Monthly Income ({settingsCurrency})
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="e.g. 80000"
+                      value={settingsIncome}
+                      onChange={(e) => setSettingsIncome(e.target.value)}
+                      className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
-                    Base Monthly Income ({settingsCurrency})
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="e.g. 80000"
-                    value={settingsIncome}
-                    onChange={(e) => setSettingsIncome(e.target.value)}
-                    className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                      Liquid Vault Target ({settingsCurrency})
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="Optional target"
+                      value={settingsLiquidTarget}
+                      onChange={(e) => setSettingsLiquidTarget(e.target.value)}
+                      className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                      Emergency Target ({settingsCurrency})
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="Optional target"
+                      value={settingsEmergencyTarget}
+                      onChange={(e) => setSettingsEmergencyTarget(e.target.value)}
+                      className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end gap-2.5 pt-2">
@@ -1640,6 +2127,452 @@ export const BudgetView: React.FC = () => {
           </Portal>
         );
       })()}
+
+      {/* MODAL: ADJUST GLOBAL VAULT (LIQUID / EMERGENCY) */}
+      {vaultModal && (() => {
+        const isEmergency = vaultModal.vaultType === "EMERGENCY";
+        const isAdd = vaultModal.action === "ADD";
+        const currentBal = isEmergency ? emergencyBalance : liquidBalance;
+        const vaultName = isEmergency ? "Emergency Fund" : "Liquid Vault";
+        const accentHex = isEmergency ? "#225447" : "#2C6E7E";
+
+        return (
+          <Portal>
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setVaultModal(null);
+              }}
+            >
+              <div
+                className="paper-modal w-full max-w-md p-6 space-y-4 rounded-3xl border border-[var(--border-subtle)] shadow-2xl"
+                style={{
+                  background: `linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 88%, ${accentHex} 12%) 100%)`,
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      {isEmergency ? (
+                        <ShieldCheck className="h-4 w-4 text-[#225447] dark:text-[#82C9B5]" />
+                      ) : (
+                        <Droplets className="h-4 w-4 text-[#2C6E7E] dark:text-[#86C9D9]" />
+                      )}
+                      <h3 className="text-lg font-extrabold text-[var(--text-heading)]">
+                        {vaultName}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                      Global balance: <strong className="text-[var(--text-heading)]">{formatMoney(currentBal, currency)}</strong>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVaultModal(null)}
+                    className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--surface-primary)]/80 text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {isEmergency && !isAdd && (
+                  <div className="rounded-2xl bg-[#C87638]/12 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#8F4D1A] dark:text-[#F2BA85]">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold">Protected fund:</span> Use your Liquid Vault first ({formatMoney(liquidBalance, currency)} available) unless this is a true emergency.
+                    </div>
+                  </div>
+                )}
+
+                {vaultError && (
+                  <div className="rounded-2xl bg-[#E46458]/14 px-3.5 py-2.5 text-xs font-semibold text-[#B83227] dark:text-[#F59B92]">
+                    {vaultError}
+                  </div>
+                )}
+
+                <form onSubmit={handleSaveVaultAdjust} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVaultError(null);
+                        setVaultModal({ ...vaultModal, action: "ADD" });
+                      }}
+                      className={`py-2 rounded-full text-xs font-bold cursor-pointer border transition-all ${
+                        isAdd
+                          ? "border-transparent text-white shadow-2xs"
+                          : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] border-[var(--border-subtle)]"
+                      }`}
+                      style={isAdd ? { backgroundColor: accentHex } : undefined}
+                    >
+                      + Add Money
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVaultError(null);
+                        setVaultModal({ ...vaultModal, action: "DEDUCT" });
+                      }}
+                      className={`py-2 rounded-full text-xs font-bold cursor-pointer border transition-all ${
+                        !isAdd
+                          ? "bg-[#E46458] border-[#E46458] text-white shadow-2xs"
+                          : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] border-[var(--border-subtle)]"
+                      }`}
+                    >
+                      - {isEmergency ? "Deduct" : "Use / Take"}
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                      Quick Amount ({currency})
+                    </label>
+                    <div className="flex flex-wrap gap-1.5 mb-2.5">
+                      {[500, 1000, 2500, 5000, 10000].map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => setVaultAmount(String(amt))}
+                          className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer border ${
+                            Number(vaultAmount) === amt
+                              ? "bg-[#2C6E7E] border-[#2C6E7E] text-white"
+                              : "bg-[var(--surface-primary)]/85 text-[var(--text-heading)] border-[var(--border-subtle)]"
+                          }`}
+                        >
+                          {formatMoney(amt, currency)}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      max={!isAdd ? currentBal : undefined}
+                      step="any"
+                      placeholder="Enter amount..."
+                      value={vaultAmount}
+                      onChange={(e) => setVaultAmount(e.target.value)}
+                      className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
+                      autoFocus
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={vaultDate}
+                        onChange={(e) => setVaultDate(e.target.value)}
+                        className="paper-input w-full rounded-2xl px-3.5 py-2 text-xs bg-[var(--surface-primary)]/90"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                        Reason / Note
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={isAdd ? "e.g. Monthly top-up" : "e.g. Bike repair"}
+                        value={vaultNote}
+                        onChange={(e) => setVaultNote(e.target.value)}
+                        className="paper-input w-full rounded-2xl px-3.5 py-2 text-xs bg-[var(--surface-primary)]/90"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={vaultLogTx}
+                      onChange={(e) => setVaultLogTx(e.target.checked)}
+                      className="h-4 w-4 rounded accent-[#225447]"
+                    />
+                    <span>Also add an entry in the monthly ledger</span>
+                  </label>
+
+                  <div className="flex justify-end gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setVaultModal(null)}
+                      className="paper-btn-secondary rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingVault}
+                      className="paper-btn-primary rounded-full px-5 py-2 text-xs font-bold cursor-pointer"
+                      style={!isAdd ? { backgroundColor: "#E46458" } : undefined}
+                    >
+                      {savingVault
+                        ? "Updating..."
+                        : isAdd
+                        ? `Add to ${isEmergency ? "Emergency" : "Liquid"}`
+                        : `Deduct from ${isEmergency ? "Emergency" : "Liquid"}`}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </Portal>
+        );
+      })()}
+
+      {/* MODAL: TRANSFER BETWEEN LIQUID & EMERGENCY */}
+      {showTransferModal && (
+        <Portal>
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowTransferModal(false);
+            }}
+          >
+            <div
+              className="paper-modal w-full max-w-md p-6 space-y-4 rounded-3xl border border-[var(--border-subtle)] shadow-2xl"
+              style={{
+                background:
+                  "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 89%, #2C6E7E 11%) 55%, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%) 100%)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[var(--text-heading)]">
+                    Transfer Between Vaults
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Move reserve cash cleanly without changing your monthly ledger
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowTransferModal(false)}
+                  className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--surface-primary)]/80 text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {transferError && (
+                <div className="rounded-2xl bg-[#E46458]/14 px-3.5 py-2.5 text-xs font-semibold text-[#B83227] dark:text-[#F59B92]">
+                  {transferError}
+                </div>
+              )}
+
+              <form onSubmit={handleTransferVault} className="space-y-4">
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--surface-primary)]/80 p-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      From
+                    </div>
+                    <div className="text-xs sm:text-sm font-extrabold text-[var(--text-heading)] truncate">
+                      {transferFrom === "LIQUID" ? "Liquid Vault" : "Emergency Fund"}
+                    </div>
+                    <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                      {formatMoney(transferFrom === "LIQUID" ? liquidBalance : emergencyBalance, currency)}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTransferError(null);
+                      setTransferFrom((prev) => (prev === "LIQUID" ? "EMERGENCY" : "LIQUID"));
+                    }}
+                    className="h-9 w-9 rounded-full flex items-center justify-center bg-[#2C6E7E]/15 text-[#1F5563] dark:text-[#86C9D9] hover:bg-[#2C6E7E]/25 cursor-pointer transition-colors shrink-0"
+                    title="Swap direction"
+                  >
+                    <ArrowLeftRight className="h-4 w-4" />
+                  </button>
+
+                  <div className="min-w-0 flex-1 text-right">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      To
+                    </div>
+                    <div className="text-xs sm:text-sm font-extrabold text-[var(--text-heading)] truncate">
+                      {transferFrom === "LIQUID" ? "Emergency Fund" : "Liquid Vault"}
+                    </div>
+                    <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                      {formatMoney(transferFrom === "LIQUID" ? emergencyBalance : liquidBalance, currency)}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                      Amount ({currency}) *
+                    </label>
+                    {(transferFrom === "LIQUID" ? liquidBalance : emergencyBalance) > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTransferAmount(
+                            String(transferFrom === "LIQUID" ? liquidBalance : emergencyBalance)
+                          )
+                        }
+                        className="text-[11px] font-bold text-[#2C6E7E] hover:underline cursor-pointer"
+                      >
+                        Max: {formatMoney(transferFrom === "LIQUID" ? liquidBalance : emergencyBalance, currency)}
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    max={transferFrom === "LIQUID" ? liquidBalance : emergencyBalance}
+                    step="any"
+                    placeholder="Enter amount..."
+                    value={transferAmount}
+                    onChange={(e) => setTransferAmount(e.target.value)}
+                    className="paper-input w-full rounded-2xl px-4 py-2.5 text-sm bg-[var(--surface-primary)]/90"
+                    autoFocus
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                    Note (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Lock surplus cash into Emergency Fund"
+                    value={transferNote}
+                    onChange={(e) => setTransferNote(e.target.value)}
+                    className="paper-input w-full rounded-2xl px-4 py-2 text-xs bg-[var(--surface-primary)]/90"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowTransferModal(false)}
+                    className="paper-btn-secondary rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingTransfer}
+                    className="paper-btn-primary rounded-full px-5 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    {savingTransfer ? "Moving..." : "Transfer Now"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </Portal>
+      )}
+
+      {/* MODAL: GLOBAL VAULT ACTIVITY LOG */}
+      {showVaultHistory && (
+        <Portal>
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowVaultHistory(false);
+            }}
+          >
+            <div
+              className="paper-modal w-full max-w-md p-5 sm:p-6 space-y-4 rounded-3xl border border-[var(--border-subtle)] shadow-2xl max-h-[82vh] flex flex-col"
+              style={{
+                background:
+                  "linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 90%, #225447 10%) 100%)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4 shrink-0">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[var(--text-heading)] flex items-center gap-2">
+                    <History className="h-4 w-4 text-[#225447] dark:text-[#82C9B5]" />
+                    <span>Global Vault Log</span>
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Recent additions and withdrawals across both global vaults
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowVaultHistory(false)}
+                  className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--surface-primary)]/80 text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="overflow-y-auto space-y-1.5 pr-1 flex-1">
+                {vaultEntries.length === 0 ? (
+                  <div className="rounded-2xl bg-[var(--surface-primary)]/65 p-6 text-center text-xs text-[var(--text-muted)]">
+                    No vault movements recorded yet. Use <strong>+ Add</strong> or <strong>- Use</strong> on either vault card.
+                  </div>
+                ) : (
+                  vaultEntries.map((entry) => {
+                    const isEmergency = entry.vaultType === "EMERGENCY";
+                    const isAdd = entry.action === "ADD";
+                    return (
+                      <div
+                        key={entry.id}
+                        className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-[var(--surface-primary)]/70"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                isEmergency
+                                  ? "bg-[#225447]/15 text-[#1A4237] dark:text-[#82C9B5]"
+                                  : "bg-[#2C6E7E]/15 text-[#1F5563] dark:text-[#86C9D9]"
+                              }`}
+                            >
+                              {isEmergency ? "Emergency" : "Liquid"}
+                            </span>
+                            <span className="text-xs font-bold text-[var(--text-heading)] truncate">
+                              {entry.note || (isAdd ? "Added money" : "Deducted money")}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                            {new Date(`${entry.entryDate}T00:00:00`).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`text-xs sm:text-sm font-extrabold ${
+                              isAdd
+                                ? "text-[#2D5933] dark:text-[#8FD199]"
+                                : "text-[#B83227] dark:text-[#F59B92]"
+                            }`}
+                          >
+                            {isAdd ? "+" : "-"}
+                            {formatMoney(entry.amount, currency)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteVaultEntry(entry.id)}
+                            className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
+                            title="Delete entry & revert balance"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        </Portal>
+      )}
     </div>
   );
 };

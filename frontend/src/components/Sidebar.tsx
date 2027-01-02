@@ -10,6 +10,7 @@ import {
   NavThoughtsSvg,
   NavSecuritySvg,
   NavBudgetSvg,
+  NavBucketListSvg,
   NavActivitySvg,
   NavSettingsSvg,
 } from "./QuietIcons";
@@ -36,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: "thoughts", label: "Thoughts", Icon: NavThoughtsSvg },
     { id: "security", label: "Security", Icon: NavSecuritySvg },
     { id: "budget", label: "Budget", Icon: NavBudgetSvg },
+    { id: "bucket-list", label: "Bucket List", Icon: NavBucketListSvg },
     { id: "activity", label: "Activity", Icon: NavActivitySvg },
     { id: "settings", label: "Settings", Icon: NavSettingsSvg },
   ];

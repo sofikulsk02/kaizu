@@ -29,6 +29,7 @@ import { ThoughtsView } from "../components/ThoughtsView";
 import { DailyTasksView } from "../components/DailyTasksView";
 import { SecurityView } from "../components/SecurityView";
 import { BudgetView } from "../components/BudgetView";
+import { BucketListView } from "../components/BucketListView";
 import { CreateSubjectModal } from "../components/CreateSubjectModal";
 import { CreateGoalModal } from "../components/CreateGoalModal";
 import { QuickCaptureModal } from "../components/QuickCaptureModal";
@@ -36,7 +37,7 @@ import { LoginScreen } from "../components/LoginScreen";
 // import { MichiAssistant } from "../components/assistant";
 import { KaizuLoader } from "../components/KaizuLoader";
 
-const VALID_TABS = ["dashboard", "daily-tasks", "subjects", "goals", "projects", "thoughts", "security", "budget", "activity", "settings"];
+const VALID_TABS = ["dashboard", "daily-tasks", "subjects", "goals", "projects", "thoughts", "security", "budget", "bucket-list", "activity", "settings"];
 
 function buildUrl(
   tab: string,
@@ -908,6 +909,10 @@ export default function Page() {
 
           {activeTab === "budget" && (
             <BudgetView />
+          )}
+
+          {activeTab === "bucket-list" && (
+            <BucketListView />
           )}
 
           {activeTab === "activity" && (

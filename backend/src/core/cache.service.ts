@@ -210,6 +210,10 @@ export class CacheService {
     await this.delPattern(`kaizu:user:${userId}:budget*`);
   }
 
+  public static async invalidateUserBucketList(userId: string): Promise<void> {
+    await this.delPattern(`kaizu:user:${userId}:bucketList*`);
+  }
+
   public static async invalidateUserAll(userId: string): Promise<void> {
     await this.delPattern(`kaizu:user:${userId}:*`);
   }

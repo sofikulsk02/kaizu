@@ -292,39 +292,69 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ onSelectProject, loa
               "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #225447 12%), color-mix(in srgb, var(--surface-primary) 82%, #2C6E7E 18%))",
           }}
         >
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-            Active / In Progress
-          </div>
-          <div className="text-lg sm:text-xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] mt-0.5">
-            {activeCount}
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-left min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+                Active / In Progress
+              </div>
+              <div className="text-lg sm:text-xl font-extrabold text-[#1A4237] dark:text-[#82C9B5] mt-0.5">
+                {activeCount}
+              </div>
+            </div>
+            <img
+              src="/assets/panda-boat.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
+            />
           </div>
         </div>
         <div
-          className="p-3 sm:p-3.5 rounded-2xl text-center"
+          className="p-3 sm:p-3.5 rounded-2xl"
           style={{
             background:
               "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #4A7C51 12%), color-mix(in srgb, var(--surface-primary) 82%, #225447 18%))",
           }}
         >
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-            Completed
-          </div>
-          <div className="text-lg sm:text-xl font-extrabold text-[#2D5933] dark:text-[#8FD199] mt-0.5">
-            {completedCount}
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-left min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+                Completed
+              </div>
+              <div className="text-lg sm:text-xl font-extrabold text-[#2D5933] dark:text-[#8FD199] mt-0.5">
+                {completedCount}
+              </div>
+            </div>
+            <img
+              src="/assets/donkey-flowers.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
+            />
           </div>
         </div>
         <div
-          className="p-3 sm:p-3.5 rounded-2xl text-center"
+          className="p-3 sm:p-3.5 rounded-2xl"
           style={{
             background:
               "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #E46458 12%), color-mix(in srgb, var(--surface-primary) 84%, #C87638 16%))",
           }}
         >
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-            Paused / Stopped
-          </div>
-          <div className="text-lg sm:text-xl font-extrabold text-[#B83227] dark:text-[#F59B92] mt-0.5">
-            {pausedCount}
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-left min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
+                Paused / Stopped
+              </div>
+              <div className="text-lg sm:text-xl font-extrabold text-[#B83227] dark:text-[#F59B92] mt-0.5">
+                {pausedCount}
+              </div>
+            </div>
+            <img
+              src="/assets/goat-leaf.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
+            />
           </div>
         </div>
       </div>

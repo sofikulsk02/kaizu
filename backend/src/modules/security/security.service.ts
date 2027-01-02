@@ -19,6 +19,7 @@ export interface DecryptedSecurityCredential {
   fields: CredentialFieldItem[];
   notes: string | null;
   isPinned: boolean;
+  decryptionFailed?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -48,17 +49,31 @@ function toDecryptedRecord(record: {
   createdAt: Date;
   updatedAt: Date;
 }): DecryptedSecurityCredential {
+  const account = CryptoService.decrypt(record.account);
+  const password = CryptoService.decrypt(record.password);
+  const url = CryptoService.decrypt(record.url);
+  const notes = CryptoService.decrypt(record.notes);
+  const decryptedFieldsRaw = CryptoService.decrypt(record.fields);
+
+  const decryptionFailed =
+    (Boolean(record.account) && account === null) ||
+    (Boolean(record.password) && password === null) ||
+    (Boolean(record.url) && url === null) ||
+    (Boolean(record.notes) && notes === null) ||
+    (Boolean(record.fields) && decryptedFieldsRaw === null);
+
   return {
     id: record.id,
     userId: record.userId,
     title: record.title,
     category: record.category,
-    account: CryptoService.decrypt(record.account),
-    password: CryptoService.decrypt(record.password),
-    url: CryptoService.decrypt(record.url),
+    account,
+    password,
+    url,
     fields: parseDecryptedFields(record.fields),
-    notes: CryptoService.decrypt(record.notes),
+    notes,
     isPinned: record.isPinned,
+    decryptionFailed,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };

@@ -722,7 +722,14 @@ const ThoughtCard: React.FC<ThoughtCardProps> = ({
 }) => {
   const hash = thought.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
   const tint = thought.isPinned ? "#225447" : THOUGHT_CARD_TINTS[hash % THOUGHT_CARD_TINTS.length];
-  const treeImgs = ["/trees/trees-forest-line.png", "/trees/trees-trio.png", "/trees/tree-oak.png", "/trees/trees-moon-hill.png"];
+  const treeImgs = [
+    "/assets/panda-bamboo.png",
+    "/assets/donkey-flowers.png",
+    "/assets/rabbit-carrot.png",
+    "/assets/goat-leaf.png",
+    "/assets/rooster.png",
+    "/assets/panda-boat.png",
+  ];
   const tree = treeImgs[hash % treeImgs.length];
 
   return (
@@ -741,7 +748,7 @@ const ThoughtCard: React.FC<ThoughtCardProps> = ({
         src={tree}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute right-1 bottom-7 h-16 w-auto object-contain opacity-40 group-hover:opacity-60 transition-opacity [mask-image:radial-gradient(circle_at_bottom_right,black_40%,transparent_95%)]"
+        className="pointer-events-none select-none absolute right-2 bottom-2 h-9 w-9 sm:h-10 sm:w-10 object-contain opacity-75 group-hover:scale-105 transition-all"
       />
       {/* Top Header: Title & Action Icons */}
       <div className="relative z-10 flex items-start justify-between gap-2 mb-2">

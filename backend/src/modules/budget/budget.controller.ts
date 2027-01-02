@@ -9,6 +9,8 @@ import {
   validateContributeGoal,
   validateCreateTransaction,
   validateUpdateTransaction,
+  validateAdjustVault,
+  validateTransferVault,
 } from "./budget.schema";
 
 export class BudgetController {
@@ -77,5 +79,26 @@ export class BudgetController {
     const id = req.params.id as string;
     await BudgetService.deleteTransaction(userId, id);
     return new SuccessMsgResponse("Transaction deleted successfully").send(res);
+  }
+
+  public static async adjustVault(req: Request, res: Response): Promise<Response> {
+    const userId = req.user!.id;
+    const dto = validateAdjustVault(req.body);
+    const result = await BudgetService.adjustVault(userId, dto);
+    return new SuccessResponse("Vault balance updated successfully", result).send(res);
+  }
+
+  public static async transferVault(req: Request, res: Response): Promise<Response> {
+    const userId = req.user!.id;
+    const dto = validateTransferVault(req.body);
+    const result = await BudgetService.transferVault(userId, dto);
+    return new SuccessResponse("Vault transfer completed successfully", result).send(res);
+  }
+
+  public static async deleteVaultEntry(req: Request, res: Response): Promise<Response> {
+    const userId = req.user!.id;
+    const id = req.params.id as string;
+    await BudgetService.deleteVaultEntry(userId, id);
+    return new SuccessMsgResponse("Vault entry deleted successfully").send(res);
   }
 }

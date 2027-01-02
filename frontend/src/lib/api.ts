@@ -317,6 +317,8 @@ export interface CoachAnalysis {
 }
 
 export type BudgetEntryType = "EXPENSE" | "SAVING" | "INCOME";
+export type BudgetVaultType = "LIQUID" | "EMERGENCY";
+export type BudgetVaultAction = "ADD" | "DEDUCT";
 
 export interface BudgetProfile {
   id: string | null;
@@ -324,6 +326,21 @@ export interface BudgetProfile {
   currency: string;
   monthlyBudget: number;
   monthlyIncome: number;
+  emergencyBalance: number;
+  liquidBalance: number;
+  emergencyTarget: number;
+  liquidTarget: number;
+}
+
+export interface BudgetVaultEntry {
+  id: string;
+  userId: string;
+  vaultType: BudgetVaultType;
+  action: BudgetVaultAction;
+  amount: number;
+  entryDate: string;
+  note?: string | null;
+  createdAt: string;
 }
 
 export interface BudgetGoal {
@@ -362,15 +379,38 @@ export interface BudgetOverview {
   profile: BudgetProfile;
   goals: BudgetGoal[];
   transactions: BudgetTransaction[];
+  vaultEntries: BudgetVaultEntry[];
   summary: {
     totalTargetAmount: number;
     totalSavedAmount: number;
+    totalVaultReserve: number;
     monthlySpent: number;
     monthlySaved: number;
     monthlyIncomeActual: number;
     remainingBudget: number | null;
     categoryBreakdown: { category: string; amount: number; percentage: number }[];
   };
+}
+
+export interface BucketItemComment {
+  id: string;
+  bucketItemId: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface BucketItem {
+  id: string;
+  userId: string;
+  category: string;
+  title: string | null;
+  link: string | null;
+  description: string | null;
+  isCompleted: boolean;
+  completedAt: string | null;
+  comments: BucketItemComment[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Thought {
@@ -431,6 +471,7 @@ export interface SecurityCredential {
   fields: CredentialFieldItem[];
   notes: string | null;
   isPinned: boolean;
+  decryptionFailed?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -874,10 +915,45 @@ export const Api = {
     const qs = month ? `?month=${encodeURIComponent(month)}` : "";
     return request<BudgetOverview>(`/budget${qs}`);
   },
-  updateBudgetProfile: (data: { currency?: string; monthlyBudget?: number; monthlyIncome?: number }) =>
+  updateBudgetProfile: (data: {
+    currency?: string;
+    monthlyBudget?: number;
+    monthlyIncome?: number;
+    emergencyBalance?: number;
+    liquidBalance?: number;
+    emergencyTarget?: number;
+    liquidTarget?: number;
+  }) =>
     request<BudgetProfile>("/budget/profile", {
       method: "PUT",
       body: JSON.stringify(data),
+    }),
+  adjustBudgetVault: (data: {
+    vaultType: BudgetVaultType;
+    action: BudgetVaultAction;
+    amount: number;
+    entryDate?: string;
+    note?: string | null;
+    logTransaction?: boolean;
+  }) =>
+    request<{ profile: BudgetProfile; entry: BudgetVaultEntry }>("/budget/vaults/adjust", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  transferBudgetVault: (data: {
+    fromVault: BudgetVaultType;
+    toVault: BudgetVaultType;
+    amount: number;
+    entryDate?: string;
+    note?: string | null;
+  }) =>
+    request<{ profile: BudgetProfile }>("/budget/vaults/transfer", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  deleteBudgetVaultEntry: (id: string) =>
+    request<{ message: string }>(`/budget/vaults/entries/${id}`, {
+      method: "DELETE",
     }),
   createBudgetGoal: (data: {
     title: string;
@@ -936,6 +1012,50 @@ export const Api = {
     }),
   deleteBudgetTransaction: (id: string) =>
     request<{ message: string }>(`/budget/transactions/${id}`, {
+      method: "DELETE",
+    }),
+
+  // ==========================================
+  // Bucket List / Recommendations
+  // ==========================================
+  getBucketList: () => request<BucketItem[]>("/bucket-list"),
+  createBucketItem: (data: {
+    category?: string;
+    title?: string | null;
+    link?: string | null;
+    description?: string | null;
+    isCompleted?: boolean;
+    comment?: string | null;
+  }) =>
+    request<BucketItem>("/bucket-list", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateBucketItem: (
+    id: string,
+    data: Partial<{
+      category: string;
+      title: string | null;
+      link: string | null;
+      description: string | null;
+      isCompleted: boolean;
+    }>
+  ) =>
+    request<BucketItem>(`/bucket-list/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  deleteBucketItem: (id: string) =>
+    request<{ message: string }>(`/bucket-list/${id}`, {
+      method: "DELETE",
+    }),
+  addBucketComment: (id: string, content: string) =>
+    request<BucketItemComment>(`/bucket-list/${id}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    }),
+  deleteBucketComment: (id: string, commentId: string) =>
+    request<{ message: string }>(`/bucket-list/${id}/comments/${commentId}`, {
       method: "DELETE",
     }),
 

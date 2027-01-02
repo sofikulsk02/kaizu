@@ -211,10 +211,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
           <img
-            src="/trees/trees-trio.png"
+            src="/assets/panda-bamboo.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-30 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+            className="pointer-events-none select-none absolute right-2 bottom-2 h-9 w-9 sm:h-10 sm:w-10 object-contain opacity-85"
           />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Subjects</span>
@@ -234,10 +234,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <img
-              src="/trees/tree-oak.png"
+              src="/assets/goat-leaf.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+              className="pointer-events-none select-none absolute right-2 bottom-2 h-9 w-9 sm:h-10 sm:w-10 object-contain opacity-85"
             />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Goals</span>
@@ -257,10 +257,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <img
-              src="/trees/trees-moon-hill.png"
+              src="/assets/rooster.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-16 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+              className="pointer-events-none select-none absolute right-2 bottom-2 h-9 w-9 sm:h-10 sm:w-10 object-contain opacity-85"
             />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Streak</span>
@@ -282,10 +282,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="paper-card relative overflow-hidden p-3 sm:p-4 text-left hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <img
-              src="/trees/trees-forest-line.png"
+              src="/assets/rabbit-carrot.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none hidden sm:block absolute -right-2 -bottom-1 h-14 w-auto object-contain opacity-25 [mask-image:radial-gradient(circle_at_bottom_right,black_35%,transparent_90%)]"
+              className="pointer-events-none select-none absolute right-2 bottom-2 h-9 w-9 sm:h-10 sm:w-10 object-contain opacity-85"
             />
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Goal Tasks</span>

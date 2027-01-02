@@ -1,7 +1,7 @@
 import { prisma } from "../../database/prisma";
 import { BadRequestError, NotFoundError } from "../../core/ApiError";
 import { CacheService } from "../../core/cache.service";
-import { getCurrentMonthString } from "./budget.schema";
+import { getCurrentMonthString, BudgetVaultType, BudgetVaultAction } from "./budget.schema";
 
 export class BudgetService {
   /**
@@ -14,7 +14,7 @@ export class BudgetService {
     return CacheService.fetchOrSet(
       cacheKey,
       async () => {
-        const [existingProfile, goals, transactions] = await Promise.all([
+        const [existingProfile, goals, transactions, vaultEntries] = await Promise.all([
           prisma.budgetProfile.findUnique({ where: { userId } }),
           prisma.budgetGoal.findMany({
             where: { userId },
@@ -32,6 +32,11 @@ export class BudgetService {
             },
             orderBy: [{ entryDate: "desc" }, { createdAt: "desc" }],
           }),
+          prisma.budgetVaultEntry.findMany({
+            where: { userId },
+            orderBy: [{ createdAt: "desc" }],
+            take: 30,
+          }),
         ]);
 
         const profile = existingProfile || {
@@ -40,6 +45,10 @@ export class BudgetService {
           currency: "₹",
           monthlyBudget: 0,
           monthlyIncome: 0,
+          emergencyBalance: 0,
+          liquidBalance: 0,
+          emergencyTarget: 0,
+          liquidTarget: 0,
         };
 
         let totalTargetAmount = 0;
@@ -83,9 +92,13 @@ export class BudgetService {
           profile,
           goals,
           transactions,
+          vaultEntries,
           summary: {
             totalTargetAmount: Math.round(totalTargetAmount * 100) / 100,
             totalSavedAmount: Math.round(totalSavedAmount * 100) / 100,
+            totalVaultReserve:
+              Math.round(((profile.liquidBalance ?? 0) + (profile.emergencyBalance ?? 0)) * 100) /
+              100,
             monthlySpent: Math.round(monthlySpent * 100) / 100,
             monthlySaved: Math.round(monthlySaved * 100) / 100,
             monthlyIncomeActual: Math.round(monthlyIncomeActual * 100) / 100,
@@ -100,7 +113,15 @@ export class BudgetService {
 
   public static async updateProfile(
     userId: string,
-    dto: { currency?: string; monthlyBudget?: number; monthlyIncome?: number }
+    dto: {
+      currency?: string;
+      monthlyBudget?: number;
+      monthlyIncome?: number;
+      emergencyBalance?: number;
+      liquidBalance?: number;
+      emergencyTarget?: number;
+      liquidTarget?: number;
+    }
   ) {
     const updated = await prisma.budgetProfile.upsert({
       where: { userId },
@@ -110,10 +131,190 @@ export class BudgetService {
         currency: dto.currency ?? "₹",
         monthlyBudget: dto.monthlyBudget ?? 0,
         monthlyIncome: dto.monthlyIncome ?? 0,
+        emergencyBalance: dto.emergencyBalance ?? 0,
+        liquidBalance: dto.liquidBalance ?? 0,
+        emergencyTarget: dto.emergencyTarget ?? 0,
+        liquidTarget: dto.liquidTarget ?? 0,
       },
     });
     await CacheService.invalidateUserBudget(userId);
     return updated;
+  }
+
+  public static async adjustVault(
+    userId: string,
+    dto: {
+      vaultType: BudgetVaultType;
+      action: BudgetVaultAction;
+      amount: number;
+      entryDate: string;
+      note: string | null;
+      logTransaction: boolean;
+    }
+  ) {
+    const result = await prisma.$transaction(async (tx) => {
+      const profile =
+        (await tx.budgetProfile.findUnique({ where: { userId } })) ??
+        (await tx.budgetProfile.create({ data: { userId } }));
+
+      const currentBalance =
+        dto.vaultType === "EMERGENCY" ? profile.emergencyBalance : profile.liquidBalance;
+
+      if (dto.action === "DEDUCT" && dto.amount > currentBalance) {
+        throw new BadRequestError(
+          `Cannot deduct more than available balance in ${
+            dto.vaultType === "EMERGENCY" ? "Emergency Fund" : "Liquid Vault"
+          }`
+        );
+      }
+
+      const nextBalance =
+        dto.action === "ADD"
+          ? Math.round((currentBalance + dto.amount) * 100) / 100
+          : Math.max(0, Math.round((currentBalance - dto.amount) * 100) / 100);
+
+      const updatedProfile = await tx.budgetProfile.update({
+        where: { userId },
+        data:
+          dto.vaultType === "EMERGENCY"
+            ? { emergencyBalance: nextBalance }
+            : { liquidBalance: nextBalance },
+      });
+
+      const entry = await tx.budgetVaultEntry.create({
+        data: {
+          userId,
+          vaultType: dto.vaultType,
+          action: dto.action,
+          amount: dto.amount,
+          entryDate: dto.entryDate,
+          note: dto.note,
+        },
+      });
+
+      if (dto.logTransaction) {
+        const vaultLabel = dto.vaultType === "EMERGENCY" ? "Emergency Fund" : "Liquid Vault";
+        await tx.budgetTransaction.create({
+          data: {
+            userId,
+            type: dto.action === "ADD" ? "SAVING" : "EXPENSE",
+            title: dto.note
+              ? `${vaultLabel} — ${dto.note}`
+              : dto.action === "ADD"
+              ? `Added to ${vaultLabel}`
+              : `Used from ${vaultLabel}`,
+            category: dto.vaultType === "EMERGENCY" ? "Emergency" : "Vault",
+            amount: dto.amount,
+            entryDate: dto.entryDate,
+            notes: dto.note,
+          },
+        });
+      }
+
+      return { profile: updatedProfile, entry };
+    });
+
+    await CacheService.invalidateUserBudget(userId);
+    return result;
+  }
+
+  public static async transferVault(
+    userId: string,
+    dto: {
+      fromVault: BudgetVaultType;
+      toVault: BudgetVaultType;
+      amount: number;
+      entryDate: string;
+      note: string | null;
+    }
+  ) {
+    const result = await prisma.$transaction(async (tx) => {
+      const profile =
+        (await tx.budgetProfile.findUnique({ where: { userId } })) ??
+        (await tx.budgetProfile.create({ data: { userId } }));
+
+      const fromBalance =
+        dto.fromVault === "EMERGENCY" ? profile.emergencyBalance : profile.liquidBalance;
+      const toBalance =
+        dto.toVault === "EMERGENCY" ? profile.emergencyBalance : profile.liquidBalance;
+
+      if (dto.amount > fromBalance) {
+        throw new BadRequestError(
+          `Insufficient balance in ${
+            dto.fromVault === "EMERGENCY" ? "Emergency Fund" : "Liquid Vault"
+          }`
+        );
+      }
+
+      const nextFrom = Math.max(0, Math.round((fromBalance - dto.amount) * 100) / 100);
+      const nextTo = Math.round((toBalance + dto.amount) * 100) / 100;
+
+      const updatedProfile = await tx.budgetProfile.update({
+        where: { userId },
+        data:
+          dto.fromVault === "EMERGENCY"
+            ? { emergencyBalance: nextFrom, liquidBalance: nextTo }
+            : { liquidBalance: nextFrom, emergencyBalance: nextTo },
+      });
+
+      const fromLabel = dto.fromVault === "EMERGENCY" ? "Emergency Fund" : "Liquid Vault";
+      const toLabel = dto.toVault === "EMERGENCY" ? "Emergency Fund" : "Liquid Vault";
+      const suffix = dto.note ? ` (${dto.note})` : "";
+
+      await tx.budgetVaultEntry.createMany({
+        data: [
+          {
+            userId,
+            vaultType: dto.fromVault,
+            action: "DEDUCT",
+            amount: dto.amount,
+            entryDate: dto.entryDate,
+            note: `Transferred to ${toLabel}${suffix}`.slice(0, 500),
+          },
+          {
+            userId,
+            vaultType: dto.toVault,
+            action: "ADD",
+            amount: dto.amount,
+            entryDate: dto.entryDate,
+            note: `Transferred from ${fromLabel}${suffix}`.slice(0, 500),
+          },
+        ],
+      });
+
+      return { profile: updatedProfile };
+    });
+
+    await CacheService.invalidateUserBudget(userId);
+    return result;
+  }
+
+  public static async deleteVaultEntry(userId: string, id: string) {
+    const existing = await prisma.budgetVaultEntry.findFirst({ where: { id, userId } });
+    if (!existing) throw new NotFoundError("Vault entry not found");
+
+    await prisma.$transaction(async (tx) => {
+      const profile = await tx.budgetProfile.findUnique({ where: { userId } });
+      if (profile) {
+        const current =
+          existing.vaultType === "EMERGENCY" ? profile.emergencyBalance : profile.liquidBalance;
+        const reverted =
+          existing.action === "ADD"
+            ? Math.max(0, Math.round((current - existing.amount) * 100) / 100)
+            : Math.round((current + existing.amount) * 100) / 100;
+
+        await tx.budgetProfile.update({
+          where: { userId },
+          data:
+            existing.vaultType === "EMERGENCY"
+              ? { emergencyBalance: reverted }
+              : { liquidBalance: reverted },
+        });
+      }
+      await tx.budgetVaultEntry.delete({ where: { id } });
+    });
+
+    await CacheService.invalidateUserBudget(userId);
   }
 
   public static async createGoal(userId: string, dto: any) {
