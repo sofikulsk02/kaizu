@@ -649,12 +649,10 @@ export const BucketListView: React.FC = () => {
                     return (
                       <div
                         key={item.id}
-                        className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-4.5 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-md ${
-                          item.isCompleted ? "opacity-90" : ""
-                        }`}
+                        className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-4.5 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-md"
                         style={{
                           background: item.isCompleted
-                            ? `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 92%, #1B8A6B 8%) 0%, color-mix(in srgb, var(--surface-primary) 86%, ${theme.color} 14%) 100%)`
+                            ? `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #168466 12%) 0%, color-mix(in srgb, var(--surface-primary) 80%, ${theme.color} 20%) 100%)`
                             : `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, ${theme.color} 12%) 0%, color-mix(in srgb, var(--surface-primary) 78%, ${theme.secondary} 22%) 100%)`,
                         }}
                       >
@@ -665,13 +663,13 @@ export const BucketListView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleToggleCompleted(item)}
-                                aria-label={item.isCompleted ? "Mark as not done" : "Mark as done"}
-                                title={item.isCompleted ? "Completed — tap to undo" : "Mark as done"}
+                                aria-label={item.isCompleted ? "Mark as not done" : "Mark as completed"}
+                                title={item.isCompleted ? "Completed — tap to undo" : "Mark as completed"}
                                 style={
                                   item.isCompleted
                                     ? {
-                                        background: "linear-gradient(135deg, #1B8A6B, #32A885)",
-                                        borderColor: "#1B8A6B",
+                                        background: "linear-gradient(135deg, #168466, #2C6E7E)",
+                                        borderColor: "#168466",
                                       }
                                     : { borderColor: `${theme.color}88` }
                                 }
@@ -685,20 +683,19 @@ export const BucketListView: React.FC = () => {
                               </button>
 
                               <div className="min-w-0 flex-1">
-                                <h3
-                                  className={`text-sm sm:text-base font-extrabold leading-snug break-words ${
-                                    item.isCompleted
-                                      ? "line-through text-[var(--text-secondary)]"
-                                      : "text-[var(--text-heading)]"
-                                  }`}
-                                >
+                                <h3 className="text-sm sm:text-base font-extrabold leading-snug break-words text-[var(--text-heading)]">
                                   {displayTitle}
                                 </h3>
 
                                 {item.isCompleted && (
-                                  <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1B8A6B]/18 text-[#136951] dark:text-[#7DE0C1]">
-                                    <Check className="h-2.5 w-2.5" />
-                                    Done
+                                  <span
+                                    style={{
+                                      background: "linear-gradient(135deg, #168466 0%, #2C6E7E 100%)",
+                                    }}
+                                    className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-2xs tracking-wide"
+                                  >
+                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                    Completed
                                   </span>
                                 )}
                               </div>
