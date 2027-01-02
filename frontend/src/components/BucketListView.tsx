@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Api, BucketItem } from "../lib/api";
 import {
   Film,
+  Flame,
   PlayCircle,
   BookOpen,
   MapPin,
@@ -43,6 +44,7 @@ interface CategoryTheme {
 
 const CATEGORY_THEMES: Record<string, CategoryTheme> = {
   Movies: { color: "#E46458", secondary: "#F28A63", assetIndex: 0, Icon: Film },
+  Anime: { color: "#8B5CF6", secondary: "#EC4899", assetIndex: 3, Icon: Flame },
   YouTube: { color: "#D9385A", secondary: "#F0607B", assetIndex: 1, Icon: PlayCircle },
   Books: { color: "#D97724", secondary: "#EDA045", assetIndex: 2, Icon: BookOpen },
   Places: { color: "#1B8A6B", secondary: "#32A885", assetIndex: 3, Icon: MapPin },
@@ -568,7 +570,7 @@ export const BucketListView: React.FC = () => {
               : "Try clearing the search or choosing another category."}
           </p>
           <div className="pt-1 flex flex-wrap justify-center gap-2">
-            {["Movies", "YouTube", "Books", "Places"].map((preset) => {
+            {["Movies", "Anime", "YouTube", "Books", "Places"].map((preset) => {
               const t = getCategoryTheme(preset);
               const Icon = t.Icon;
               return (
