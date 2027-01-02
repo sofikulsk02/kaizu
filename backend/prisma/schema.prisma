@@ -70,6 +70,7 @@ model User {
   budgetTransactions     BudgetTransaction[]
   budgetVaultEntries     BudgetVaultEntry[]
   bucketItems            BucketItem[]
+  bookTags               BookTag[]
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
@@ -592,24 +593,64 @@ model BudgetVaultEntry {
 // Bucket List & Recommendations
 // ==========================================
 
+enum BookReadingStatus {
+  WANT_TO_READ
+  CURRENTLY_READING
+  COMPLETED
+  PAUSED
+  DROPPED
+}
+
 model BucketItem {
-  id          String    @id @default(uuid()) @db.Uuid()
-  userId      String    @db.Uuid()
-  category    String    @default("Movies") @db.VarChar(80)
-  title       String?   @db.VarChar(255)
-  link        String?   @db.Text
-  description String?   @db.Text
-  isCompleted Boolean   @default(false)
-  completedAt DateTime? @db.Timestamp(6)
+  id            String             @id @default(uuid()) @db.Uuid()
+  userId        String             @db.Uuid()
+  category      String             @default("Movies") @db.VarChar(80)
+  title         String?            @db.VarChar(255)
+  link          String?            @db.Text
+  description   String?            @db.Text
+  isCompleted   Boolean            @default(false)
+  completedAt   DateTime?          @db.Timestamp(6)
+  readingStatus BookReadingStatus?
 
   user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   comments BucketItemComment[]
+  bookTags BucketItemTag[]
 
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
 
   @@index([userId, category])
   @@index([userId, isCompleted, updatedAt])
+}
+
+model BookTag {
+  id        String  @id @default(uuid()) @db.Uuid()
+  userId    String  @db.Uuid()
+  name      String  @db.VarChar(80)
+  slug      String  @db.VarChar(80)
+  groupName String  @default("Custom") @db.VarChar(80)
+  isCustom  Boolean @default(false)
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items BucketItemTag[]
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@unique([userId, slug])
+  @@index([userId])
+}
+
+model BucketItemTag {
+  bucketItemId String @db.Uuid()
+  bookTagId    String @db.Uuid()
+
+  bucketItem BucketItem @relation(fields: [bucketItemId], references: [id], onDelete: Cascade)
+  bookTag    BookTag    @relation(fields: [bookTagId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@id([bucketItemId, bookTagId])
+  @@index([bookTagId])
 }
 
 model BucketItemComment {

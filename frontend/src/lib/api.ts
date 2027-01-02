@@ -392,6 +392,33 @@ export interface BudgetOverview {
   };
 }
 
+export type BookReadingStatus =
+  | "WANT_TO_READ"
+  | "CURRENTLY_READING"
+  | "COMPLETED"
+  | "PAUSED"
+  | "DROPPED";
+
+export interface BookTagItem {
+  id: string;
+  name: string;
+  slug: string;
+  groupName: string;
+  isCustom: boolean;
+}
+
+export interface BookTagGroup {
+  key: string;
+  label: string;
+  tags: string[];
+}
+
+export interface BookTagMetadata {
+  groups: BookTagGroup[];
+  customTags: BookTagItem[];
+  statuses: { value: BookReadingStatus; label: string }[];
+}
+
 export interface BucketItemComment {
   id: string;
   bucketItemId: string;
@@ -408,6 +435,8 @@ export interface BucketItem {
   description: string | null;
   isCompleted: boolean;
   completedAt: string | null;
+  readingStatus: BookReadingStatus | null;
+  tags: BookTagItem[];
   comments: BucketItemComment[];
   createdAt: string;
   updatedAt: string;
@@ -1019,12 +1048,20 @@ export const Api = {
   // Bucket List / Recommendations
   // ==========================================
   getBucketList: () => request<BucketItem[]>("/bucket-list"),
+  getBookTagMetadata: () => request<BookTagMetadata>("/bucket-list/book-tags"),
+  createBookTag: (name: string) =>
+    request<BookTagItem>("/bucket-list/book-tags", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
   createBucketItem: (data: {
     category?: string;
     title?: string | null;
     link?: string | null;
     description?: string | null;
     isCompleted?: boolean;
+    readingStatus?: BookReadingStatus | null;
+    tags?: string[];
     comment?: string | null;
   }) =>
     request<BucketItem>("/bucket-list", {
@@ -1039,6 +1076,8 @@ export const Api = {
       link: string | null;
       description: string | null;
       isCompleted: boolean;
+      readingStatus: BookReadingStatus | null;
+      tags: string[];
     }>
   ) =>
     request<BucketItem>(`/bucket-list/${id}`, {

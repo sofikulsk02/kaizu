@@ -5,6 +5,7 @@ import {
   validateCreateBucketItem,
   validateUpdateBucketItem,
   validateAddComment,
+  validateCreateBookTag,
 } from "./bucketList.schema";
 
 export class BucketListController {
@@ -12,6 +13,19 @@ export class BucketListController {
     const userId = req.user!.id;
     const items = await BucketListService.listItems(userId);
     return new SuccessResponse("Bucket list fetched successfully", items).send(res);
+  }
+
+  public static async getBookTags(req: Request, res: Response): Promise<Response> {
+    const userId = req.user!.id;
+    const metadata = await BucketListService.getBookTagMetadata(userId);
+    return new SuccessResponse("Book tag metadata fetched successfully", metadata).send(res);
+  }
+
+  public static async createBookTag(req: Request, res: Response): Promise<Response> {
+    const userId = req.user!.id;
+    const { name } = validateCreateBookTag(req.body);
+    const tag = await BucketListService.createCustomBookTag(userId, name);
+    return new SuccessResponse("Book tag saved", tag).send(res);
   }
 
   public static async create(req: Request, res: Response): Promise<Response> {

@@ -58,24 +58,34 @@ function buildUrl(
   return qs ? `/?${qs}` : "/";
 }
 
+let didResolveInitialNav = false;
+let forceDashboardOnFreshPwa = false;
+
 function persistNav(
-  tab: string,
-  subjectId?: string | null,
-  goalId?: string | null,
-  projectId?: string | null
+  _tab: string,
+  _subjectId?: string | null,
+  _goalId?: string | null,
+  _projectId?: string | null
 ) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(
-      "kaizu_last_view",
-      JSON.stringify({
-        tab,
-        subjectId: subjectId || null,
-        goalId: goalId || null,
-        projectId: projectId || null,
-      })
-    );
-  } catch (e) {}
+  // Intentionally disabled: reopening the app should always start cleanly at Dashboard.
+}
+
+function isFreshPwaLaunch(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!didResolveInitialNav) {
+    didResolveInitialNav = true;
+    try {
+      localStorage.removeItem("kaizu_last_view");
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        Boolean((window.navigator as any).standalone);
+      if (isStandalone && !sessionStorage.getItem("kaizu_pwa_active")) {
+        sessionStorage.setItem("kaizu_pwa_active", "1");
+        forceDashboardOnFreshPwa = true;
+      }
+    } catch (e) {}
+  }
+  return forceDashboardOnFreshPwa;
 }
 
 function getInitialNav(): {
@@ -88,7 +98,12 @@ function getInitialNav(): {
     return { tab: "dashboard", subjectId: null, goalId: null, projectId: null };
   }
 
-  // 1. URL search params take highest priority on reload
+  // Always start fresh standalone PWA launches at Dashboard
+  if (isFreshPwaLaunch()) {
+    return { tab: "dashboard", subjectId: null, goalId: null, projectId: null };
+  }
+
+  // URL search params take priority when navigating/refreshing an explicit tab URL
   const params = new URLSearchParams(window.location.search);
   const tabFromUrl = params.get("tab");
   const subjectIdFromUrl = params.get("subjectId");
@@ -103,22 +118,6 @@ function getInitialNav(): {
       projectId: projectIdFromUrl || null,
     };
   }
-
-  // 2. Fallback to localStorage for PWA resume
-  try {
-    const saved = localStorage.getItem("kaizu_last_view");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.tab && VALID_TABS.includes(parsed.tab)) {
-        return {
-          tab: parsed.tab,
-          subjectId: parsed.subjectId || null,
-          goalId: parsed.goalId || null,
-          projectId: parsed.projectId || null,
-        };
-      }
-    }
-  } catch (e) {}
 
   return { tab: "dashboard", subjectId: null, goalId: null, projectId: null };
 }

@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { Api, BucketItem } from "../lib/api";
+import {
+  Api,
+  BookReadingStatus,
+  BookTagMetadata,
+  BucketItem,
+} from "../lib/api";
 import {
   Film,
   Flame,
@@ -23,8 +28,46 @@ import {
   X,
   Send,
   BookmarkCheck,
+  ChevronDown,
+  RotateCcw,
 } from "lucide-react";
 import { Portal } from "./Portal";
+import { BookTagSelector } from "./BookTagSelector";
+
+const READING_STATUS_META: Record<
+  BookReadingStatus,
+  { label: string; bg: string; text: string }
+> = {
+  WANT_TO_READ: {
+    label: "Want to Read",
+    bg: "bg-slate-500/12",
+    text: "text-slate-700 dark:text-slate-300",
+  },
+  CURRENTLY_READING: {
+    label: "Currently Reading",
+    bg: "bg-sky-500/15",
+    text: "text-sky-700 dark:text-sky-300",
+  },
+  COMPLETED: {
+    label: "Completed",
+    bg: "bg-emerald-500/15",
+    text: "text-emerald-700 dark:text-emerald-300",
+  },
+  PAUSED: {
+    label: "Paused",
+    bg: "bg-amber-500/16",
+    text: "text-amber-800 dark:text-amber-300",
+  },
+  DROPPED: {
+    label: "Dropped",
+    bg: "bg-rose-500/14",
+    text: "text-rose-700 dark:text-rose-300",
+  },
+};
+
+function isBooksCategoryName(category: string): boolean {
+  return category.trim().toLowerCase() === "books";
+}
 
 const ANIMAL_ASSETS = [
   "/assets/rooster.png",
@@ -43,24 +86,24 @@ interface CategoryTheme {
 }
 
 const CATEGORY_THEMES: Record<string, CategoryTheme> = {
-  Movies: { color: "#E46458", secondary: "#F28A63", assetIndex: 0, Icon: Film },
-  Anime: { color: "#8B5CF6", secondary: "#EC4899", assetIndex: 3, Icon: Flame },
-  YouTube: { color: "#D9385A", secondary: "#F0607B", assetIndex: 1, Icon: PlayCircle },
-  Books: { color: "#D97724", secondary: "#EDA045", assetIndex: 2, Icon: BookOpen },
-  Places: { color: "#1B8A6B", secondary: "#32A885", assetIndex: 3, Icon: MapPin },
-  Shows: { color: "#6E56CF", secondary: "#8E78E8", assetIndex: 4, Icon: Tv },
-  Podcasts: { color: "#1F7A8C", secondary: "#339BB0", assetIndex: 5, Icon: Headphones },
-  Articles: { color: "#2D68D6", secondary: "#548BF0", assetIndex: 2, Icon: FileText },
-  Other: { color: "#4A7C51", secondary: "#679E6E", assetIndex: 5, Icon: Bookmark },
+  Movies: { color: "#C85A32", secondary: "#F4A261", assetIndex: 0, Icon: Film },
+  Anime: { color: "#7C3AED", secondary: "#A78BFA", assetIndex: 3, Icon: Flame },
+  YouTube: { color: "#D6455D", secondary: "#FB7185", assetIndex: 1, Icon: PlayCircle },
+  Books: { color: "#C97A16", secondary: "#F59E0B", assetIndex: 2, Icon: BookOpen },
+  Places: { color: "#0284C7", secondary: "#38BDF8", assetIndex: 3, Icon: MapPin },
+  Shows: { color: "#4F46E5", secondary: "#818CF8", assetIndex: 4, Icon: Tv },
+  Podcasts: { color: "#0D9488", secondary: "#2DD4BF", assetIndex: 5, Icon: Headphones },
+  Articles: { color: "#2563EB", secondary: "#60A5FA", assetIndex: 2, Icon: FileText },
+  Other: { color: "#B5852A", secondary: "#E9C46A", assetIndex: 5, Icon: Bookmark },
 };
 
 const FALLBACK_COLORS = [
-  { color: "#E46458", secondary: "#F28A63" },
-  { color: "#1F7A8C", secondary: "#339BB0" },
-  { color: "#6E56CF", secondary: "#8E78E8" },
-  { color: "#D97724", secondary: "#EDA045" },
-  { color: "#1B8A6B", secondary: "#32A885" },
-  { color: "#D9385A", secondary: "#F0607B" },
+  { color: "#C85A32", secondary: "#F4A261" },
+  { color: "#0284C7", secondary: "#38BDF8" },
+  { color: "#7C3AED", secondary: "#A78BFA" },
+  { color: "#C97A16", secondary: "#F59E0B" },
+  { color: "#0D9488", secondary: "#2DD4BF" },
+  { color: "#D6455D", secondary: "#FB7185" },
 ];
 
 const PRESET_CATEGORIES = Object.keys(CATEGORY_THEMES);
@@ -95,9 +138,11 @@ function getLinkHostLabel(raw: string): string {
 }
 
 let bucketSessionCache: BucketItem[] | null = null;
+let bookTagMetaCache: BookTagMetadata | null = null;
 
 export const BucketListView: React.FC = () => {
   const [items, setItems] = useState<BucketItem[]>(() => bucketSessionCache || []);
+  const [bookMeta, setBookMeta] = useState<BookTagMetadata | null>(() => bookTagMetaCache);
   const [loading, setLoading] = useState<boolean>(() => bucketSessionCache === null);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +150,12 @@ export const BucketListView: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "DONE">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Books-specific Filters
+  const [bookStatusFilter, setBookStatusFilter] = useState<"ALL" | BookReadingStatus>("ALL");
+  const [bookTagFilter, setBookTagFilter] = useState<string[]>([]);
+  const [bookTagMatchMode, setBookTagMatchMode] = useState<"ANY" | "ALL">("ANY");
+  const [openStatusMenuId, setOpenStatusMenuId] = useState<string | null>(null);
 
   // Add / Edit Item Modal
   const [showModal, setShowModal] = useState(false);
@@ -116,6 +167,8 @@ export const BucketListView: React.FC = () => {
   const [formDescription, setFormDescription] = useState("");
   const [formComment, setFormComment] = useState("");
   const [formCompleted, setFormCompleted] = useState(false);
+  const [formReadingStatus, setFormReadingStatus] = useState<BookReadingStatus>("WANT_TO_READ");
+  const [formTags, setFormTags] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -130,9 +183,14 @@ export const BucketListView: React.FC = () => {
     }
     setError(null);
     try {
-      const data = await Api.getBucketList();
+      const [data, meta] = await Promise.all([
+        Api.getBucketList(),
+        Api.getBookTagMetadata(),
+      ]);
       bucketSessionCache = data;
+      bookTagMetaCache = meta;
       setItems(data);
+      setBookMeta(meta);
     } catch (err: any) {
       setError(err.message || "Failed to load bucket list");
     } finally {
@@ -183,10 +241,33 @@ export const BucketListView: React.FC = () => {
         (item.description && item.description.toLowerCase().includes(q)) ||
         (item.link && item.link.toLowerCase().includes(q)) ||
         item.category.toLowerCase().includes(q) ||
+        (item.tags && item.tags.some((t) => t.name.toLowerCase().includes(q))) ||
         item.comments.some((c) => c.content.toLowerCase().includes(q))
       );
     });
   }, [items, selectedCategory, statusFilter, searchQuery]);
+
+  // All tags actually attached to saved Books (for clean, relevant Books tag filtering)
+  const bookTagFilterOptions = useMemo(() => {
+    const counts = new Map<string, { slug: string; name: string; count: number }>();
+    for (const item of items) {
+      if (!isBooksCategoryName(item.category)) continue;
+      for (const tag of item.tags || []) {
+        const prev = counts.get(tag.slug);
+        if (prev) {
+          prev.count += 1;
+        } else {
+          counts.set(tag.slug, { slug: tag.slug, name: tag.name, count: 1 });
+        }
+      }
+    }
+    return Array.from(counts.values()).sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name)
+    );
+  }, [items]);
+
+  const hasBookFiltersActive =
+    bookStatusFilter !== "ALL" || bookTagFilter.length > 0;
 
   // Group visible items by category so user sees e.g. Movies section, then Books section
   const groupedSections = useMemo(() => {
@@ -195,6 +276,29 @@ export const BucketListView: React.FC = () => {
       const cat = item.category || "Other";
       if (!groups.has(cat)) groups.set(cat, []);
       groups.get(cat)!.push(item);
+    }
+
+    // Apply Books-only reading status & tag filters inside Books section
+    const booksKey = Array.from(groups.keys()).find((k) => isBooksCategoryName(k));
+    if (booksKey) {
+      const allBooksInSection = groups.get(booksKey)!;
+      const filteredBooks = allBooksInSection.filter((book) => {
+        const effectiveStatus: BookReadingStatus =
+          book.readingStatus || (book.isCompleted ? "COMPLETED" : "WANT_TO_READ");
+        if (bookStatusFilter !== "ALL" && effectiveStatus !== bookStatusFilter) {
+          return false;
+        }
+        if (bookTagFilter.length > 0) {
+          const bookSlugs = new Set((book.tags || []).map((t) => t.slug));
+          const matches =
+            bookTagMatchMode === "ALL"
+              ? bookTagFilter.every((slug) => bookSlugs.has(slug))
+              : bookTagFilter.some((slug) => bookSlugs.has(slug));
+          if (!matches) return false;
+        }
+        return true;
+      });
+      groups.set(booksKey, filteredBooks);
     }
 
     const result: { category: string; items: BucketItem[] }[] = [];
@@ -210,7 +314,7 @@ export const BucketListView: React.FC = () => {
       result.push({ category: cat, items: list });
     }
     return result;
-  }, [filteredItems]);
+  }, [filteredItems, bookStatusFilter, bookTagFilter, bookTagMatchMode]);
 
   const totalCount = items.length;
   const doneCount = useMemo(() => items.filter((i) => i.isCompleted).length, [items]);
@@ -233,6 +337,8 @@ export const BucketListView: React.FC = () => {
     setFormDescription("");
     setFormComment("");
     setFormCompleted(false);
+    setFormReadingStatus("WANT_TO_READ");
+    setFormTags([]);
     setFormError(null);
     setShowModal(true);
   };
@@ -247,24 +353,74 @@ export const BucketListView: React.FC = () => {
     setFormDescription(item.description || "");
     setFormComment("");
     setFormCompleted(item.isCompleted);
+    setFormReadingStatus(
+      item.readingStatus || (item.isCompleted ? "COMPLETED" : "WANT_TO_READ")
+    );
+    setFormTags((item.tags || []).map((t) => t.name));
     setFormError(null);
     setShowModal(true);
+  };
+
+  const handleToggleModalTag = (tagName: string) => {
+    const key = tagName.trim().toLowerCase();
+    setFormTags((prev) => {
+      const exists = prev.some((t) => t.trim().toLowerCase() === key);
+      if (exists) {
+        return prev.filter((t) => t.trim().toLowerCase() !== key);
+      }
+      return [...prev, tagName.trim()];
+    });
+  };
+
+  const handleAddCustomModalTag = async (rawName: string) => {
+    const createdTag = await Api.createBookTag(rawName);
+    setBookMeta((prev) => {
+      if (!prev) return prev;
+      if (!createdTag.isCustom) return prev;
+      const exists = prev.customTags.some((t) => t.slug === createdTag.slug);
+      if (exists) return prev;
+      const updated: BookTagMetadata = {
+        ...prev,
+        customTags: [...prev.customTags, createdTag].sort((a, b) =>
+          a.name.localeCompare(b.name)
+        ),
+      };
+      bookTagMetaCache = updated;
+      return updated;
+    });
+    setFormTags((prev) => {
+      const exists = prev.some(
+        (t) => t.trim().toLowerCase() === createdTag.name.toLowerCase()
+      );
+      return exists ? prev : [...prev, createdTag.name];
+    });
   };
 
   const handleSaveItem = async (e: React.FormEvent) => {
     e.preventDefault();
     const resolvedCategory =
       formCategory === "__CUSTOM__" ? customCategory.trim() || "Other" : formCategory;
+    const isBooks = isBooksCategoryName(resolvedCategory);
 
     if (
       !formTitle.trim() &&
       !formLink.trim() &&
       !formDescription.trim() &&
-      (!formComment.trim() || editingItem)
+      (!formComment.trim() || editingItem) &&
+      (!isBooks || formTags.length === 0)
     ) {
       setFormError("Fill in at least a name, link, description, or comment.");
       return;
     }
+
+    const effectiveCompleted = isBooks
+      ? formCompleted || formReadingStatus === "COMPLETED"
+      : formCompleted;
+    const effectiveReadingStatus: BookReadingStatus | null = isBooks
+      ? effectiveCompleted
+        ? "COMPLETED"
+        : formReadingStatus
+      : null;
 
     setSaving(true);
     setFormError(null);
@@ -275,7 +431,10 @@ export const BucketListView: React.FC = () => {
           title: formTitle.trim() || null,
           link: formLink.trim() || null,
           description: formDescription.trim() || null,
-          isCompleted: formCompleted,
+          isCompleted: effectiveCompleted,
+          ...(isBooks
+            ? { readingStatus: effectiveReadingStatus, tags: formTags }
+            : { readingStatus: null, tags: [] }),
         });
         setItems((prev) => {
           const next = prev.map((it) => (it.id === updated.id ? updated : it));
@@ -288,7 +447,10 @@ export const BucketListView: React.FC = () => {
           title: formTitle.trim() || null,
           link: formLink.trim() || null,
           description: formDescription.trim() || null,
-          isCompleted: formCompleted,
+          isCompleted: effectiveCompleted,
+          ...(isBooks
+            ? { readingStatus: effectiveReadingStatus, tags: formTags }
+            : {}),
           comment: formComment.trim() || null,
         });
         setItems((prev) => {
@@ -296,6 +458,14 @@ export const BucketListView: React.FC = () => {
           bucketSessionCache = next;
           return next;
         });
+      }
+      if (isBooks) {
+        Api.getBookTagMetadata()
+          .then((meta) => {
+            bookTagMetaCache = meta;
+            setBookMeta(meta);
+          })
+          .catch(() => {});
       }
       setShowModal(false);
     } catch (err: any) {
@@ -307,16 +477,28 @@ export const BucketListView: React.FC = () => {
 
   const handleToggleCompleted = async (item: BucketItem) => {
     const nextDone = !item.isCompleted;
+    const isBooks = isBooksCategoryName(item.category);
+    const nextReadingStatus: BookReadingStatus | null = isBooks
+      ? nextDone
+        ? "COMPLETED"
+        : "WANT_TO_READ"
+      : item.readingStatus;
+
     // Optimistic update (card stays visible in place)
     setItems((prev) => {
       const next = prev.map((it) =>
-        it.id === item.id ? { ...it, isCompleted: nextDone } : it
+        it.id === item.id
+          ? { ...it, isCompleted: nextDone, readingStatus: nextReadingStatus }
+          : it
       );
       bucketSessionCache = next;
       return next;
     });
     try {
-      const updated = await Api.updateBucketItem(item.id, { isCompleted: nextDone });
+      const updated = await Api.updateBucketItem(item.id, {
+        isCompleted: nextDone,
+        ...(isBooks ? { readingStatus: nextReadingStatus } : {}),
+      });
       setItems((prev) => {
         const next = prev.map((it) => (it.id === updated.id ? updated : it));
         bucketSessionCache = next;
@@ -324,6 +506,34 @@ export const BucketListView: React.FC = () => {
       });
     } catch (err: any) {
       setError(err.message || "Failed to update status");
+      await loadItems(true);
+    }
+  };
+
+  const handleChangeBookStatus = async (item: BucketItem, status: BookReadingStatus) => {
+    setOpenStatusMenuId(null);
+    const nextDone = status === "COMPLETED";
+    setItems((prev) => {
+      const next = prev.map((it) =>
+        it.id === item.id
+          ? { ...it, readingStatus: status, isCompleted: nextDone }
+          : it
+      );
+      bucketSessionCache = next;
+      return next;
+    });
+    try {
+      const updated = await Api.updateBucketItem(item.id, {
+        readingStatus: status,
+        isCompleted: nextDone,
+      });
+      setItems((prev) => {
+        const next = prev.map((it) => (it.id === updated.id ? updated : it));
+        bucketSessionCache = next;
+        return next;
+      });
+    } catch (err: any) {
+      setError(err.message || "Failed to update reading status");
       await loadItems(true);
     }
   };
@@ -391,21 +601,18 @@ export const BucketListView: React.FC = () => {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-heading)] flex items-center gap-2">
-              <BookmarkCheck className="h-5 w-5 sm:h-6 sm:w-6 text-[#225447] dark:text-[#82C9B5]" />
+              <BookmarkCheck className="h-5 w-5 sm:h-6 sm:w-6 text-[#C85A32]" />
               <span>Bucket List</span>
             </h1>
             <p className="hidden sm:block text-xs text-[var(--text-muted)]">
-              Movies, YouTube videos, books, places to visit, and recommendations worth remembering.
+              Movies, Anime, YouTube videos, books, places to visit, and recommendations worth remembering.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => openCreateModal()}
-            className="sm:hidden rounded-full px-4 py-2 text-xs font-bold text-white shadow-sm active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-            style={{
-              background: "linear-gradient(135deg, #225447 0%, #2C6E7E 100%)",
-            }}
+            className="sm:hidden rounded-full px-4 py-2 text-xs font-bold bg-[#2B3440] text-white shadow-sm active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add</span>
@@ -415,10 +622,7 @@ export const BucketListView: React.FC = () => {
         <button
           type="button"
           onClick={() => openCreateModal()}
-          className="hidden sm:inline-flex rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition-all items-center gap-1.5 cursor-pointer shrink-0"
-          style={{
-            background: "linear-gradient(135deg, #225447 0%, #2C6E7E 100%)",
-          }}
+          className="hidden sm:inline-flex rounded-full px-5 py-2.5 text-xs font-bold bg-[#2B3440] text-white shadow-sm hover:bg-[#1E252E] active:scale-95 transition-all items-center gap-1.5 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>Add Recommendation</span>
@@ -453,9 +657,9 @@ export const BucketListView: React.FC = () => {
 
         <div className="grid grid-cols-3 sm:flex items-center gap-1.5 shrink-0">
           {[
-            { key: "ALL", label: `All (${totalCount})`, color: "#225447" },
-            { key: "PENDING", label: `Explore (${pendingCount})`, color: "#D97724" },
-            { key: "DONE", label: `Done (${doneCount})`, color: "#1B8A6B" },
+            { key: "ALL", label: `All (${totalCount})`, color: "#2B3440" },
+            { key: "PENDING", label: `Explore (${pendingCount})`, color: "#C97A16" },
+            { key: "DONE", label: `Done (${doneCount})`, color: "#10B981" },
           ].map((pill) => {
             const active = statusFilter === pill.key;
             return (
@@ -477,14 +681,14 @@ export const BucketListView: React.FC = () => {
         </div>
       </div>
 
-      {/* Vibrant Horizontal Category Filter Pills */}
+      {/* Warm Horizontal Category Filter Pills */}
       <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
         <button
           type="button"
           onClick={() => setSelectedCategory("ALL")}
           className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 inline-flex items-center gap-1.5 ${
             selectedCategory === "ALL"
-              ? "bg-[#225447] text-white shadow-2xs"
+              ? "bg-[#2B3440] text-white shadow-2xs"
               : "bg-[var(--surface-primary)]/80 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
           }`}
         >
@@ -504,7 +708,7 @@ export const BucketListView: React.FC = () => {
               style={
                 active
                   ? {
-                      background: `linear-gradient(135deg, ${theme.color}, ${theme.secondary})`,
+                      backgroundColor: theme.color,
                       color: "#FFFFFF",
                     }
                   : undefined
@@ -540,8 +744,7 @@ export const BucketListView: React.FC = () => {
         <div
           className="rounded-3xl p-7 sm:p-10 text-center space-y-3"
           style={{
-            background:
-              "linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 86%, #E46458 14%), color-mix(in srgb, var(--surface-primary) 86%, #D97724 14%))",
+            backgroundColor: "color-mix(in srgb, var(--surface-primary) 91%, #F4A261 9%)",
           }}
         >
           <div className="flex justify-center items-end gap-2.5">
@@ -579,7 +782,7 @@ export const BucketListView: React.FC = () => {
                   type="button"
                   onClick={() => openCreateModal(preset)}
                   style={{
-                    background: `linear-gradient(135deg, ${t.color}, ${t.secondary})`,
+                    backgroundColor: t.color,
                   }}
                   className="rounded-full px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer inline-flex items-center gap-1.5 shadow-2xs hover:opacity-95"
                 >
@@ -591,21 +794,28 @@ export const BucketListView: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          {groupedSections.map(({ category, items: catItems }) => {
+        <div className="space-y-7">
+          {groupedSections.map(({ category, items: catItems }, secIdx) => {
             const theme = getCategoryTheme(category);
             const CatIcon = theme.Icon;
             const catDone = catItems.filter((i) => i.isCompleted).length;
 
             return (
-              <section key={category} className="space-y-2.5 sm:space-y-3">
-                {/* Vibrant Category Header */}
+              <section
+                key={category}
+                className={
+                  secIdx > 0
+                    ? "pt-6 border-t border-[var(--border-subtle)]/90 space-y-4"
+                    : "space-y-4"
+                }
+              >
+                {/* Category Header */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="h-7 w-7 sm:h-8 sm:w-8 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0"
                       style={{
-                        background: `linear-gradient(135deg, ${theme.color}, ${theme.secondary})`,
+                        backgroundColor: theme.color,
                       }}
                     >
                       <CatIcon className="h-4 w-4" />
@@ -614,13 +824,13 @@ export const BucketListView: React.FC = () => {
                       {category}
                     </h2>
                     <span
-                      className="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0"
+                      className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0"
                       style={{
-                        backgroundColor: `${theme.color}1C`,
+                        backgroundColor: `${theme.color}18`,
                         color: theme.color,
                       }}
                     >
-                      {catDone > 0 ? `${catDone}/${catItems.length} done` : `${catItems.length}`}
+                      {catDone > 0 ? `${catDone}/${catItems.length} completed` : `${catItems.length}`}
                     </span>
                   </div>
 
@@ -629,7 +839,7 @@ export const BucketListView: React.FC = () => {
                     onClick={() => openCreateModal(category)}
                     className="rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1 transition-all hover:opacity-90 shrink-0"
                     style={{
-                      backgroundColor: `${theme.color}1A`,
+                      backgroundColor: `${theme.color}16`,
                       color: theme.color,
                     }}
                   >
@@ -638,8 +848,140 @@ export const BucketListView: React.FC = () => {
                   </button>
                 </div>
 
+                {/* Books-only Reading Status & Tag Filter Strip */}
+                {isBooksCategoryName(category) && (
+                  <div className="rounded-2xl bg-[var(--surface-primary)]/70 p-3 space-y-2.5 border border-[var(--border-subtle)]/70">
+                    {/* Reading Status Filter Row */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                        {(
+                          [
+                            { key: "ALL", label: "All Books" },
+                            { key: "WANT_TO_READ", label: "Want to Read" },
+                            { key: "CURRENTLY_READING", label: "Currently Reading" },
+                            { key: "COMPLETED", label: "Completed" },
+                            { key: "PAUSED", label: "Paused" },
+                            { key: "DROPPED", label: "Dropped" },
+                          ] as const
+                        ).map((st) => {
+                          const active = bookStatusFilter === st.key;
+                          return (
+                            <button
+                              key={st.key}
+                              type="button"
+                              onClick={() => setBookStatusFilter(st.key)}
+                              style={
+                                active
+                                  ? { backgroundColor: "#2B3440", color: "#FFFFFF" }
+                                  : undefined
+                              }
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all shrink-0 ${
+                                active
+                                  ? "shadow-2xs"
+                                  : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {hasBookFiltersActive && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBookStatusFilter("ALL");
+                            setBookTagFilter([]);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E46458]/12 text-[#B83227] dark:text-[#F59B92] hover:bg-[#E46458]/20 cursor-pointer shrink-0"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          <span>Reset filters</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Book Tag Filter Pills */}
+                    {bookTagFilterOptions.length > 0 && (
+                      <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-black/5 dark:border-white/10">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+                          Tags:
+                        </span>
+                        {bookTagFilterOptions.map((tagOpt) => {
+                          const active = bookTagFilter.includes(tagOpt.slug);
+                          return (
+                            <button
+                              key={tagOpt.slug}
+                              type="button"
+                              onClick={() =>
+                                setBookTagFilter((prev) =>
+                                  prev.includes(tagOpt.slug)
+                                    ? prev.filter((s) => s !== tagOpt.slug)
+                                    : [...prev, tagOpt.slug]
+                                )
+                              }
+                              style={
+                                active
+                                  ? { backgroundColor: theme.color, color: "#FFFFFF" }
+                                  : undefined
+                              }
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all inline-flex items-center gap-1 ${
+                                active
+                                  ? "shadow-2xs"
+                                  : "bg-[var(--surface-primary)]/90 text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+                              }`}
+                            >
+                              <span>{tagOpt.name}</span>
+                              <span className={`text-[10px] ${active ? "opacity-85" : "text-[var(--text-muted)]"}`}>
+                                {tagOpt.count}
+                              </span>
+                            </button>
+                          );
+                        })}
+
+                        {bookTagFilter.length >= 2 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBookTagMatchMode((m) => (m === "ANY" ? "ALL" : "ANY"))
+                            }
+                            className="ml-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--surface-primary)] text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer border border-[var(--border-subtle)]"
+                            title="Switch between matching any selected tag or all selected tags"
+                          >
+                            Match: {bookTagMatchMode === "ANY" ? "Any tag" : "All tags"}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Cards inside Category */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+                {catItems.length === 0 && isBooksCategoryName(category) ? (
+                  <div
+                    className="rounded-2xl p-6 text-center space-y-2"
+                    style={{
+                      backgroundColor: `color-mix(in srgb, var(--surface-primary) 92%, ${theme.secondary} 8%)`,
+                    }}
+                  >
+                    <p className="text-xs font-bold text-[var(--text-heading)]">
+                      No books match the selected filters
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBookStatusFilter("ALL");
+                        setBookTagFilter([]);
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#2B3440] text-white cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      <span>Reset book filters</span>
+                    </button>
+                  </div>
+                ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-4 sm:gap-5 pt-1">
                   {catItems.map((item, cardIdx) => {
                     const cardAsset =
                       ANIMAL_ASSETS[(theme.assetIndex + cardIdx) % ANIMAL_ASSETS.length];
@@ -647,80 +989,102 @@ export const BucketListView: React.FC = () => {
                       item.title ||
                       (item.link ? getLinkHostLabel(item.link) : null) ||
                       (item.description ? item.description.slice(0, 60) : "Saved recommendation");
+                    const isBook = isBooksCategoryName(item.category);
+                    const bookStatus: BookReadingStatus =
+                      item.readingStatus || (item.isCompleted ? "COMPLETED" : "WANT_TO_READ");
+                    const statusBadge = READING_STATUS_META[bookStatus];
 
                     return (
                       <div
                         key={item.id}
-                        className="group relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-4.5 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-md"
+                        className="group relative rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-md"
                         style={{
-                          background: item.isCompleted
-                            ? `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, #168466 12%) 0%, color-mix(in srgb, var(--surface-primary) 80%, ${theme.color} 20%) 100%)`
-                            : `linear-gradient(145deg, color-mix(in srgb, var(--surface-primary) 88%, ${theme.color} 12%) 0%, color-mix(in srgb, var(--surface-primary) 78%, ${theme.secondary} 22%) 100%)`,
+                          backgroundColor: `color-mix(in srgb, var(--surface-primary) 90%, ${theme.secondary} 10%)`,
                         }}
                       >
-                        <div className="space-y-2.5">
-                          {/* Top Bar: Checkmark + Title + Actions */}
-                          <div className="flex items-start justify-between gap-2.5">
-                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleCompleted(item)}
-                                aria-label={item.isCompleted ? "Mark as not done" : "Mark as completed"}
-                                title={item.isCompleted ? "Completed — tap to undo" : "Mark as completed"}
-                                style={
-                                  item.isCompleted
-                                    ? {
-                                        background: "linear-gradient(135deg, #168466, #2C6E7E)",
-                                        borderColor: "#168466",
-                                      }
-                                    : { borderColor: `${theme.color}88` }
-                                }
-                                className={`mt-0.5 h-7 w-7 sm:h-6 sm:w-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-90 ${
-                                  item.isCompleted
-                                    ? "text-white shadow-2xs"
-                                    : "bg-[var(--surface-primary)]/85 hover:bg-[var(--surface-primary)] text-transparent hover:text-[var(--text-muted)]"
-                                }`}
-                              >
-                                <Check className="h-3.5 w-3.5 stroke-[2.8]" />
-                              </button>
+                        {/* Floating Completed Tag + Glowing Top-Right Checkmark */}
+                        <div className="absolute -top-2.5 right-3 z-20 flex items-center gap-1.5">
+                          {item.isCompleted && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCompleted(item)}
+                              title="Completed — tap to undo"
+                              className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-white dark:bg-[#1B2420] text-[#059669] dark:text-[#34D399] shadow-[0_2px_10px_rgba(16,185,129,0.28)] ring-1 ring-[#10B981]/35 cursor-pointer transition-transform hover:scale-105"
+                            >
+                              Completed
+                            </button>
+                          )}
 
-                              <div className="min-w-0 flex-1">
-                                <h3 className="text-sm sm:text-base font-extrabold leading-snug break-words text-[var(--text-heading)]">
-                                  {displayTitle}
-                                </h3>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleCompleted(item)}
+                            aria-label={item.isCompleted ? "Mark as not done" : "Mark as completed"}
+                            title={item.isCompleted ? "Completed — tap to undo" : "Mark as completed"}
+                            className={`h-7 w-7 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                              item.isCompleted
+                                ? "bg-[#10B981] text-white ring-2 ring-white dark:ring-[#121A17] shadow-[0_0_16px_rgba(16,185,129,0.8)]"
+                                : "bg-[var(--surface-primary)] border-2 text-transparent hover:text-[var(--text-muted)] shadow-xs"
+                            }`}
+                            style={!item.isCompleted ? { borderColor: `${theme.color}70` } : undefined}
+                          >
+                            <Check className="h-3.5 w-3.5 stroke-[3]" />
+                          </button>
+                        </div>
 
-                                {item.isCompleted && (
-                                  <span
-                                    style={{
-                                      background: "linear-gradient(135deg, #168466 0%, #2C6E7E 100%)",
-                                    }}
-                                    className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-2xs tracking-wide"
+                        <div className="space-y-2.5 pt-0.5">
+                          {/* Card Title */}
+                          <div className="pr-10 space-y-1.5">
+                            <h3 className="text-sm sm:text-base font-extrabold leading-snug break-words text-[var(--text-heading)]">
+                              {displayTitle}
+                            </h3>
+
+                            {/* Books-only Reading Status Quick Selector */}
+                            {isBook && (
+                              <div className="relative inline-block">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenStatusMenuId((prev) =>
+                                      prev === item.id ? null : item.id
+                                    );
+                                  }}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer transition-opacity hover:opacity-85 ${statusBadge.bg} ${statusBadge.text}`}
+                                >
+                                  <span>{statusBadge.label}</span>
+                                  <ChevronDown className="h-2.5 w-2.5" />
+                                </button>
+
+                                {openStatusMenuId === item.id && (
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="absolute left-0 mt-1 z-30 w-40 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-subtle)] shadow-xl py-1"
                                   >
-                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                    Completed
-                                  </span>
+                                    {(Object.keys(READING_STATUS_META) as BookReadingStatus[]).map(
+                                      (statusKey) => {
+                                        const meta = READING_STATUS_META[statusKey];
+                                        const active = bookStatus === statusKey;
+                                        return (
+                                          <button
+                                            key={statusKey}
+                                            type="button"
+                                            onClick={() => handleChangeBookStatus(item, statusKey)}
+                                            className={`w-full px-3 py-1.5 text-left text-[11px] font-bold flex items-center justify-between gap-2 cursor-pointer ${
+                                              active
+                                                ? "bg-[#C97A16]/12 text-[#9A5D12] dark:text-[#F5C57A]"
+                                                : "text-[var(--text-heading)] hover:bg-[var(--surface-secondary)]"
+                                            }`}
+                                          >
+                                            <span>{meta.label}</span>
+                                            {active && <Check className="h-3 w-3" />}
+                                          </button>
+                                        );
+                                      }
+                                    )}
+                                  </div>
                                 )}
                               </div>
-                            </div>
-
-                            <div className="flex items-center gap-0.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => openEditModal(item)}
-                                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
-                                title="Edit item"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteItem(item.id)}
-                                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
-                                title="Delete item"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
+                            )}
                           </div>
 
                           {/* Card Body + Cute Character Artwork */}
@@ -730,6 +1094,45 @@ export const BucketListView: React.FC = () => {
                                 <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap break-words">
                                   {item.description}
                                 </p>
+                              )}
+
+                              {/* Books-only Tags */}
+                              {isBook && item.tags && item.tags.length > 0 && (
+                                <div className="flex flex-wrap gap-1">
+                                  {item.tags.map((tag) => {
+                                    const isFiltered = bookTagFilter.includes(tag.slug);
+                                    return (
+                                      <button
+                                        key={tag.id}
+                                        type="button"
+                                        onClick={() =>
+                                          setBookTagFilter((prev) =>
+                                            prev.includes(tag.slug)
+                                              ? prev.filter((s) => s !== tag.slug)
+                                              : [...prev, tag.slug]
+                                          )
+                                        }
+                                        title={
+                                          isFiltered
+                                            ? `Remove "${tag.name}" filter`
+                                            : `Filter books by "${tag.name}"`
+                                        }
+                                        style={
+                                          isFiltered
+                                            ? { backgroundColor: theme.color, color: "#FFFFFF" }
+                                            : undefined
+                                        }
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                                          isFiltered
+                                            ? "shadow-2xs"
+                                            : "bg-[var(--surface-primary)]/85 text-[#9A5D12] dark:text-[#F5C57A] hover:bg-[var(--surface-primary)]"
+                                        }`}
+                                      >
+                                        {tag.name}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
                               )}
 
                               {item.link && (
@@ -758,36 +1161,57 @@ export const BucketListView: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Comments Footer */}
+                        {/* Comments Footer + Subtle Edit/Delete Controls */}
                         <div className="pt-2 border-t border-black/5 dark:border-white/10 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedCommentsId((prev) =>
-                                  prev === item.id ? null : item.id
-                                )
-                              }
-                              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" style={{ color: theme.color }} />
-                              <span>
-                                {item.comments.length > 0
-                                  ? `${item.comments.length} comment${item.comments.length > 1 ? "s" : ""}`
-                                  : "Add comment"}
-                              </span>
-                            </button>
-
-                            {item.comments.length > 0 && expandedCommentsId !== item.id && (
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
                               <button
                                 type="button"
-                                onClick={() => setExpandedCommentsId(item.id)}
-                                className="text-[11px] font-bold cursor-pointer hover:underline"
-                                style={{ color: theme.color }}
+                                onClick={() =>
+                                  setExpandedCommentsId((prev) =>
+                                    prev === item.id ? null : item.id
+                                  )
+                                }
+                                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
                               >
-                                + Reply
+                                <MessageCircle className="h-3.5 w-3.5" style={{ color: theme.color }} />
+                                <span>
+                                  {item.comments.length > 0
+                                    ? `${item.comments.length} comment${item.comments.length > 1 ? "s" : ""}`
+                                    : "Add comment"}
+                                </span>
                               </button>
-                            )}
+
+                              {item.comments.length > 0 && expandedCommentsId !== item.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedCommentsId(item.id)}
+                                  className="text-[11px] font-bold cursor-pointer hover:underline"
+                                  style={{ color: theme.color }}
+                                >
+                                  + Reply
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(item)}
+                                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--surface-primary)]/80 cursor-pointer transition-colors"
+                                title="Edit item"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteItem(item.id)}
+                                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#E46458] hover:bg-[#E46458]/10 cursor-pointer transition-colors"
+                                title="Delete item"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
 
                           {item.comments.length > 0 && (
@@ -857,6 +1281,7 @@ export const BucketListView: React.FC = () => {
                     );
                   })}
                 </div>
+                )}
               </section>
             );
           })}
@@ -886,7 +1311,7 @@ export const BucketListView: React.FC = () => {
                 <div
                   className="paper-modal w-full max-w-md p-5 sm:p-6 space-y-4 rounded-3xl border border-[var(--border-subtle)] shadow-2xl my-auto"
                   style={{
-                    background: `linear-gradient(155deg, var(--surface-primary) 0%, color-mix(in srgb, var(--surface-primary) 86%, ${theme.color} 14%) 100%)`,
+                    backgroundColor: `color-mix(in srgb, var(--surface-primary) 92%, ${theme.secondary} 8%)`,
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -933,7 +1358,7 @@ export const BucketListView: React.FC = () => {
                               style={
                                 active
                                   ? {
-                                      background: `linear-gradient(135deg, ${t.color}, ${t.secondary})`,
+                                      backgroundColor: t.color,
                                       color: "#FFFFFF",
                                       borderColor: t.color,
                                     }
@@ -957,7 +1382,7 @@ export const BucketListView: React.FC = () => {
                           onClick={() => setFormCategory("__CUSTOM__")}
                           className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer border transition-all ${
                             formCategory === "__CUSTOM__"
-                              ? "bg-[#225447] border-[#225447] text-white"
+                              ? "bg-[#2B3440] border-[#2B3440] text-white"
                               : "bg-[var(--surface-primary)]/85 text-[var(--text-secondary)] border-[var(--border-subtle)]"
                           }`}
                         >
@@ -1035,15 +1460,50 @@ export const BucketListView: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Already Completed Checkmark Toggle */}
+                    {/* Book-only Reading Status & Tagging Interface */}
+                    {isBooksCategoryName(activeThemeCat) && bookMeta && (
+                      <BookTagSelector
+                        groups={bookMeta.groups}
+                        customTags={bookMeta.customTags}
+                        statuses={bookMeta.statuses}
+                        selectedTags={formTags}
+                        onToggleTag={handleToggleModalTag}
+                        onClearTags={() => setFormTags([])}
+                        onAddCustomTag={handleAddCustomModalTag}
+                        readingStatus={formReadingStatus}
+                        onChangeReadingStatus={(status) => {
+                          setFormReadingStatus(status);
+                          setFormCompleted(status === "COMPLETED");
+                        }}
+                        accentColor={theme.color}
+                      />
+                    )}
+
+                    {/* Completion Checkmark Toggle */}
                     <label className="flex items-center gap-2.5 text-xs font-bold text-[var(--text-heading)] cursor-pointer select-none pt-0.5">
                       <input
                         type="checkbox"
                         checked={formCompleted}
-                        onChange={(e) => setFormCompleted(e.target.checked)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormCompleted(checked);
+                          if (isBooksCategoryName(activeThemeCat)) {
+                            setFormReadingStatus(
+                              checked
+                                ? "COMPLETED"
+                                : formReadingStatus === "COMPLETED"
+                                ? "WANT_TO_READ"
+                                : formReadingStatus
+                            );
+                          }
+                        }}
                         className="h-4 w-4 rounded accent-[#1B8A6B]"
                       />
-                      <span>Already done / watched / visited</span>
+                      <span>
+                        {isBooksCategoryName(activeThemeCat)
+                          ? "Already read"
+                          : "Already done / watched / visited"}
+                      </span>
                     </label>
 
                     <div className="flex justify-end gap-2.5 pt-2">
@@ -1058,7 +1518,7 @@ export const BucketListView: React.FC = () => {
                         type="submit"
                         disabled={saving}
                         style={{
-                          background: `linear-gradient(135deg, ${theme.color}, ${theme.secondary})`,
+                          backgroundColor: theme.color,
                         }}
                         className="rounded-full px-5 py-2 text-xs font-bold text-white shadow-sm cursor-pointer hover:opacity-95"
                       >

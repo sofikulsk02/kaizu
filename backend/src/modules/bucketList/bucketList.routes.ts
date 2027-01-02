@@ -7,6 +7,9 @@ const router = Router();
 
 router.use(authMiddleware);
 
+router.get("/book-tags", asyncHandler(BucketListController.getBookTags));
+router.post("/book-tags", asyncHandler(BucketListController.createBookTag));
+
 router.get("/", asyncHandler(BucketListController.list));
 router.post("/", asyncHandler(BucketListController.create));
 router.patch("/:id", asyncHandler(BucketListController.update));
